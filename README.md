@@ -1,4 +1,4 @@
-# Mestre da Carcaça v0.1.3
+# Mestre da Carcaça v0.2.0
 RPG incremental de necromancia offline-first. O frontend público roda no GitHub Pages via Actions; os saves em nuvem são restritos a Pedro e Cacau.
 ## Instalação
 Leia [o guia atualizado](docs/INSTALACAO.md). Testes: `npm test` (Node 22).
@@ -10,4 +10,10 @@ Leia [o guia atualizado](docs/INSTALACAO.md). Testes: `npm test` (Node 22).
 - Não publique .clasp.json, .clasprc.json, e-mails privados, credenciais de sessão ou saves.
 - Missões cooperativas ainda não estão disponíveis; consulte docs/COOPERACAO.md.
 
-As duas URLs de implantação já vêm preenchidas na v0.1.3. O backend v0.1.2 não precisa ser reimplantado para esta atualização do frontend.
+As duas URLs de implantação permanecem preenchidas. A expansão v0.2.0 usa o backend existente, sem reimplantação.
+
+## Expansão — A Carcaça Desperta
+18 regiões, 113 espécies, 209 expedições, 20 objetivos, 5 construções e 8 minigames. [Notas e roteiro de teste](docs/EXPANSAO_V02.md).
+
+- [Jogo principal](https://pedromaintenance.github.io/mestre-da-carcaca/)
+- [Laboratório de campanha (save separado)](https://pedromaintenance.github.io/mestre-da-carcaca/?teste=1)

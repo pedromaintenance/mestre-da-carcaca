@@ -22,3 +22,9 @@
 - Oficina v0.1: editor procedural, PNG LPC importável, 15 fichas de referência, arena isolada e exportação local. Próximo: curadoria visual e combate de esquadrão no jogo principal.
 
 - Oficina v0.2: 81 referências, anatomias raster originais (32 + legado), 20 paletas, 6 camadas, galeria, ficha de jogo, variantes e biblioteca persistente IndexedDB. Arena com testes de atributos, resistências e habilidades. Próximo: catalogar animações, importação de pacote no motor principal e combate de esquadrão.
+
+## v0.2.0 — A Carcaça Desperta
+- 18 regiões, 113 criaturas, 209 expedições (incluindo caçadas), 20 objetivos, 5 construções, 8 minigames e 6 perfis de IA tática.
+- Atlas com desbloqueios, tributo diário, guardiões únicos; arte raster da Oficina nos encontros, servos e combate; laboratório isolado para testar o conteúdo avançado.
+- Mantido o schema 1, autenticação e sincronização Apps Script; novas propriedades persistidas no snapshot.
+- Próximo ciclo: refinar combate a partir de testes reais, individualizar poderes das criaturas/servos, animações e cenários, eventos de exploração, sucessão de chefes e modos de missão cooperativa. Ampliar a curadoria e importação dos rascunhos da Oficina para a biblioteca publicada.

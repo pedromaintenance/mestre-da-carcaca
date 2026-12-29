@@ -1,5 +1,6 @@
+import {expandedCatalog} from '../oficina/expanded-catalog.js';
 export const ATTR=['FOR','DES','CON','INT','SAB','CAR'];
-export const creatures=[
+const legacyCreatures=[
 ['lobo','Lobo de Eldroth','🐺',25,7,40,1,[7,12,7,2,8,2]],
 ['corvo','Corvo de Ossos','🐦‍⬛',20,5,32,1,[3,14,4,4,10,3]],
 ['rato','Rato de Cripta','🐀',16,4,25,1,[4,11,5,2,7,1]],
@@ -16,17 +17,128 @@ export const creatures=[
 ['abissal','Arauto do Mar de Sangue','🦑',145,27,360,7,[23,17,28,25,20,12]],
 ['draco','Draco Sepulcral','🐉',190,32,500,9,[38,24,34,22,24,16]]
 ].map(([id,name,icon,hp,attack,gold,cost,stats])=>({id,name,icon,hp,attack,gold,cost,stats:Object.fromEntries(ATTR.map((k,i)=>[k,stats[i]]))}));
-export const regions=[
-{id:'vandar',name:'Ruínas de Vandar',desc:'Criptas quebradas e sentinelas sem senhor.',enemies:['rato','corvo','esqueleto','ogro','golem'],threshold:3},
-{id:'eldroth',name:'Eldroth',desc:'A floresta observa os passos do necromante.',enemies:['lobo','aranha','javali','cultista','serpente'],threshold:5},
-{id:'rio',name:'Rio Ancestral',desc:'Margens onde os afogados ainda sussurram.',enemies:['sapo','espectro','caranguejo','abissal','draco'],threshold:7}
+// A geografia é inspirada na ambientação original. Encontros e missões novos são adaptações de jogo, não cânone.
+const regionRows=[
+ ['vandar','Ruínas de Vandar','Fortificações quebradas na asa direita de Golzdov. Os mortos de outro necromante ainda patrulham as criptas.','☠','osso',null,3,['rato','corvo','esqueleto','ogro','golem'],['Inspecionar o ossuário','Recuperar relíquias da muralha','Interceptar uma patrulha cadavérica','Resgatar um mapa sepulcral','Romper o cerco das criptas']],
+ ['eldroth','Floresta Sombria de Eldroth','A floresta ocupada de Sylara Nightwhisper vigia cada passo.','🌲','musgo','vandar',5,['lobo','aranha','javali','cultista','serpente'],['Seguir pegadas na névoa','Coletar ervas negras','Escoltar insurgentes pela mata','Mapear trilhas encantadas','Desarticular vigias de Sylara']],
+ ['rio','Rio Ancestral','Corrente que move víveres, tributos e a resistência. Os afogados ainda sussurram.','🌊','abismo','eldroth',7,['sapo','espectro','caranguejo','abissal','draco'],['Sondar as margens','Recuperar carga naufragada','Transportar mensagens entre barcas','Decifrar os marcos fluviais','Proteger uma rota de abastecimento']],
+ ['ossos','Galerias de Golzdov','Cavidades ósseas do dragão ancestral; antigas passagens se abrem entre as vértebras.','🦴','osso','vandar',5,[],['Examinar fissuras','Extrair fragmentos de marfim','Levar suprimentos aos escavadores','Estudar a anatomia ancestral','Desobstruir o canal vertebral']],
+ ['ironwood','Ironwood','Refúgio de rangers e druídas em meio à floresta disputada.','🏹','jade','eldroth',6,[],['Reconhecer o bosque','Recolher resina medicinal','Apoiar os batedores de Elara','Estudar o verniz vivo','Defender o caminho dos refugiados']],
+ ['caatinga','Caatinga do Além Sul','Pedra quente, galhos retorcidos e comunidades que sobrevivem à estiagem.','🌵','areia','eldroth',6,[],['Localizar um poço','Coletar fibras resistentes','Escoltar uma caravana','Ler os ventos de areia','Proteger o oásis comunitário']],
+ ['foz','Foz do Rio Ancestral','A corrente cai em direção ao Abismo. Há boias perdidas e vozes entre as espumas.','🌫','fantasma','rio',6,[],['Observar as correntes','Recolher boias à deriva','Escoltar canoeiros','Investigar as vozes de espuma','Estabelecer passagem na queda']],
+ ['drakport','Drakport','Cidade de opressão e contrabando, onde as rotas clandestinas alimentam a resistência.','⚓','cinza','rio',7,[],['Mapear becos seguros','Encontrar um esconderijo','Retirar prisioneiros do porto','Decifrar registros de tributos','Interromper uma remessa da Corte']],
+ ['lua','Templo da Lua','Ilha do Rio Ancestral controlada pelos rituais de Severina Shadowbloom.','🌙','sepulcro','drakport',7,[],['Observar as luas nas águas','Recuperar lascas lunares','Escoltar mensageiros noturnos','Quebrar o código dos selos','Desfazer a influência de um altar']],
+ ['thargrid','Montanhas de Thargrid','O Reino Sob a Montanha acolhe refugiados; as cavernas guardam vida mineral.','⛰','gelo','ironwood',7,[],['Patrulhar trilhas de gelo','Minerar quartzo serrado','Escoltar provisões dos clãs','Examinar organismos minerais','Abrir rota pelo desfiladeiro']],
+ ['costa','Costa Sul · Portomonte','Penhascos, campos protegidos por Deméter e um mar cheio de presságios.','⚓','cobre','caatinga',7,[],['Inspecionar as falésias','Recolher algas e sal','Defender pescadores','Investigar a rebentação','Proteger os armazéns de Portomonte']],
+ ['ilhas','Ilhas da Costa Sul','Rotas entre ilhas de tradições monásticas e viajantes.','🏝','jade','costa',6,[],['Reconhecer recifes','Recolher conchas raras','Escoltar uma embarcação','Decifrar cordas votivas','Socorrer uma ilha sitiada']],
+ ['aguas','Águas Azuis','Correntes abertas, recifes e criaturas que não respeitam os mapas.','🐚','abismo','ilhas',8,[],['Cartografar recifes','Recuperar nácar','Escoltar navegadores','Estudar as correntes errantes','Abrir uma rota oceânica']],
+ ['shadar','Shadar-Riverie','Erguida sobre a Gualápolis destruída; os vestígios da capital continuam sob a cidade.','🏰','cinza','foz',8,[],['Investigar arcos soterrados','Recuperar peças de caliça','Escoltar testemunhas','Estudar vestígios de Gualápolis','Selar uma cripta instável']],
+ ['oficinas','Oficinas Abandonadas','Infraestrutura de Golzdov, depósitos e trilhos hoje reclamados por criaturas estranhas.','⚙','metal','ossos',7,[],['Reconhecer os trilhos','Recuperar engrenagens','Resgatar ferramentas','Decifrar etiquetas antigas','Restabelecer uma passagem produtiva']],
+ ['garganta','Garganta','Fortaleza sobre o crânio de Golzdov; escavações disputadas e vigilância de Varys Duskveil.','🦷','ocre','oficinas',9,[],['Sondar depósitos calcários','Recuperar inscrições antigas','Escoltar testemunhas das escavações','Investigar a chama pálida','Sabotar uma frente de ocupação']],
+ ['mar','Mar de Sangue','Águas rubras, predação sobrenatural e liturgias que ameaçam as costas.','🩸','sangue','aguas',9,[],['Sondar a maré rubra','Recolher ferragens do fundo','Socorrer náufragos','Desvendar o canto da maré','Enfrentar a pressão abissal']],
+ ['abismo','Boca do Abismo','O véu entre os mundos se rompe sob a cachoeira; demônios rondam a fronteira.','👁','obsidiana','shadar',10,[],['Rastrear fendas','Recuperar selos rompidos','Escoltar guardiões da fronteira','Investigar o Coro Oco','Conter uma irrupção demoníaca']]
 ];
-export const missions=[
+const originalRows=[
+ // id, nome, região, anatomia, ameaça, comportamento, descrição
+ ['morcego','Morcego do Ossuário','vandar','morcego',1,'agil','Roça as costelas das criptas procurando insetos.'],
+ ['guardiao','Guardião da Urna Vazia','vandar','esqueleto',3,'tanque','Um cavaleiro sem senhor vela uma urna vazia.'],
+ ['viuva','Viúva de Folha Negra','eldroth','aranha',3,'veneno','Tece redes entre os troncos atingidos pela maldição.'],
+ ['limo','Limo de Tutano','ossos','slime',1,'dreno','Dissolve resíduos entre os ossos fósseis.'],
+ ['escorpiao','Escorpião de Calcário','ossos','escorpiao',2,'veneno','A carapaça se confunde com as paredes brancas.'],
+ ['urso','Urso da Casca Rúnica','ironwood','urso',4,'bruto','Musgo e runas crescem em sua pelagem.'],
+ ['ent','Vigia do Galho Partido','ironwood','arvore',5,'tanque','Raízes móveis defendem um bosque ferido.'],
+ ['orvalho','Escorpião da Sede','caatinga','escorpiao',3,'veneno','Guarda reservas de umidade no próprio casco.'],
+ ['duna','Verme da Duna Oca','caatinga','serpente',4,'bruto','Expele uma nuvem de areia antes de atacar.'],
+ ['ostra','Ostra de Cobre','costa','slime',1,'tanque','Fecha o casco para repelir predadores.'],
+ ['cangulo','Cangulo de Ferro','ilhas','peixe',2,'tanque','Peixe territorial que habita as pedras.'],
+ ['garca','Garça da Água Escura','rio','ave',2,'agil','Uma ave de pescoço fino ronda bancos de areia.'],
+ ['guarda-porto','Sentinela Espectral do Cais','drakport','espectro',3,'arcano','Uma antiga patrulha afogada ainda protege o cais.'],
+ ['rato-porto','Rato dos Armazéns','drakport','rato',1,'agil','Roe os sacos abandonados na zona portuária.'],
+ ['carcaca-porto','Autômato dos Grilhões','drakport','golem',5,'tanque','Constructo de ferro abandonado pelos capatazes.'],
+ ['sombra-lua','Sombra de Prata','lua','espectro',3,'arcano','Um reflexo sem corpo escapa dos altares lunares.'],
+ ['mariposa-lua','Mariposa Lunar','lua','morcego',2,'agil','Suas asas repetem o brilho da água.'],
+ ['guardiao-lua','Guardião do Eclipse','lua','liche',6,'arcano','Vela inscrições ao redor de um altar corrompido.'],
+ ['raposa-gelo','Raposa do Quartzo','thargrid','lobo',2,'agil','O pelo branco reflete fragmentos de cristal.'],
+ ['golem-gelo','Colosso de Geada','thargrid','golem',6,'tanque','Mantém gelo congelado sobre o núcleo mineral.'],
+ ['gaivota','Gaivota das Boias','foz','ave',1,'agil','Segue a espuma e procura pequenos peixes.'],
+ ['vigia-shadar','Vigia de Pedra de Gualápolis','shadar','golem',5,'tanque','Um guardião antigo desperta entre fragmentos de muralha.'],
+ ['cobralajes','Serpente das Lajes','shadar','serpente',2,'veneno','Aninha-se entre pedras deslocadas.'],
+ ['eco-guala','Eco da Cidade Soterrada','shadar','espectro',4,'arcano','Seus sussurros ecoam pelas galerias vazias.'],
+ ['besouro-oficina','Besouro da Ferrugem','oficinas','besouro',1,'tanque','Alimenta-se de óxido entre trilhos quebrados.'],
+ ['ariete','Ariete de Osso e Latão','oficinas','golem',5,'bruto','Um mecanismo sem mestre ainda percorre a oficina.'],
+ ['verme-garganta','Verme do Crânio','garganta','serpente',2,'dreno','Desliza por dutos de antigas escavações.'],
+ ['sentinela-palido','Sentinela da Chama Pálida','garganta','liche',6,'arcano','Uma forma residual de magia solar corrompida.'],
+ ['sol-calcario','Ídolo de Calcário','garganta','golem',7,'tanque','Um constructo ritual sustentado pelas galerias.'],
+ ['manta-azul','Manta de Vidro Azul','aguas','peixe',3,'agil','Cruza recifes com uma pele translúcida.'],
+ ['siri-rubro','Siri de Hematita','mar','caranguejo',2,'tanque','A carapaça apresenta um tom vermelho mineral.'],
+ ['abocanhador','Abocanhador da Fenda','abismo','demonio',3,'bruto','Uma criatura menor que atravessou o véu.'],
+ ['orbe','Olho Sem Pálpebra','abismo','olho',5,'arcano','Observa a fronteira entre os mundos.'],
+ ['quimera','Quimera da Ruptura','abismo','abissal',8,'veneno','Uma forma instável de membros entrelaçados.']
+];
+const strip=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const icons={humanoide:'🧙',esqueleto:'💀',zumbi:'🧟',liche:'☠',demonio:'👹',ogro:'👹',lobo:'🐺',felino:'🐈',urso:'🐻',javali:'🐗',rato:'🐀',cervo:'🦌',ave:'🦅',morcego:'🦇',draco:'🐉',serpente:'🐍',enguia:'🐟',peixe:'🐟',tubarao:'🦈',aranha:'🕷',escorpiao:'🦂',caranguejo:'🦀',besouro:'🪲',polvo:'🐙',slime:'🫧',golem:'🗿',fungo:'🍄',arvore:'🌳',planta:'🌿',espectro:'👻',olho:'👁',abissal:'🦑'};
+const regionOf=x=>{const a=strip(x.region);if(a.includes('cavidades'))return 'ossos';if(a.includes('oficina')||a.includes('infraestrutura'))return a.includes('garganta')?'garganta':'oficinas';if(a.includes('garganta'))return 'garganta';if(a.includes('abismo'))return 'abismo';if(a.includes('foz'))return 'foz';if(a.includes('rio ancestral'))return 'rio';if(a.includes('transicao entre aguas'))return 'mar';if(a.includes('mar de sangue')&&!a.includes('costa'))return 'mar';if(a.includes('ilhas'))return 'ilhas';if(a.includes('aguas azuis'))return 'aguas';if(a.includes('costa'))return 'costa';for(const id of ['eldroth','ironwood','caatinga','shadar','thargrid'])if(a.includes(id))return id;return 'ossos';};
+const anatomyOf=x=>{const n=strip(x.name+' '+x.type+' '+x.appearance);for(const [re,id] of [[/enguia|lampreia|verme|centopeia|lagarta/,'enguia'],[/tubarao/,'tubarao'],[/polvo|medusa|cefalopode/,'polvo'],[/serra de recife|peixe|bagre|tainha|manta|remora|baleia/,'peixe'],[/caranguejo|crustaceo/,'caranguejo'],[/escorpiao/,'escorpiao'],[/aranha/,'aranha'],[/besouro|vespa|traca|mariposa|inseto/,'besouro'],[/onca|felino/,'felino'],[/carcara|albatroz|andorinha|gralha|urubu|ave /,'ave'],[/moco|fur[aã]o|rato/,'rato'],[/lagartixa/,'serpente'],[/fungo|liquen|musgo/,'fungo'],[/raizes|arvore/,'arvore'],[/mandacaru|vegetal/,'planta'],[/coral|ostra|caramujo/,'slime'],[/gargula|constructo|mineral|macico/,'golem'],[/morto.vivo|vertebra|fossario/,'esqueleto'],[/demonio/,'demonio'],[/olho/,'olho'],[/espirito|elemental|eco /,'espectro'],[/sapiente|cartografo|fe[eé]rico/,'humanoide']])if(re.test(n))return id;return 'abissal';};
+const profileOf=x=>['golem','caranguejo','esqueleto','slime'].includes(x)?'tanque':['ave','morcego','rato','lobo','felino'].includes(x)?'agil':['espectro','liche','olho','abissal'].includes(x)?'arcano':['aranha','escorpiao','serpente','fungo'].includes(x)?'veneno':['polvo','enguia'].includes(x)?'dreno':'bruto';
+export const profiles={
+ bruto:{name:'Brutamontes',intent:'Investida esmagadora',weak:'arcane',resist:'',description:'Carrega golpes devastadores. Guarde-se na hora certa.'},
+ agil:{name:'Evasivo',intent:'Ataque veloz',weak:'physical',resist:'',description:'Ataca em sequência e explora aberturas.'},
+ tanque:{name:'Blindado',intent:'Postura de carapaça',weak:'arcane',resist:'physical',description:'Protege o corpo. A magia atravessa a blindagem.'},
+ arcano:{name:'Místico',intent:'Canalização sombria',weak:'physical',resist:'arcane',description:'Drena essência e usa magia. Pressione fisicamente.'},
+ veneno:{name:'Tóxico',intent:'Inoculação',weak:'arcane',resist:'',description:'Aplica veneno que persiste por turnos.'},
+ dreno:{name:'Parasita',intent:'Drenagem de vida',weak:'physical',resist:'',description:'Recupera PV ao atacar; interrompa seu ritmo.'}
+};
+const legacyAnatomy={lobo:'lobo',corvo:'ave',rato:'rato',esqueleto:'esqueleto',aranha:'aranha',javali:'javali',cultista:'humanoide',sapo:'slime',caranguejo:'caranguejo',ogro:'ogro',espectro:'espectro',serpente:'serpente',golem:'golem',abissal:'abissal',draco:'draco'};
+const legacy=legacyCreatures.map(c=>({...c,anatomy:legacyAnatomy[c.id],profile:profileOf(legacyAnatomy[c.id]),threat:Math.min(9,c.cost),description:'Habitante das regiões iniciais da Carcaça.',source:'Catálogo original do Mestre da Carcaça'}));
+const regionRank={vandar:0,eldroth:1,rio:2,ossos:1,ironwood:2,caatinga:2,foz:3,drakport:3,lua:4,thargrid:3,costa:3,ilhas:4,aguas:5,shadar:4,oficinas:2,garganta:4,mar:6,abismo:6};
+const adapt=(id,name,r,anatomy,threat,profile,description,dnd,source)=>{const t=Math.max(1,Math.min(10,threat));const raw=dnd?.atributos;const stats=Object.fromEntries(ATTR.map((k,i)=>[k,Math.max(1,Math.min(42,Number(raw?.[k])||Math.round((i===0||i===2?6:4)+t*1.7)))]));return {id,name,region:r,anatomy,profile,threat:t,icon:icons[anatomy]||'☠',hp:Math.round(10+t*13+Math.sqrt(Number(dnd?.pv)||t*10)*2),attack:Math.round(3+t*2.6),gold:Math.round(15+t*20+t*t*2),cost:Math.max(1,Math.ceil(t*.8)),stats,description,source,dndND:dnd?.nd_provisorio??null};};
+const names=new Set();
+const imported=expandedCatalog.filter(x=>{const key=strip(x.name);if(names.has(key))return false;names.add(key);return true;}).map(x=>{const a=anatomyOf(x),r=regionOf(x);const nd=Number(x.dnd?.nd_provisorio??x.dnd?.nd??1);return adapt(x.id,x.name,r,a,Math.min(10,Math.max(1,Math.ceil(nd*.8)+Math.floor(regionRank[r]/3))),profileOf(a),x.appearance+' '+x.ecology,x.dnd,'Monstros Carcaça · '+x.status);});
+const originals=originalRows.map(([id,name,r,a,t,p,desc])=>adapt(id,name,r,a,t,p,desc,null,'Proposta original de jogo'));
+export const creatures=[...legacy,...imported,...originals];
+export const regions=regionRows.map(([id,name,desc,icon,palette,requires,threshold,enemies,orders],rank)=>{
+ const local=[...enemies,...creatures.filter(c=>c.region===id).map(c=>c.id)].sort((a,b)=>creatures.find(x=>x.id===a).threat-creatures.find(x=>x.id===b).threat);
+ const boss=local.at(-1);return {id,name,desc,icon,palette,requires,threshold,enemies:local,boss,orders,rank:regionRank[id],index:rank};
+});
+const basicMissions=[
 {id:'ronda',name:'Ronda das criptas',duration:60,attr:'SAB',secondary:'DES',difficulty:12,gold:25,xp:12},
 {id:'ossos',name:'Escavar ossos de Golzdov',duration:900,attr:'FOR',secondary:'CON',difficulty:17,gold:80,xp:25},
 {id:'rastro',name:'Rastrear criatura',duration:1800,attr:'DES',secondary:'SAB',difficulty:20,gold:130,xp:35},
 {id:'ruinas',name:'Investigar ruínas',duration:7200,attr:'INT',secondary:'SAB',difficulty:25,gold:260,xp:65},
 {id:'posto',name:'Sabotar posto feérico',duration:14400,attr:'CAR',secondary:'DES',difficulty:32,gold:420,xp:100},
 {id:'rio',name:'Expedição ao Rio Ancestral',duration:28800,attr:'CON',secondary:'FOR',difficulty:40,gold:700,xp:150}
+].map(m=>({...m,region:null,kind:'Geral',description:'Expedição geral da necrópole.'}));
+const missionKinds=[['Reconhecimento','DES','SAB',120,11,28,12],['Coleta','FOR','CON',600,15,60,24],['Apoio','CAR','DES',1800,19,115,38],['Investigação','INT','SAB',3600,23,180,55],['Incursão','CON','FOR',14400,31,360,95]];
+const regional=regions.flatMap(r=>r.orders.map((name,i)=>{const [kind,attr,secondary,duration,difficulty,gold,xp]=missionKinds[i];return {id:r.id+'-ordem-'+i,name,region:r.id,kind,attr,secondary,duration:duration*(i===0?1:1+Math.floor(r.rank/3)),difficulty:difficulty+r.rank*4,gold:gold+Math.round(gold*r.rank*.22),xp:xp+r.rank*5,description:r.desc};}));
+export const huntMissions=regions.flatMap(r=>r.enemies.map(id=>{const c=creatures.find(x=>x.id===id);return {id:'hunt:'+r.id+':'+id,name:'Caçar: '+c.name,region:r.id,kind:'Caçada',attr:'FOR',secondary:'DES',duration:(c.threat<=2?300:c.threat<=4?900:c.threat<=6?3600:7200),difficulty:10+c.threat*5,gold:Math.round(c.gold*.65),xp:15+c.threat*10,quarry:c.id,description:'Uma expedição de caça. Sucesso ou êxito excepcional recupera um cadáver para reanimação.'};}));
+export const missions=[...basicMissions,...regional,...huntMissions];
+export const upgrades=[
+{id:'altar',name:'Altar de Vínculo',icon:'🔮',description:'+2 comando por nível.',max:5,gold:200,bone:8},
+{id:'torre',name:'Torre de Vigília',icon:'🏰',description:'+1 espaço de expedição por nível.',max:3,gold:300,bone:12},
+{id:'cripta',name:'Cripta de Servos',icon:'⚰',description:'+1 membro por esquadrão a cada 2 níveis.',max:4,gold:250,bone:10},
+{id:'biblioteca',name:'Arquivo de Grimórios',icon:'📚',description:'+1 essência máxima de combate por nível.',max:3,gold:280,bone:10},
+{id:'forja',name:'Forja de Vértebras',icon:'⚒',description:'+1 ataque de servos por nível.',max:4,gold:220,bone:10}
 ];
-export const CONFIG={diamondPrice:100,syncMinutes:60,missionSlots:2,partyLimit:3};
+export const quests=[
+ ['first','A primeira morte','Vença seu primeiro confronto.','wins',1,40,0,15],
+ ['raise','Uma voz no ossuário','Reanime seu primeiro servo.','raised',1,75,0,20],
+ ['patrol','O trabalho dos mortos','Conclua 1 expedição.','missions',1,50,0,20],
+ ['mini','A prova do círculo','Vença 1 minigame.','games',1,30,0,15],
+ ['vandar','Senhor de Vandar','Conquiste Vandar.','region:vandar',1,100,1,45],
+ ['army3','Três sob a mesma vontade','Reanime 3 servos.','raised',3,120,1,40],
+ ['hunter','Caçador de almas','Derrote 5 espécies diferentes.','species',5,120,1,45],
+ ['dom2','Asas de Golzdov','Domine 2 regiões.','domains',2,200,1,80],
+ ['mission5','Expedições incessantes','Conclua 5 expedições.','missions',5,180,1,70],
+ ['boss','Quebra de Soberania','Derrote 1 guardião regional.','bosses',1,150,1,65],
+ ['upgrade','Pedra sobre pedra','Melhore 1 construção.','upgrades',1,80,0,35],
+ ['games5','Artes da necrópole','Vença 5 tipos de minigames.','gameTypes',5,180,1,55],
+ ['wins20','Crônica sangrenta','Vença 20 combates.','wins',20,300,2,100],
+ ['army10','Legião','Reanime 10 servos.','raised',10,450,2,120],
+ ['spec20','Colecionador de formas','Derrote 20 espécies diferentes.','species',20,500,2,140],
+ ['dom5','Domínio em expansão','Domine 5 regiões.','domains',5,650,3,180],
+ ['mission20','Grande intendente','Conclua 20 expedições.','missions',20,700,3,200],
+ ['boss6','Ruína dos guardiões','Derrote 6 guardiões.','bosses',6,900,3,250],
+ ['dom10','Mestre da Carcaça','Domine 10 regiões.','domains',10,1500,5,400],
+ ['all','A Carcaça se inclina','Domine todas as regiões.','domains',regions.length,3000,8,800]
+].map(([id,name,desc,metric,target,gold,diamonds,xp])=>({id,name,desc,metric,target,gold,diamonds,xp}));
+export const CONFIG={diamondPrice:100,syncMinutes:60,missionSlots:2,partyLimit:3,maxUnits:200,maxCorpses:200};
