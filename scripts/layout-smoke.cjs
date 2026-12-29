@@ -1,5 +1,5 @@
 const {chromium}=require('playwright');
-(async()=>{let failures=0;const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
+(async()=>{let failures=0;const browser=await chromium.launch({executablePath:process.env.MC_CHROME||undefined,headless:true,args:['--no-sandbox']});
 for(const [w,h] of [[360,640],[390,844],[412,915],[768,1024],[1366,768],[1920,1080],[844,390]]){
  const ctx=await browser.newContext({viewport:{width:w,height:h},isMobile:w<621,hasTouch:w<621,deviceScaleFactor:1});const p=await ctx.newPage();let errors=[];
  p.on('pageerror', e=>errors.push(e.message));await p.goto('http://127.0.0.1:8080/oficina/jogar.html?teste=1');await p.locator('[data-nav="world"]').waitFor();
