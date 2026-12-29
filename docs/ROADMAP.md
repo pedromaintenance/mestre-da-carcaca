@@ -88,3 +88,8 @@
 - Painel de histórias por região em Crônica > Exploração. Layout compacto em celular, priorizando exploração/decisão; cartões e botões, sem formulários. Cache PWA atualizado e schema 1/backend existente preservados.
 - Catálogo e referências: [EXPLORACAO_MICROEVENTOS_V029.md](EXPLORACAO_MICROEVENTOS_V029.md).
 - Próximo: ampliar densidade de locais com as demais comunidades do Atlas, conversas e reputação com consequências encadeadas, eventos condicionais ao domínio/horários e fauna com habitats específicos, missões abertas por NPCs e defesa territorial.
+
+## v0.2.10 — Catálogos contínuos
+- Removida a paginação dos catálogos e seletores, com rolagem vertical interna, cabeçalho/HUD/navegação fixos, posição de leitura por tela e cache de sprites.
+- A grade responde apenas à largura disponível; nenhum limite de conteúdo baseado na altura. Saves, economia e backend intactos.
+- Próximo: refinar exploração e eventos regionais a partir do uso real; melhorar filtros e ordenação do exército quando a coleção crescer.

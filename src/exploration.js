@@ -1,8 +1,8 @@
 // Motor de exploração offline. Não depende de datas externas, não cria fontes de ouro infinitas.
 // Catálogo de 100 cenas de campo; cada cena concede XP/recursos apenas uma vez por save.
-import {localityById,eventById,regionSites} from './exploration-data.js?v=0.2.9';
-import {dayKey} from './minigames.js?v=0.2.9';
-import {regions,creatures} from './data.js?v=0.2.9';
+import {localityById,eventById,regionSites} from './exploration-data.js?v=0.2.10';
+import {dayKey} from './minigames.js?v=0.2.10';
+import {regions,creatures} from './data.js?v=0.2.10';
 const object=x=>x&&typeof x==='object'&&!Array.isArray(x);
 const count=x=>Number.isSafeInteger(x)&&x>=0;
 const cap=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));

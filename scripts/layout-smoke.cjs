@@ -1,19 +1,57 @@
 const {chromium}=require('playwright');
+const assert=require('node:assert/strict');
 (async()=>{let failures=0;const browser=await chromium.launch({executablePath:process.env.MC_CHROME||undefined,headless:true,args:['--no-sandbox']});
 for(const [w,h] of [[360,640],[390,844],[412,915],[768,1024],[1366,768],[1920,1080],[844,390]]){
  const ctx=await browser.newContext({viewport:{width:w,height:h},isMobile:w<621,hasTouch:w<621,deviceScaleFactor:1});const p=await ctx.newPage();let errors=[];
  p.on('pageerror', e=>errors.push(e.message));await p.goto('http://127.0.0.1:8080/oficina/jogar.html?teste=1');await p.locator('[data-nav="world"]').waitFor();
+ // Reproduce the user's 37-servant collection in this isolated browser context.
+ await p.evaluate(async()=>{
+  const {loadProfile,save}=await import('/src/storage.js?v=0.2.10');
+  const rec=await loadProfile('sandbox');
+  const originals=[...rec.game.units];
+  while(rec.game.units.length<37){const u=originals[rec.game.units.length%originals.length];rec.game.units.push({...u,id:'scroll-test-'+rec.game.units.length});}
+  rec.game.progress.raised=rec.game.units.length;
+  await save(rec);
+ });
+ await p.reload();await p.locator('[data-nav="world"]').waitFor();
  const out={};
  const nav=async(id)=>{await p.locator('[data-nav="'+id+'"]').click()};
  const action=async(a,id)=>{let l=p.locator('[data-action="'+a+'"]'+(id===undefined?'':'[data-id="'+id+'"]')+':enabled').first();await l.click({timeout:2500});};
  const measure=async(name)=>{out[name]=await p.evaluate(()=>{const v=document.querySelector('#view'),grid=v.querySelector('.place-grid,.encounter-grid,.region-grid,.domain-grid,.collection-grid,.mission-board,.quest-list,.history-grid,.mission-active');return [Math.max(0,v.scrollHeight-v.clientHeight),Math.max(0,v.scrollWidth-v.clientWidth),grid?.children.length||0,grid?getComputedStyle(grid).gridTemplateColumns.split(' ').length:0]});};
  try{
  await measure('atlas');
+ assert.equal(out.atlas[2],20,'all regions');
+ const assertScroll=async(selector)=>{
+  const results=await p.evaluate(sel=>{
+   const v=document.querySelector('#view'),cards=v.querySelectorAll(sel),last=cards[cards.length-1];
+   const nav=document.querySelector('#nav').getBoundingClientRect().top,header=document.querySelector('header').getBoundingClientRect().top;
+   v.scrollTop=v.scrollHeight;
+   const bottom=last.getBoundingClientRect().bottom,viewBottom=v.getBoundingClientRect().bottom;
+   const result={count:cards.length,scroll:v.scrollTop,overflow:v.scrollHeight-v.clientHeight,visible:bottom<=viewBottom+2,navFixed:nav===document.querySelector('#nav').getBoundingClientRect().top,headerFixed:header===document.querySelector('header').getBoundingClientRect().top};
+   return result;
+  },selector);
+  assert.ok(results.visible&&results.navFixed&&results.headerFixed,JSON.stringify(results));
+  if(results.overflow>2)assert.ok(results.scroll>0);
+  assert.equal(await p.locator('.pager').count(),0);
+  return results;
+ };
  await action('saveNow');await p.locator('#notice').filter({hasText:'salvo neste dispositivo'}).waitFor();out.header=await p.locator('header').evaluate(el=>[0,Math.max(0,el.scrollWidth-el.clientWidth),0,0]);await action('worldMode','domains');await measure('domains');await action('domainDetail');await measure('domain-detail');await action('domainBack');await action('worldMode','encounters');await measure('encounters');
  await action('partySlot');const chosen=await p.locator('dialog[open] [data-action="chooseActor"]').first().getAttribute('data-id');await action('chooseActor',chosen);
  await p.locator('.team-slot.filled[data-id="'+chosen+'"]').waitFor();await measure('saved-party');
- await nav('army');await measure('servants');await action('armyMode','collection');await measure('bestiary');await action('armyMode','corpses');await measure('corpses');
- await nav('missions');await measure('missions');await action('selectMission');await measure('mission-detail');await action('partySlot');const dlg=p.locator('dialog[open]');out.choice=await dlg.evaluate(el=>[el.scrollHeight-el.clientHeight,el.scrollWidth-el.clientWidth,el.querySelectorAll('.candidate').length]);await action('chooseActor','hero');await measure('party-selected');await action('missionMode','active');await measure('active');
+ await nav('army');await measure('servants');assert.equal(out.servants[2],37);await assertScroll('.collection-card');await action('armyMode','collection');await measure('bestiary');assert.equal(out.bestiary[2],119);await assertScroll('.collection-card');await action('armyMode','corpses');await measure('corpses');
+ await nav('missions');await measure('missions');
+ const expected=Number((await p.locator('.mission-toolbar small').textContent()).match(/\d+/)[0]);
+ assert.equal(out.missions[2],expected);await assertScroll('.mission-card');
+ // Return from mission detail to the previous scroll position.
+ await p.locator('#view').evaluate(el=>el.scrollTop=Math.floor(el.scrollHeight/3));
+ const target=p.locator('.mission-card:enabled').filter({hasText:/./}).first();
+ await target.scrollIntoViewIfNeeded();const before=await p.locator('#view').evaluate(el=>el.scrollTop);
+ await target.click();await action('missionMode','board');
+ assert.ok(Math.abs(await p.locator('#view').evaluate(el=>el.scrollTop)-before)<=2);
+ await action('selectMission');await measure('mission-detail');await action('partySlot');const dlg=p.locator('dialog[open]');out.choice=await dlg.evaluate(el=>[el.scrollHeight-el.clientHeight,el.scrollWidth-el.clientWidth,el.querySelectorAll('.candidate').length]);assert.equal(await dlg.locator('.candidate').count(),38,'all 37 servants plus the necromancer');
+ const choiceScroll=await dlg.locator('.choice-grid').evaluate(el=>{el.scrollTop=el.scrollHeight;return {top:el.scrollTop,overflow:el.scrollHeight-el.clientHeight,within:el.lastElementChild.getBoundingClientRect().bottom<=el.getBoundingClientRect().bottom+2};});
+ assert.ok(choiceScroll.within&&choiceScroll.top>0,JSON.stringify(choiceScroll));
+ await action('chooseActor','hero');await measure('party-selected');await action('missionMode','active');await measure('active');
  await nav('games');await measure('rituals');await action('ritualChoose');await action('chooseActor','hero');await p.locator('.puzzle-area').waitFor();await measure('ritual-play');await action('gameAbandon');await p.locator('.games-grid').waitFor();if(await p.locator('dialog[open]').count())await p.locator('dialog[open] button').last().click();
  await nav('base');await measure('crypt');await action('baseMode','market');await measure('market');await action('baseMode','build');await measure('build');
  await action('baseMode','train');await measure('training');await p.clock.install({time:new Date()});

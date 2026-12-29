@@ -1,4 +1,4 @@
-# Mestre da Carcaça v0.2.9
+# Mestre da Carcaça v0.2.10
 RPG incremental de necromancia offline-first. O frontend público roda no GitHub Pages via Actions; os saves em nuvem são restritos a Pedro e Cacau.
 ## Instalação
 Leia [o guia atualizado](docs/INSTALACAO.md). Testes: `npm test` (Node 22).
@@ -26,3 +26,6 @@ Nos encontros, clique em uma vaga + para escolher cada servo. A formação é sa
 
 ## Exploração de campo (v0.2.9)
 Escolha a região e uma localidade, depois clique em **Explorar local**. Cada área possui fauna própria, um personagem local e duas histórias; o resultado aleatório fica salvo até a decisão. Escolha entre duas abordagens, com atributos e apoio da formação, ou siga caminho sem enfrentar a criatura. Acompanhe as histórias em Crônica > Exploração. [Catálogo dos 100 micro-eventos e fontes](docs/EXPLORACAO_MICROEVENTOS_V029.md).
+
+## Navegação contínua (v0.2.10)
+Catálogos e seleção de participantes exibem todos os resultados em rolagem vertical, com cartões compactos e navegação principal fixa. A interface mantém a posição de leitura ao retornar aos detalhes. Nenhuma mudança no save ou no backend.

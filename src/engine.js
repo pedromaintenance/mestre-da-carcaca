@@ -1,10 +1,10 @@
-import {localityById,eventById} from './exploration-data.js?v=0.2.9';
-import {currentSite,migrateExploration,validExploration,drawExploration,eventOdds,eventPayout} from './exploration.js?v=0.2.9';
-import {ATTR,creatures,regions,missions,CONFIG,profiles,quests,upgrades,servantPowers} from './data.js?v=0.2.9';
-import {games,newGame,playGame,dayKey} from './minigames.js?v=0.2.9';
-import {domainPaths,domainState,domainCost,tributeYield,domainChanceBonus,domainDeveloped,DOMAIN_MAX} from './domains.js?v=0.2.9';
-import {migrateCollection,collectionStats} from './collection.js?v=0.2.9';
-import {programs,trainingSlots,trainingFor,trainingXP,validTraining} from './training.js?v=0.2.9';
+import {localityById,eventById} from './exploration-data.js?v=0.2.10';
+import {currentSite,migrateExploration,validExploration,drawExploration,eventOdds,eventPayout} from './exploration.js?v=0.2.10';
+import {ATTR,creatures,regions,missions,CONFIG,profiles,quests,upgrades,servantPowers} from './data.js?v=0.2.10';
+import {games,newGame,playGame,dayKey} from './minigames.js?v=0.2.10';
+import {domainPaths,domainState,domainCost,tributeYield,domainChanceBonus,domainDeveloped,DOMAIN_MAX} from './domains.js?v=0.2.10';
+import {migrateCollection,collectionStats} from './collection.js?v=0.2.10';
+import {programs,trainingSlots,trainingFor,trainingXP,validTraining} from './training.js?v=0.2.10';
 export const uid=()=>globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2);
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 const find=(arr,id)=>arr.find(x=>x.id===id);
