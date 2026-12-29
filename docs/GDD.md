@@ -13,3 +13,6 @@ IndexedDB guarda snapshot e solicitação de sincronização pendente. Service w
 
 ## Identidades a partir da v0.1.1
 Pedro e Cacau possuem perfis, exércitos e saves individuais. Login Google e lista de e-mails privados no backend antes de criar o perfil. Persistência offline por perfil. O protocolo de expedições conjuntas está documentado em COOPERACAO.md, mas ainda não é jogável.
+
+## Ajuste v0.1.2
+O jogo local não exige login. Contas autorizadas só são necessárias para o serviço de sincronização e importação do Avatar Upgrade. O backend verifica a identidade Google inicialmente pelo Apps Script e valida a sessão/allowlist em cada operação na nuvem.

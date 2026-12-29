@@ -1,26 +1,30 @@
-// Mestre da Carcaça v0.1.1. Backend pessoal: não é servidor anti-cheat.
+// Mestre da Carcaça v0.1.2. Backend pessoal: não é servidor anti-cheat.
 const MC_HEADERS=['player_id','revision','request_id','updated_at','snapshot_1','snapshot_2','snapshot_3','snapshot_4','snapshot_5','snapshot_6','snapshot_7','snapshot_8','snapshot_9','snapshot_10'];
 const MC_ATTR=['FOR','DES','CON','INT','SAB','CAR'];
 function setupMestre(){
  const ss=SpreadsheetApp.getActiveSpreadsheet();if(!ss)throw Error('Execute no Apps Script vinculado à planilha.');
  const p=PropertiesService.getScriptProperties();
  p.setProperty('MC_SPREADSHEET_ID',ss.getId());
- if(!p.getProperty('MC_OAUTH_REDIRECT_URI'))p.setProperty('MC_OAUTH_REDIRECT_URI','https://pedromaintenance.github.io/mestre-da-carcaca/');
- ['MC_EMAIL_PEDRO','MC_EMAIL_CACAU','MC_OAUTH_CLIENT_ID','MC_OAUTH_CLIENT_SECRET','AVATAR_SPREADSHEET_ID','AVATAR_CHARACTER_PEDRO','AVATAR_CHARACTER_CACAU'].forEach(k=>{if(p.getProperty(k)===null)p.setProperty(k,'');});
+ ['MC_EMAIL_PEDRO','MC_EMAIL_CACAU','AVATAR_SPREADSHEET_ID','AVATAR_CHARACTER_PEDRO','AVATAR_CHARACTER_CACAU'].forEach(k=>{if(p.getProperty(k)===null)p.setProperty(k,'');});
  let s=ss.getSheetByName('Saves');if(!s)s=ss.insertSheet('Saves');
  if(s.getLastRow()===0)s.getRange(1,1,1,MC_HEADERS.length).setValues([MC_HEADERS]);
  else if(s.getRange(1,1,1,MC_HEADERS.length).getValues()[0].join('|')!==MC_HEADERS.join('|'))throw Error('Cabeçalho Saves incompatível. Não alterado.');
- s.setFrozenRows(1);console.log('Banco pronto. Configure MC_EMAIL_PEDRO, MC_EMAIL_CACAU, MC_OAUTH_CLIENT_ID e MC_OAUTH_CLIENT_SECRET nas propriedades privadas.');
+ s.setFrozenRows(1);console.log('Banco pronto. Configure os e-mails autorizados e os vínculos Avatar nas propriedades privadas.');
 }
 function out_(o){return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);}
-function doGet(){return out_({ok:true,service:'Mestre da Carcaça',version:'0.1.0',serverNow:Date.now()});}
+const MC_PAGES='https://pedromaintenance.github.io/mestre-da-carcaca/';
+function doGet(e){
+ if(e&&e.parameter&&e.parameter.action==='login'){
+ try{return loginPage_(e.parameter);}catch(err){return HtmlService.createHtmlOutput('<h2>Acesso não autorizado</h2><p>Use a conta Google autorizada e a implantação de login. Volte ao jogo e tente novamente.</p>').setTitle('Mestre da Carcaça — acesso');}
+ }
+ return out_({ok:true,service:'Mestre da Carcaça',version:'0.1.2',serverNow:Date.now()});
+}
 function doPost(e){
  let lock;
  try{
  const p=PropertiesService.getScriptProperties(),raw=e&&e.postData&&e.postData.contents;
  if(!raw||raw.length>450000)return out_({ok:false,error:'Requisição inválida ou grande demais.'});
  const b=JSON.parse(raw);
- if(b.action==='authConfig'){let cfg;try{cfg=oauthConfig_(p);}catch(e){return out_({ok:false,error:'Configure os dois e-mails e as credenciais OAuth nas propriedades do Apps Script.'});}return out_({ok:true,clientId:cfg.clientId,redirectUri:cfg.redirectUri});}
  if(b.action==='authExchange')return out_(exchange_(p,b));
  const auth=session_(p,b.token);
  if(!auth)return out_({ok:false,code:'AUTH_REQUIRED',error:'Sessão inválida ou expirada. Entre novamente com Google.'});
@@ -70,30 +74,42 @@ function avatar_(p,ss,id){
  return {xp,xpPerLevel:Math.max(1,Number(r[h.indexOf('xp_per_level')])||100),updatedAt:Date.now(),source:'manual'};
 }
 
-// Only Google-verified email identities can mint a session. All secrets stay in Script Properties.
+// Login is a top-level Apps Script page deployed as the accessing Google user.
+// The public sync deployment accepts only its own short-lived handoff or session.
 function allowedEmail_(p,id){return String(p.getProperty('MC_EMAIL_'+id.toUpperCase())||'').trim().toLowerCase();}
 function profile_(p,email){const e=String(email||'').trim().toLowerCase(),pedro=allowedEmail_(p,'pedro'),cacau=allowedEmail_(p,'cacau');if(!e||pedro===cacau)return null;return e===pedro?{id:'pedro',name:'Mr. Love',email:e}:e===cacau?{id:'cacau',name:'Cacau',email:e}:null;}
-function oauthConfig_(p){const clientId=p.getProperty('MC_OAUTH_CLIENT_ID'),secret=p.getProperty('MC_OAUTH_CLIENT_SECRET'),redirectUri=p.getProperty('MC_OAUTH_REDIRECT_URI');if(!clientId||!secret||!redirectUri||!allowedEmail_(p,'pedro')||!allowedEmail_(p,'cacau')||allowedEmail_(p,'pedro')===allowedEmail_(p,'cacau'))throw Error('OAuth não configurado.');return {clientId,secret,redirectUri};}
-function sessionKey_(token){return 'MC_SESSION_'+Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,token)).replace(/=+$/,'');}
-function session_(p,token){if(typeof token!=='string'||! /^[a-f0-9]{64}$/i.test(token))return null;const key=sessionKey_(token),raw=p.getProperty(key);if(!raw)return null;try{const row=JSON.parse(raw),a=profile_(p,row.email);if(!a||a.id!==row.id||row.expires<=Date.now()||p.getProperty('MC_SUB_'+row.id.toUpperCase())!==row.sub){p.deleteProperty(key);return null;}return a;}catch(e){return null;}}
+function digest_(value){return Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,value)).replace(/=+$/,'');}
+function sessionKey_(token){return 'MC_SESSION_'+digest_(token);}
+function handoffKey_(code){return 'MC_HANDOFF_'+digest_(code);}
+function randomToken_(){return Utilities.getUuid().replace(/-/g,'')+Utilities.getUuid().replace(/-/g,'');}
+function session_(p,token){if(typeof token!=='string'||! /^[a-f0-9]{64}$/i.test(token))return null;const key=sessionKey_(token),raw=p.getProperty(key);if(!raw)return null;try{const row=JSON.parse(raw),a=profile_(p,row.email);if(!a||a.id!==row.id||row.method!=='apps-script-session'||row.expires<=Date.now()){p.deleteProperty(key);return null;}return a;}catch(e){return null;}}
+function cleanExpired_(p,now){Object.entries(p.getProperties()).forEach(([k,v])=>{if(k.startsWith('MC_SESSION_')||k.startsWith('MC_HANDOFF_')){try{if(JSON.parse(v).expires<=now)p.deleteProperty(k);}catch(e){p.deleteProperty(k);}}});}
+function loginPage_(q){
+ if(!/^[a-f0-9]{64}$/i.test(q.state||'')||! /^[A-Za-z0-9_-]{43}$/.test(q.challenge||''))throw Error('Solicitação inválida.');
+ const p=PropertiesService.getScriptProperties();
+ const active=Session.getActiveUser().getEmail().toLowerCase(),effective=Session.getEffectiveUser().getEmail().toLowerCase();
+ const a=profile_(p,active);
+ // Do not substitute the deploying owner's identity for the visitor's identity.
+ if(!a||!active||active!==effective)throw Error('Conta não autorizada.');
+ const lock=LockService.getScriptLock();lock.waitLock(8000);
+ let code;
+ try{const now=Date.now();cleanExpired_(p,now);code=randomToken_();p.setProperty(handoffKey_(code),JSON.stringify({id:a.id,email:a.email,state:q.state,challenge:q.challenge,expires:now+5*60*1000}));}finally{lock.releaseLock();}
+ // Code is in the hash, not HTTP query; the verifier remains in the initiating browser.
+ const link=MC_PAGES+'#mc_code='+encodeURIComponent(code)+'&mc_state='+encodeURIComponent(q.state);
+ return HtmlService.createHtmlOutput('<!doctype html><html lang="pt-BR"><meta name="viewport" content="width=device-width,initial-scale=1"><body style="font:18px system-ui;background:#171d16;color:#efe9d8;padding:24px"><h1>Mestre da Carcaça</h1><p>Conta autorizada. Volte ao jogo para sincronizar seu próprio progresso.</p><a style="display:inline-block;padding:14px;color:#171d16;background:#c9be8b" target="_top" rel="noreferrer" href="'+link+'">Voltar ao Mestre da Carcaça</a><p>Este acesso expira em cinco minutos.</p></body></html>').setTitle('Mestre da Carcaça — acesso');
+}
 function exchange_(p,b){
- if(typeof b.code!=='string'||b.code.length>2048||typeof b.verifier!=='string'||! /^[A-Za-z0-9_-]{43,128}$/.test(b.verifier))return {ok:false,error:'Código de autenticação inválido.'};
- const cfg=oauthConfig_(p);
- const tokenRes=UrlFetchApp.fetch('https://oauth2.googleapis.com/token',{method:'post',payload:{code:b.code,code_verifier:b.verifier,client_id:cfg.clientId,client_secret:cfg.secret,redirect_uri:cfg.redirectUri,grant_type:'authorization_code'},muteHttpExceptions:true});
- if(tokenRes.getResponseCode()!==200)return {ok:false,error:'Google recusou o código de autenticação.'};
- const access=JSON.parse(tokenRes.getContentText()).access_token;if(!access)return {ok:false,error:'Google não retornou credencial.'};
- // The code exchange is tied to our OAuth client and redirect URI; userinfo is read directly from Google over TLS.
- const userRes=UrlFetchApp.fetch('https://openidconnect.googleapis.com/v1/userinfo',{headers:{Authorization:'Bearer '+access},muteHttpExceptions:true});
- if(userRes.getResponseCode()!==200)return {ok:false,error:'Não foi possível verificar a conta Google.'};
- const user=JSON.parse(userRes.getContentText()),profile=profile_(p,user.email);
- if(!profile||user.email_verified!==true||typeof user.sub!=='string'||!user.sub)return {ok:false,code:'FORBIDDEN',error:'Esta conta Google não está autorizada.'};
- const l=LockService.getScriptLock();l.waitLock(8000);
+ if(typeof b.code!=='string'||! /^[a-f0-9]{64}$/i.test(b.code)||typeof b.verifier!=='string'||! /^[A-Za-z0-9_-]{43,128}$/.test(b.verifier)||! /^[a-f0-9]{64}$/i.test(b.state||''))return {ok:false,error:'Código de sessão inválido.'};
+ const lock=LockService.getScriptLock();lock.waitLock(8000);
  try{
- const subKey='MC_SUB_'+profile.id.toUpperCase(),bound=p.getProperty(subKey);if(bound&&bound!==user.sub)return {ok:false,code:'FORBIDDEN',error:'Identidade não corresponde à conta vinculada.'};
- p.setProperty(subKey,user.sub);
- const now=Date.now();Object.entries(p.getProperties()).forEach(([k,v])=>{if(k.startsWith('MC_SESSION_')){try{if(JSON.parse(v).expires<=now)p.deleteProperty(k);}catch(e){p.deleteProperty(k);}}});
- const token=Utilities.getUuid().replace(/-/g,'')+Utilities.getUuid().replace(/-/g,''),expires=now+30*24*60*60*1000;
- p.setProperty(sessionKey_(token),JSON.stringify({id:profile.id,email:profile.email,sub:user.sub,expires}));
+ const key=handoffKey_(b.code),raw=p.getProperty(key);if(!raw)return {ok:false,error:'Autorização ausente ou já utilizada.'};
+ const row=JSON.parse(raw),now=Date.now();
+ if(row.expires<=now){p.deleteProperty(key);return {ok:false,error:'Autorização expirada.'};}
+ if(row.state!==b.state||row.challenge!==digest_(b.verifier))return {ok:false,error:'Autorização não corresponde ao dispositivo.'};
+ const profile=profile_(p,row.email);if(!profile||profile.id!==row.id)return {ok:false,code:'FORBIDDEN',error:'Conta não autorizada.'};
+ p.deleteProperty(key);cleanExpired_(p,now);
+ const token=randomToken_(),expires=now+30*24*60*60*1000;
+ p.setProperty(sessionKey_(token),JSON.stringify({id:profile.id,email:profile.email,method:'apps-script-session',expires}));
  return {ok:true,profile,token,expires,serverNow:now};
- }finally{l.releaseLock();}
+ }finally{lock.releaseLock();}
 }

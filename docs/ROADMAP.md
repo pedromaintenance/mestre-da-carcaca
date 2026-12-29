@@ -10,3 +10,8 @@
 - Implementado: perfis exclusivos Pedro/Cacau, OAuth Google com PKCE, propriedades privadas de e-mail, isolamento de saves e XP, workflow GitHub Actions.
 - Validação operacional pendente: OAuth real, implantação Apps Script, teste de CORS e PWA por conta.
 - Projeto futuro: protocolo de convite/aceitação e reservas de criaturas em missões cooperativas, descrito em COOPERACAO.md.
+
+## v0.1.2 — Identidade somente na sincronização
+- Jogo local aberto sem conta; autenticação no Apps Script com Session.getActiveUser e e-mails privados.
+- Dois deployments do mesmo Apps Script, handoff de uso único e sessão por jogador. Sem cliente OAuth personalizado.
+- Próximo: validar as duas implantações e o retorno Google/Pages; depois implementar expedições cooperativas.

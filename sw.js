@@ -1,4 +1,4 @@
-const CACHE='mestre-carcaca-v0.1.1';
+const CACHE='mestre-carcaca-v0.1.2';
 const FILES=['./','./index.html','./style.css','./manifest.webmanifest','./icon-192.png','./icon-512.png','./src/app.js','./src/data.js','./src/engine.js','./src/storage.js','./src/sync.js'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES))));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('mestre-carcaca-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));

@@ -7,6 +7,7 @@ const C=id=>creatures.find(c=>c.id===id),M=id=>missions.find(m=>m.id===id),R=id=
 const tabs=[['world','🗺️','Explorar'],['army','💀','Exército'],['missions','📜','Missões'],['market','💎','Mercado'],['log','📖','Crônica'],['settings','⚙️','Ajustes']];
 let record,tab='world',selected=new Set(),missionId='ronda',locked=false,noticeTimer,syncError='',offlineReady=false,endpoint='',authError='';
 const state=()=>record.game;
+const isLocal=()=>record?.game.playerId==='local';
 const clock=()=>Date.now()+(record?.clockOffset||0);
 const txtTime=ms=>{let s=Math.max(0,Math.ceil(ms/1000));return [Math.floor(s/3600),Math.floor(s/60)%60,s%60].map(x=>String(x).padStart(2,'0')).join(':')};
 function notice(text){const n=$('#notice');n.textContent=text;n.style.display='block';clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>n.style.display='none',4000);}
@@ -16,12 +17,12 @@ const dur=m=>m.duration<3600?Math.round(m.duration/60)+' min':m.duration/3600+' 
 function picker(hero=false){const s=state();return '<div class="stack"><small>Participantes (até '+CONFIG.partyLimit+')</small><div class="row">'+(hero?'<label><input type="checkbox" data-unit="hero" '+(selected.has('hero')?'checked':'')+' '+(busy(s,'hero')||s.battle?'disabled':'')+'> Necromante</label>':'')+available(s).map(u=>'<label><input type="checkbox" data-unit="'+esc(u.id)+'" '+(selected.has(u.id)?'checked':'')+'> '+C(u.species).icon+' '+esc(C(u.species).name)+' ('+C(u.species).cost+')</label>').join('')+'</div></div>';}
 function render(){
  if(!record){
- $('#hud').innerHTML='';$('#nav').innerHTML='';$('#status').textContent='Acesso restrito';
- $('#view').innerHTML='<div class="hero"><small>PORTÕES DA CARCAÇA</small><h2>Entre com sua conta Google</h2><p>Somente os dois jogadores autorizados podem sincronizar e iniciar um perfil.</p></div><div class="tile"><label>URL do backend (/exec)<input id="endpoint" value="'+esc(endpoint)+'" placeholder="https://script.google.com/macros/s/.../exec"></label>'+button('Entrar com Google','login','','primary',locked||!navigator.onLine)+'<small>'+esc(authError||'Após o primeiro acesso, o perfil pode jogar offline neste dispositivo.')+'</small></div>';return;
+ $('#hud').innerHTML='';$('#nav').innerHTML='';$('#status').textContent='Carregando';
+ $('#view').textContent=authError||'Carregando o save local…';return;
  }
  const s=state(),p=stats(s),r=R(s.region);
  $('#hud').innerHTML='<span>🪙 <strong>'+s.gold+'</strong> ouro</span><span>💎 <strong>'+s.diamonds+'</strong></span><span>☠ <strong>Nv. '+level(s)+'</strong></span><span>👥 <strong>'+s.units.length+'</strong></span><span>⚑ <strong>'+capacity(s)+'</strong> comando</span>';
- $('#status').textContent=locked?'Processando…':!navigator.onLine?'Offline · local':!record.settings.url?'Save local':syncError?'Sincronização pendente':record.syncedSeq===s.seq?'Sincronizado':'Alterações locais';
+ $('#status').textContent=locked?'Processando…':!navigator.onLine?'Offline · local':isLocal()?'Save local':syncError?'Sincronização pendente':record.syncedSeq===s.seq?'Sincronizado':'Alterações locais';
  $('#nav').innerHTML=tabs.map(([id,icon,label])=>'<button data-nav="'+id+'" class="'+(tab===id?'active':'')+'"><span>'+icon+'</span>'+label+'</button>').join('');
  let html='';
  if(tab==='world'){
@@ -34,14 +35,14 @@ function render(){
  html='<h2>Quadro de expedições</h2><p class="muted">'+s.missions.filter(x=>!x.claimed).length+'/'+CONFIG.missionSlots+' missões ativas. O tempo avança mesmo com o jogo fechado.</p><div class="grid">'+(s.missions.filter(x=>!x.claimed).map(x=>'<div class="tile"><h3>'+esc(M(x.template).name)+'</h3><p>'+x.unitIds.length+' participante(s) · '+Math.round(x.chance*100)+'%</p><strong data-timer="'+x.end+'">'+txtTime(x.end-nowFor(s,clock()))+'</strong>'+bar(nowFor(s,clock())-x.start,x.end-x.start)+button('Recolher recompensa','claim',x.id,'primary',nowFor(s,clock())<x.end)+'</div>').join('')||'<p class="muted">Nenhuma expedição ativa.</p>')+'</div><div class="tile" style="margin-top:12px"><h3>Nova missão</h3><select id="missionChoice">'+missions.map(x=>'<option value="'+x.id+'" '+(x.id===missionId?'selected':'')+'>'+esc(x.name)+' · '+dur(x)+'</option>').join('')+'</select><p>'+m.attr+' / '+m.secondary+' · '+m.gold+' ouro em sucesso</p>'+picker(true)+'<span>Chance estimada: '+(ids.length?Math.round(chance(s,m,ids)*100):0)+'%</span>'+button('Enviar expedição','mission',m.id,'primary',!ids.length)+'</div>';
  }else if(tab==='market'){html='<h2>Mercado dos Ossos</h2><div class="tile" style="margin-top:12px"><div class="art">💎</div><h3>Diamante necromântico</h3><p>Permite reanimar um cadáver, independentemente da espécie.</p>'+button('Comprar · '+CONFIG.diamondPrice+' ouro','buy','','primary',s.gold<CONFIG.diamondPrice)+'</div>';}
  else if(tab==='log'){html='<h2>Crônica de '+esc(s.name)+'</h2><p class="muted">XP necromântico '+s.xp+' · Vitórias '+Object.values(s.wins).reduce((a,b)=>a+b,0)+'</p>'+ (s.log.map(x=>'<div class="log"><small>'+new Date(x.at).toLocaleString('pt-BR')+'</small><br>'+esc(x.msg)+'</div>').join('')||'<p>A crônica ainda não foi escrita.</p>');}
- else{html='<h2>Configurações</h2><div class="tile"><h3>Avatar Upgrade</h3><p>'+ (s.avatar.updatedAt?'Atributos importados em '+esc(new Date(s.avatar.updatedAt).toLocaleString('pt-BR')):'Modo inicial: atributos provisórios até a primeira sincronização.')+'</p><div class="attrs">'+ATTR.map(k=>'<div><strong>'+k+' '+p[k]+'</strong><br><small>XP '+s.avatar.xp[k]+'</small></div>').join('')+'</div></div><div class="tile"><h3>Sincronização · 60 min</h3><p>Local: IndexedDB · '+(offlineReady?'cache PWA ativo':'cache PWA ainda não confirmado')+' · revisão '+record.rev+'</p><p>Conta: '+esc(record.profile.name)+' · '+esc(record.profile.email)+'</p><div class="row">'+button('Sincronizar agora','sync','','primary')+button('Restaurar da nuvem','restore','','danger')+button('Renovar login','renew')+button('Sair / trocar jogador','logout','','danger')+'</div><small>Cooperação futura: expedições conjuntas serão adicionadas em um próximo ciclo.</small><p>'+esc(syncError||'Última sincronização: '+(record.lastSync?new Date(record.lastSync).toLocaleString('pt-BR'):'nenhuma'))+'</p></div><div class="tile"><h3>Backup local</h3><div class="row">'+button('Exportar save JSON','export')+button('Importar save JSON','import')+'</div><input id="importFile" type="file" accept=".json,application/json" hidden><p>Importação substitui o progresso local. Faça backup antes.</p></div>';}
+ else{html='<h2>Configurações</h2><div class="tile"><h3>Avatar Upgrade</h3><p>'+ (s.avatar.updatedAt?'Atributos importados em '+esc(new Date(s.avatar.updatedAt).toLocaleString('pt-BR')):'Modo inicial: atributos provisórios até a primeira sincronização.')+'</p><div class="attrs">'+ATTR.map(k=>'<div><strong>'+k+' '+p[k]+'</strong><br><small>XP '+s.avatar.xp[k]+'</small></div>').join('')+'</div></div><div class="tile"><h3>Sincronização · 60 min</h3><p>Local: IndexedDB · '+(offlineReady?'cache PWA ativo':'cache PWA ainda não confirmado')+' · revisão '+record.rev+'</p><p>Conta: '+(isLocal()?'Não vinculada — jogo local, sem acesso à nuvem':esc(record.profile.name)+' · '+esc(record.profile.email))+'</p><label>URL do backend de sincronização (/exec)<input id="endpoint" value="'+esc(record.settings.url||'')+'" placeholder="https://script.google.com/macros/s/.../exec"></label><label>URL de login Google (/exec)<input id="loginEndpoint" value="'+esc(record.settings.loginUrl||'')+'" placeholder="https://script.google.com/macros/s/.../exec"></label><div class="row">'+button('Salvar URLs','config')+button(isLocal()?'Vincular conta e sincronizar':'Sincronizar agora','sync','','primary')+(isLocal()?'':button('Restaurar da nuvem','restore','','danger')+button('Renovar login','renew')+button('Sair / trocar jogador','logout','','danger'))+'</div><small>Somente a sincronização e os dados do Avatar Upgrade exigem conta autorizada.</small><p>'+esc(syncError||'Última sincronização: '+(record.lastSync?new Date(record.lastSync).toLocaleString('pt-BR'):'nenhuma'))+'</p></div><div class="tile"><h3>Backup local</h3><div class="row">'+button('Exportar save JSON','export')+button('Importar save JSON','import')+'</div><input id="importFile" type="file" accept=".json,application/json" hidden><p>Importação substitui o progresso local. Faça backup antes.</p></div>';}
  $('#view').innerHTML=html;
  if(locked)document.querySelectorAll('[data-action]').forEach(b=>b.disabled=true);
 }
 async function persist(){await save(record);}
 async function run(a){const before=record.game;try{record.game=act(before,a,clock());await persist();selected.clear();}catch(e){record.game=before;notice(e.message);}render();}
 async function synchronize(manual=false,restore=false){
- if(!record)return;
+ if(!record||isLocal())return;
  if(locked||!record.settings.url||!navigator.onLine){if(manual)notice('Configure o backend e conecte-se à internet.');return;}
  if(!manual&&Date.now()-record.lastSync<CONFIG.syncMinutes*60000)return;
  locked=true;render();syncError='';
@@ -61,15 +62,19 @@ async function synchronize(manual=false,restore=false){
 document.addEventListener('click',async e=>{
  const b=e.target.closest('button');if(!b||locked)return;
  const id=b.dataset.id,a=b.dataset.action;
- if(a==='login'||a==='renew'){
- const url=a==='renew'?record.settings.url:$('#endpoint').value.trim();if(!validEndpoint(url)){notice('Informe o URL /exec válido.');return;}endpoint=url;locked=true;try{await setEndpoint(url);await startLogin(url);}catch(err){authError=err.message;notice(err.message);}finally{locked=false;render();}return;
- }
  if(!record)return;
  if(b.dataset.nav){tab=b.dataset.nav;selected.clear();render();return;}if(!a)return;
+ if(a==='config'||a==='renew'||(a==='sync'&&isLocal())){
+ const url=$('#endpoint')?.value.trim()||record.settings.url,loginUrl=$('#loginEndpoint')?.value.trim()||record.settings.loginUrl;
+ if(!validEndpoint(url)||!validEndpoint(loginUrl)){notice('Informe as duas URLs /exec válidas.');return;}
+ if(!isLocal()&&record.settings.url&&record.settings.url!==url){notice('Saia do perfil antes de trocar o servidor de sincronização.');return;}
+ record.settings={...record.settings,url,loginUrl};await persist();
+ if(a==='config'){notice('URLs salvas.');render();return;}
+ locked=true;try{await startLogin(record.settings);}catch(err){notice(err.message);}finally{locked=false;render();}return;
+ }
  if(a==='logout'){
- if(!confirm('Sair deste perfil? O progresso local permanecerá salvo. Será necessário entrar com Google para reabri-lo.'))return;
- locked=true;try{if(navigator.onLine){try{await api(record.settings,{action:'logout'});}catch(e){notice('Não foi possível revogar a sessão remota; ela expirará.');}}record.settings.token='';await persist();await setActive(null);record=null;selected.clear();tab='world';syncError='';}catch(e){notice(e.message);}finally{locked=false;render();}return;}
-
+ if(!confirm('Sair deste perfil? O progresso local privado ficará salvo. Para reabri-lo, vincule novamente a conta Google.'))return;
+ locked=true;try{if(navigator.onLine){try{await api(record.settings,{action:'logout'});}catch(e){notice('Não foi possível revogar a sessão remota; ela expirará.');}}const settings={url:record.settings.url,loginUrl:record.settings.loginUrl,token:''};record.settings.token='';await persist();record=await loadProfile('local')||localRecord();record.settings={...record.settings,...settings};await persist();await setActive('local');selected.clear();tab='world';syncError='';}catch(e){notice(e.message);}finally{locked=false;render();}return;}
  if(a==='sync'){await synchronize(true);return;}
  if(a==='restore'){if(confirm('Substituir o save local pelo da nuvem? Exporte um backup antes.'))await synchronize(true,true);return;}
  if(a==='export'){const blob=new Blob([JSON.stringify(state(),null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download='mestre-da-carcaca-save.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);return;}
@@ -83,27 +88,31 @@ document.addEventListener('change',async e=>{
  if(e.target.id==='missionChoice'){missionId=e.target.value;render();}
  if(e.target.id==='importFile'&&e.target.files[0]){try{const game=JSON.parse(await e.target.files[0].text());if(!validate(game)||game.playerId!==state().playerId)throw Error('Save inválido ou de outro jogador.');if(!confirm('Substituir o save local?'))return;game.seq=Math.max(game.seq,state().seq)+1;record.game=game;record.pending=null;await persist();notice('Backup importado.');render();}catch(err){notice(err.message);}}
 });
+function localRecord(){const game=fresh();game.playerId='local';game.name='Necromante';return {game,profile:{id:'local',name:'Necromante'},settings:{url:'',loginUrl:'',token:''},rev:0,syncedSeq:-1,lastSync:0,pending:null};}
 async function init(){
  try{
- endpoint=await loadEndpoint()||'';
  if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{offlineReady=true;if(tab==='settings')render();}).catch(e=>notice('Cache offline não instalado: '+e.message));
  navigator.storage?.persist?.().catch(()=>{});
  const login=await finishLogin();
  if(login){
- endpoint=login.url;await setEndpoint(endpoint);
- const profile=login.profile;const settings={url:endpoint,token:login.token};let local=await loadProfile(profile.id);
+ const profile=login.profile;const settings={url:login.url,loginUrl:login.loginUrl,token:login.token};let local=await loadProfile(profile.id);
  const remote=await api(settings,{action:'pull',playerId:profile.id});
  if(remote.game&&(!validate(remote.game)||remote.game.playerId!==profile.id))throw Error('Save remoto inválido.');
  if(local&&(!validate(local.game)||local.game.playerId!==profile.id))throw Error('Save local incompatível, preservado.');
- if(!local){let legacy=profile.id==='pedro'&&!remote.game?await loadLegacy():null;
- if(legacy&&validate(legacy.game)&&legacy.game.playerId==='pedro'&&confirm('Importar seu progresso local da versão 0.1 para esta conta?')){local={game:legacy.game,rev:0,syncedSeq:-1,pending:null,lastSync:0};}
+ if(!local){
+ let draft=await loadProfile('local');let legacy=profile.id==='pedro'?await loadLegacy():null;
+ const candidate=draft?.game?.seq>0?draft.game:legacy?.game;
+ if(!remote.game&&candidate&&validate(candidate)&&confirm('Vincular o progresso local a '+profile.name+'? O save de origem permanece preservado.')){const game=structuredClone(candidate);game.playerId=profile.id;game.name=profile.name;local={game,rev:0,syncedSeq:-1,pending:null,lastSync:0};}
  else{const game=remote.game||fresh();game.playerId=profile.id;game.name=profile.name;local={game,rev:remote.rev,syncedSeq:remote.game?game.seq:-1,lastSync:0,pending:null};}}
  else if(local.syncedSeq===local.game.seq&&!local.pending&&remote.rev!==local.rev&&remote.game){local.game=remote.game;local.rev=remote.rev;local.syncedSeq=remote.game.seq;}
  if(remote.avatar)local.game.avatar=remote.avatar;local.profile=profile;local.settings=settings;local.expires=login.expires;local.clockOffset=remote.serverNow-Date.now();local.lastSync=0;record=local;await persist();await setActive(profile.id);
- }else{record=await load();if(record&&(!validate(record.game)||!record.profile||!record.settings.token||record.profile.id!==record.game.playerId)){record=null;await setActive(null);}}
- render();if(record&&navigator.onLine)synchronize();
- }catch(e){authError=e.message;notice(e.message);record=null;render();}
+ }else{
+ record=await load();
+ if(!record||!validate(record.game)||!record.profile||record.profile.id!==record.game.playerId||(record.game.playerId!=='local'&&!record.settings.token)){record=await loadProfile('local')||localRecord();await persist();await setActive('local');}
+ }
+ render();if(!isLocal()&&navigator.onLine)synchronize();
+ }catch(e){authError=e.message;notice(e.message);try{record=await loadProfile('local')||localRecord();await persist();await setActive('local');}catch(err){record=null;}render();}
 }
-window.addEventListener('online',()=>{render();if(record)synchronize(true);});window.addEventListener('offline',render);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!locked){render();if(record)synchronize();}});
-setInterval(()=>{if(!record||locked)return;if(tab==='missions'){document.querySelectorAll('[data-timer]').forEach(el=>{let remaining=+el.dataset.timer-nowFor(state(),clock());el.textContent=txtTime(remaining);if(remaining<=0){const b=el.parentElement.querySelector('[data-action="claim"]');if(b)b.disabled=false;}});}if(navigator.onLine&&Date.now()-record.lastSync>=CONFIG.syncMinutes*60000&&Date.now()-(record.lastAttempt||0)>60000){record.lastAttempt=Date.now();synchronize();}},1000);
+window.addEventListener('online',()=>{render();if(record&&!isLocal())synchronize(true);});window.addEventListener('offline',render);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!locked){render();if(record&&!isLocal())synchronize();}});
+setInterval(()=>{if(!record||locked)return;if(tab==='missions'){document.querySelectorAll('[data-timer]').forEach(el=>{let remaining=+el.dataset.timer-nowFor(state(),clock());el.textContent=txtTime(remaining);if(remaining<=0){const b=el.parentElement.querySelector('[data-action="claim"]');if(b)b.disabled=false;}});}if(!isLocal()&&navigator.onLine&&Date.now()-record.lastSync>=CONFIG.syncMinutes*60000&&Date.now()-(record.lastAttempt||0)>60000){record.lastAttempt=Date.now();synchronize();}},1000);
 init();
