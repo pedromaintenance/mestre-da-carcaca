@@ -32,3 +32,6 @@
 ## v0.2.1 — Poderes e enigmas
 - 12 minigames. Poderes ativos de servos por perfil com recarga, atributos e custo de essência; assinaturas de ataque e referências DW visíveis na ficha.
 - Próximo: especializar cada criatura com efeitos distintos, acrescentar animações e combates com múltiplos inimigos, explorar cooperação e eventos regionais.
+
+## v0.2.2 — Cache PWA
+- Módulos e CSS com identificador de versão; precache de respostas novas por build, navegação offline consistente, sem apagar IndexedDB ou saves. Corrige mistura de interface nova e código antigo em atualização.

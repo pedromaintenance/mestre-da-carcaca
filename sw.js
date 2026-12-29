@@ -1,6 +1,15 @@
-const CACHE='mestre-carcaca-v0.2.1';
-const FILES=['./','./index.html','./style.css','./manifest.webmanifest','./icon-192.png','./icon-512.png','./src/app.js','./src/data.js','./src/minigames.js','./src/engine.js','./src/storage.js','./src/sync.js','./oficina/','./oficina/index.html','./oficina/style.css','./oficina/app.js','./oficina/catalog.js','./oficina/combat.js','./oficina/visual.js','./oficina/vendor/pixel-sprite-generator.js','./oficina/vendor/LICENSE.txt','./oficina/anatomia.js','./oficina/library.js','./oficina/expanded-catalog.js','./oficina/bestiario/ciclo131.js','./oficina/bestiario/ciclo132.js','./oficina/bestiario/ciclo133.js','./oficina/bestiario/ciclo134.js','./oficina/bestiario/ciclo135.js','./oficina/bestiario/ciclo136.js','./oficina/bestiario/ciclo137.js','./oficina/bestiario/ciclo138.js','./oficina/bestiario/ciclo139.js','./oficina/bestiario/ciclo140.js','./oficina/bestiario/ciclo141.js'];
-self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())));
+const CACHE='mestre-carcaca-v0.2.2';
+const FILES=['./','./index.html','./style.css?v=0.2.2','./manifest.webmanifest','./icon-192.png','./icon-512.png','./src/app.js?v=0.2.2','./src/data.js?v=0.2.2','./src/minigames.js?v=0.2.2','./src/engine.js?v=0.2.2','./src/storage.js?v=0.2.2','./src/sync.js?v=0.2.2','./oficina/','./oficina/index.html','./oficina/style.css','./oficina/app.js','./oficina/catalog.js','./oficina/combat.js','./oficina/visual.js','./oficina/vendor/pixel-sprite-generator.js','./oficina/vendor/LICENSE.txt','./oficina/anatomia.js','./oficina/library.js','./oficina/expanded-catalog.js','./oficina/bestiario/ciclo131.js','./oficina/bestiario/ciclo132.js','./oficina/bestiario/ciclo133.js','./oficina/bestiario/ciclo134.js','./oficina/bestiario/ciclo135.js','./oficina/bestiario/ciclo136.js','./oficina/bestiario/ciclo137.js','./oficina/bestiario/ciclo138.js','./oficina/bestiario/ciclo139.js','./oficina/bestiario/ciclo140.js','./oficina/bestiario/ciclo141.js'];
+self.addEventListener('install',e=>e.waitUntil((async()=>{
+ const cache=await caches.open(CACHE);
+ // Force a fresh network response for every build; retain canonical URL keys for offline requests.
+ const responses=await Promise.all(FILES.map(async path=>{
+  const key=new URL(path,self.registration.scope),url=new URL(key);url.searchParams.set('__mc_build',CACHE);
+  const res=await fetch(url.href,{cache:'reload'});if(!res.ok)throw Error('Precache '+path+': '+res.status);return [key.href,res];
+ }));
+ await Promise.all(responses.map(([key,res])=>cache.put(key,res)));
+ await self.skipWaiting();
+})()));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('mestre-carcaca-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{
  const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==self.location.origin||!e.request.url.startsWith(self.registration.scope))return;
