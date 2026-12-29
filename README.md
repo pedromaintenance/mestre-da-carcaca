@@ -1,4 +1,4 @@
-# Mestre da Carcaça v0.3.1
+# Mestre da Carcaça v0.3.2
 RPG incremental de necromancia offline-first. O frontend público roda no GitHub Pages via Actions; os saves em nuvem são restritos a Pedro e Cacau.
 ## Instalação
 Leia [o guia atualizado](docs/INSTALACAO.md). Testes: `npm test` (Node 22).
@@ -38,3 +38,6 @@ Comece em Grama-Cortada. A ficha do necromante importa os seis atributos do Avat
 ## Envio rápido (v0.3.1)
 Em missões e assaltos, **Enviar os mais fracos** prepara os servos livres com menor soma de atributos (incluindo treino e equipamentos) até ocupar a equipe tática. Revise participantes, chance e duração e confirme; cancelar conserva a seleção original. Na formação de combate, **Selecionar os mais fracos** permite salvar a equipe sem iniciar a luta. O necromante e servos ocupados/incapacitados não entram nesse atalho.
 Em Mundo → Locais, use Meus assentamentos e Assaltos para encontrar domínios e resultados com facilidade. Conquistar exige assalto bem-sucedido e clicar em Ver resultado. Depois, lote trabalhadores/defensores, fortifique e recolha o cofre.
+
+### v0.3.2 — Revisão de equipe compacta
+- Retratos isolados em 36 px, barras de vida e essência ao lado, confirmação e chance visíveis sem rolagem para cinco servos nos tamanhos testados.

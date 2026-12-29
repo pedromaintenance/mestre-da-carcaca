@@ -1,6 +1,6 @@
-import {healthy} from './balance.js?v=0.3.1';
-import {ATTR,creatures} from './data.js?v=0.3.1';
-import {stats,unitStats,busy,capacity,partyLimit,chance} from './engine.js?v=0.3.1';
+import {healthy} from './balance.js?v=0.3.2';
+import {ATTR,creatures} from './data.js?v=0.3.2';
+import {stats,unitStats,busy,capacity,partyLimit,chance} from './engine.js?v=0.3.2';
 const species=id=>creatures.find(c=>c.id===id);
 export const costOf=(s,id)=>id==='hero'?0:(species(s.units.find(u=>u.id===id)?.species)?.cost||0);
 export const partyCost=(s,ids)=>ids.reduce((sum,id)=>sum+costOf(s,id),0);

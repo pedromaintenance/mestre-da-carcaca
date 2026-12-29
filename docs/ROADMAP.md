@@ -105,3 +105,7 @@
 - Atalho de envio dos servos mais fracos para missões/assaltos, com revisão de chance, tempo e participantes antes de confirmar; formação de combate equivalente.
 - Filtros Todos, Meus assentamentos e Assaltos; sinalização de assalto concluído. Torre de Vigília abre os domínios próprios.
 - Próximo: lotação coletiva em funções produtivas e guarnições, conforme testes reais de economia.
+
+## v0.3.2 — Revisão de equipe compacta
+- Corrigir dimensões herdadas dos retratos; condensar confirmação de missões, assaltos e formação em uma janela com cinco servos e controles visíveis.
+- Regressão visual: verificar geometria de retratos, ausência de sobreposição e visibilidade da equipe completa em celular, paisagem e PC.

@@ -6,11 +6,12 @@ for(const [w,h] of [[360,640],[390,844],[412,915],[768,1024],[1366,768],[1920,10
  p.on('pageerror', e=>errors.push(e.message));await p.goto('http://127.0.0.1:8080/oficina/jogar.html?teste=1');await p.locator('[data-nav="world"]').waitFor();
  // Reproduce the user's 37-servant collection in this isolated browser context.
  await p.evaluate(async()=>{
-  const {loadProfile,save}=await import('/src/storage.js?v=0.3.1');
+  const {loadProfile,save}=await import('/src/storage.js?v=0.3.2');
   const rec=await loadProfile('sandbox');
   const originals=[...rec.game.units];
   while(rec.game.units.length<37){const u=originals[rec.game.units.length%originals.length];rec.game.units.push({...u,id:'scroll-test-'+rec.game.units.length});}
   rec.game.progress.raised=rec.game.units.length;
+  rec.game.upgrades.cripta=4;
   await save(rec);
  });
  await p.reload();await p.locator('[data-nav="world"]').waitFor();
@@ -18,6 +19,21 @@ for(const [w,h] of [[360,640],[390,844],[412,915],[768,1024],[1366,768],[1920,10
  const nav=async(id)=>{await p.locator('[data-nav="'+id+'"]').click()};
  const action=async(a,id)=>{let l=p.locator('[data-action="'+a+'"]'+(id===undefined?'':'[data-id="'+id+'"]')+':enabled').first();await l.click({timeout:2500});};
  const measure=async(name)=>{out[name]=await p.evaluate(()=>{const v=document.querySelector('#view'),grid=v.querySelector('.place-grid,.encounter-grid,.region-grid,.domain-grid,.collection-grid,.mission-board,.quest-list,.history-grid,.mission-active');return [Math.max(0,v.scrollHeight-v.clientHeight),Math.max(0,v.scrollWidth-v.clientWidth),grid?.children.length||0,grid?getComputedStyle(grid).gridTemplateColumns.split(' ').length:0]});};
+ const measureWeakest=async()=>{
+  const d=p.locator('.weakest-review[open]');await d.waitFor();
+  const result=await d.evaluate(el=>{
+   const r=el.getBoundingClientRect(),roster=el.querySelector('.weakest-roster'),rr=roster.getBoundingClientRect();
+   const footer=el.querySelector('.weakest-footer').getBoundingClientRect(),head=el.querySelector('.choice-head').getBoundingClientRect();
+   const cards=[...roster.querySelectorAll('.weakest-card')].map(c=>{
+    const cr=c.getBoundingClientRect(),sprite=c.querySelector('canvas,img').getBoundingClientRect(),info=c.querySelector('.weakest-info').getBoundingClientRect();
+    return {w:sprite.width,h:sprite.height,separate:sprite.right<=info.left+1,inside:sprite.left>=cr.left-1&&sprite.bottom<=cr.bottom+1,visible:cr.top>=rr.top-1&&cr.bottom<=rr.bottom+1};
+   });
+   return {cards,overflow:roster.scrollHeight-roster.clientHeight,vertical:el.scrollHeight-el.clientHeight,horizontal:el.scrollWidth-el.clientWidth,controls:head.top>=r.top&&footer.bottom<=r.bottom&&r.top>=0&&r.bottom<=innerHeight+1};
+  });
+  assert.equal(result.cards.length,5,'five-member team');
+  assert.ok(result.overflow<=2&&result.vertical<=2&&result.horizontal<=2&&result.controls,JSON.stringify(result));
+  assert.ok(result.cards.every(c=>c.w<=36.5&&c.h<=36.5&&c.separate&&c.inside&&c.visible),JSON.stringify(result));
+ };
  try{
  await measure('atlas');
  assert.equal(out.atlas[2],20,'all regions');
@@ -51,7 +67,7 @@ for(const [w,h] of [[360,640],[390,844],[412,915],[768,1024],[1366,768],[1920,10
  await action('selectMission');await measure('mission-detail');await action('partySlot');const dlg=p.locator('dialog[open]');out.choice=await dlg.evaluate(el=>[el.scrollHeight-el.clientHeight,el.scrollWidth-el.clientWidth,el.querySelectorAll('.candidate').length]);assert.equal(await dlg.locator('.candidate').count(),38,'all 37 servants plus the necromancer');
  const choiceScroll=await dlg.locator('.choice-grid').evaluate(el=>{el.scrollTop=el.scrollHeight;return {top:el.scrollTop,overflow:el.scrollHeight-el.clientHeight,within:el.lastElementChild.getBoundingClientRect().bottom<=el.getBoundingClientRect().bottom+2};});
  assert.ok(choiceScroll.within&&choiceScroll.top>0,JSON.stringify(choiceScroll));
- await action('chooseActor','hero');await measure('party-selected');await action('weakestReview','mission');await p.locator('.weakest-review[open]').waitFor();assert.ok(!(JSON.parse(await p.locator('.weakest-review').getAttribute('data-ids'))).includes('hero'));await action('closeInspect');await p.locator('.team-slot.filled[data-id="hero"]').waitFor();await action('missionMode','active');await measure('active');
+ await action('chooseActor','hero');await measure('party-selected');await action('weakestReview','mission');await measureWeakest();if(w===360){await p.setViewportSize({width:320,height:480});await measureWeakest();await p.setViewportSize({width:w,height:h});}assert.ok(!(JSON.parse(await p.locator('.weakest-review').getAttribute('data-ids'))).includes('hero'));await action('closeInspect');await p.locator('.team-slot.filled[data-id="hero"]').waitFor();await action('missionMode','active');await measure('active');
  await nav('games');await measure('rituals');await action('ritualChoose');await action('chooseActor','hero');await p.locator('.puzzle-area').waitFor();await measure('ritual-play');await action('gameAbandon');await p.locator('.games-grid').waitFor();if(await p.locator('dialog[open]').count())await p.locator('dialog[open] button').last().click();
  await nav('base');await measure('crypt');await action('baseMode','market');await measure('market');await action('baseMode','build');await measure('build');
  await action('baseMode','train');await measure('training');await p.clock.install({time:new Date()});
@@ -76,10 +92,10 @@ for(const [w,h] of [[360,640],[390,844],[412,915],[768,1024],[1366,768],[1920,10
  await p.waitForTimeout(200);
  if(await p.locator('.reward-continue').count())await p.locator('.reward-continue').click();
  if(await p.locator('.battle-stage').count()){await action('retreat');await p.locator('.battle-stage').waitFor({state:'detached'});}
- await nav('world');await action('worldMode','settlements');await measure('settlements');await action('settlementDetail','vandar-criptas');await measure('settlement-detail');await action('assaultPick');await p.locator('dialog[open] [data-action="weakestReview"][data-id="assault"]').click();await p.locator('.weakest-review[open]').waitFor();const assaultIds=JSON.parse(await p.locator('.weakest-review').getAttribute('data-ids'));assert.equal(assaultIds.length,3);assert.ok(!assaultIds.includes('hero'));await p.evaluate(()=>{Math.random=()=>0;});await action('weakestConfirm');await p.locator('[data-action="settlementClaim"]').waitFor();const actualAssault=await p.evaluate(async()=>{const {loadProfile}=await import('/src/storage.js?v=0.3.1');return (await loadProfile('sandbox')).game.settlements['vandar-criptas'].assault.ids});assert.deepEqual(actualAssault,assaultIds);await p.clock.fastForward(12*60*1000);await action('settlementClaim');await p.locator('.reward-dialog[open]').waitFor();await p.locator('.reward-continue').click();await action('guardPick');await action('chooseActor');await p.locator('.territory-member').first().waitFor();await measure('settlement-owned');await action('workerPick');await action('chooseActor');await p.locator('.territory-member').nth(1).waitFor();await action('settlementBack');await action('settlementFilter','owned');assert.equal(await p.locator('.settlement-card').count(),1);assert.match(await p.locator('.settlement-card').textContent(),/Dominado/);
+ await nav('world');await action('worldMode','settlements');await measure('settlements');await action('settlementDetail','vandar-criptas');await measure('settlement-detail');await action('assaultPick');await p.locator('dialog[open] [data-action="weakestReview"][data-id="assault"]').click();await measureWeakest();const assaultIds=JSON.parse(await p.locator('.weakest-review').getAttribute('data-ids'));assert.equal(assaultIds.length,5);assert.ok(!assaultIds.includes('hero'));await p.evaluate(()=>{Math.random=()=>0;});await action('weakestConfirm');await p.locator('[data-action="settlementClaim"]').waitFor();const actualAssault=await p.evaluate(async()=>{const {loadProfile}=await import('/src/storage.js?v=0.3.2');return (await loadProfile('sandbox')).game.settlements['vandar-criptas'].assault.ids});assert.deepEqual(actualAssault,assaultIds);await p.clock.fastForward(12*60*1000);await action('settlementClaim');await p.locator('.reward-dialog[open]').waitFor();await p.locator('.reward-continue').click();await action('guardPick');await action('chooseActor');await p.locator('.territory-member').first().waitFor();await measure('settlement-owned');await action('workerPick');await action('chooseActor');await p.locator('.territory-member').nth(1).waitFor();await action('settlementBack');await action('settlementFilter','owned');assert.equal(await p.locator('.settlement-card').count(),1);assert.match(await p.locator('.settlement-card').textContent(),/Dominado/);
  await nav('base');if(!await p.locator('[data-action="baseMode"][data-id="arsenal"]').count())await action('baseMode','hub');await action('baseMode','arsenal');await measure('arsenal');await action('buyGear','knife');await p.locator('#notice').filter({hasText:'Equipamento guardado'}).waitFor();await action('heroDetail');await p.locator('dialog[open] .equipment-slots').waitFor();await action('equipGear','knife');await p.locator('dialog[open] .equipment-slots').filter({hasText:'Faca de ferro'}).waitFor();await action('closeInspect');
- await nav('missions');await action('missionMode','board');await action('selectMission','ronda');await action('weakestReview','mission');await p.locator('.weakest-review[open]').waitFor();const missionIds=JSON.parse(await p.locator('.weakest-review').getAttribute('data-ids'));await action('weakestConfirm');await p.locator('.active-mission').waitFor();const actualMission=await p.evaluate(async()=>{const {loadProfile}=await import('/src/storage.js?v=0.3.1');return (await loadProfile('sandbox')).game.missions.at(-1).unitIds});assert.deepEqual(actualMission,missionIds);
- await nav('world');await action('worldMode','encounters');await action('weakestReview','battle');await p.locator('.weakest-review[open]').waitFor();const combatIds=JSON.parse(await p.locator('.weakest-review').getAttribute('data-ids'));await action('weakestConfirm');await p.locator('.team-slot.filled[data-id="'+combatIds[0]+'"]').waitFor();
+ await nav('missions');await action('missionMode','board');await action('selectMission','ronda');await action('weakestReview','mission');await measureWeakest();const missionIds=JSON.parse(await p.locator('.weakest-review').getAttribute('data-ids'));await action('weakestConfirm');await p.locator('.active-mission').waitFor();const actualMission=await p.evaluate(async()=>{const {loadProfile}=await import('/src/storage.js?v=0.3.2');return (await loadProfile('sandbox')).game.missions.at(-1).unitIds});assert.deepEqual(actualMission,missionIds);
+ await nav('world');await action('worldMode','encounters');await action('weakestReview','battle');await measureWeakest();const combatIds=JSON.parse(await p.locator('.weakest-review').getAttribute('data-ids'));await action('weakestConfirm');await p.locator('.team-slot.filled[data-id="'+combatIds[0]+'"]').waitFor();
  }catch(e){errors.push(String(e).slice(0,500));}
  for(const [name,metric] of Object.entries(out))if(metric[1]>2)errors.push(name+': horizontal overflow '+metric[1]);if(errors.length)failures++;console.log(JSON.stringify({w,h,out,errors}));await ctx.close();
 }
