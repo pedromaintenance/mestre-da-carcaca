@@ -1,10 +1,10 @@
 // Resultado de uma ação já salva. Somente apresenta diferenças reais do estado;
 // não concede recompensas, não modifica o save e não depende da conexão.
-import {creatures,regions,missions,quests,upgrades} from './data.js?v=0.2.7';
-import {level,conquered,regionOpen,missionStatus} from './engine.js?v=0.2.7';
-import {games} from './minigames.js?v=0.2.7';
-import {domainState,domainPaths} from './domains.js?v=0.2.7';
-import {speciesState} from './collection.js?v=0.2.7';
+import {creatures,regions,missions,quests,upgrades} from './data.js?v=0.2.8';
+import {level,conquered,regionOpen,missionStatus} from './engine.js?v=0.2.8';
+import {games} from './minigames.js?v=0.2.8';
+import {domainState,domainPaths} from './domains.js?v=0.2.8';
+import {speciesState} from './collection.js?v=0.2.8';
 const find=(list,id)=>list.find(x=>x.id===id);
 const number=n=>Number(n).toLocaleString('pt-BR');
 

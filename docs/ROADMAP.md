@@ -73,3 +73,9 @@
 - Treinos de 15 min, 1h ou 4h: investimento de ouro e ossos, ganho individual de XP calculado pelos atributos (bônus limitado a 25%), uma vaga inicialmente e mais uma a cada dois níveis da Cripta de Servos. O servo permanece ocupado até recolher XP, inclusive offline. Sem ganho de ouro, diamante ou XP do necromante. Três objetivos cumulativos, total 28.
 - Schema 1 e backend preservados. A atualização abre o cache PWA novo. Usar a versão atual nos dois dispositivos evita que uma versão antiga ignore a ocupação por treino.
 - Próximo: guarnições e defesa territorial, ordens táticas vinculadas ao domínio, habilidades de espécies além dos seis perfis e rituais ligados a regiões. Depois, cooperação Pedro/Cacau com protocolo de reserva e confirmação de saves.
+
+## v0.2.8 — Formação de combate permanente
+- Escolha servos no painel de combate uma única vez; a formação persiste entre confrontos, deslocamentos, reabertura offline e sincronização dos aparelhos. A escala de missões continua independente.
+- Servos escolhidos que estejam em missão ou treino permanecem no painel (marcados como ocupados) e retornam automaticamente à formação disponível quando liberados. O jogo usa somente servos livres, respeitando os limites de comando e de vagas existentes; nenhum servo é reservado só por integrar a formação.
+- Sem novas travas, custos ou mudanças econômicas. Schema 1 e backend preservados; um save anterior sem formação inicia vazio, exceto se tiver combate ativo, cuja equipe é recuperada.
+- Próximo: guarnições e defesa territorial, ordens táticas de domínio, poderes individuais e rituais regionais; cooperação após estabilizar essas estruturas.

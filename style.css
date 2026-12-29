@@ -375,3 +375,8 @@ nav{gap:4px}nav button{min-height:44px;padding:4px 1px}
  .training-orders .training-order{padding:4px}.training-order .active-sprite{width:35px;height:35px}
 }
 @media(max-width:365px){#saveButton{min-width:92px}#status{width:32px;flex-basis:32px}.title-line h1{font-size:15px}.header-links a{font-size:9px!important}}
+
+/* Equipe permanente: a indisponibilidade é temporária, não uma remoção do slot. */
+.team-slot.unavailable{border-color:#a6855d;background:linear-gradient(145deg,#38342a,#20291f)}
+.team-slot.unavailable .slot-sprite{filter:saturate(.55);opacity:.75}
+.team-slot.unavailable small{color:#e3bc83}

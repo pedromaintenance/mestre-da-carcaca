@@ -1,5 +1,5 @@
-import {creatures} from './data.js?v=0.2.7';
-import {stats,unitStats,busy,capacity,partyLimit,chance} from './engine.js?v=0.2.7';
+import {creatures} from './data.js?v=0.2.8';
+import {stats,unitStats,busy,capacity,partyLimit,chance} from './engine.js?v=0.2.8';
 const species=id=>creatures.find(c=>c.id===id);
 export const costOf=(s,id)=>id==='hero'?0:(species(s.units.find(u=>u.id===id)?.species)?.cost||0);
 export const partyCost=(s,ids)=>ids.reduce((sum,id)=>sum+costOf(s,id),0);
@@ -15,15 +15,16 @@ export function rankCandidates(s,{mission=null,game=null,training=null,selected=
  id,name:u?(u.nickname||c.name):'Necromante',species:c?.id||'hero',role:u?c.profile:'hero',stats:st,score:score(st),cost:u?c.cost:0,
  recent:u?.lastUsedAt||0,sequence:u?.lastUsedSeq||0,order:u?.lastUsedOrder||0,
  chance:mission?Math.round(chance(s,mission,[...slots,id])*100):null,
- xp:u?u.xp:s.xp};
+ xp:u?u.xp:s.xp,occupied:!!u&&busy(s,u.id)};
  };
  const byRecency=(a,b)=>b.recent-a.recent||b.sequence-a.sequence||b.order-a.order;
  const byFit=(a,b)=>b.score-a.score||a.cost-b.cost||byRecency(a,b)||a.name.localeCompare(b.name,'pt-BR')||a.id.localeCompare(b.id);
- const units=s.units.filter(u=>!slots.includes(u.id)&&!busy(s,u.id)&&costOf(s,u.id)<=budget).map(u=>make(u.id,u));
- const best=[...units].sort(byFit)[0],remaining=units.filter(u=>u.id!==best?.id).sort((a,b)=>byRecency(a,b)||byFit(a,b));
+ const units=s.units.filter(u=>!slots.includes(u.id)&&(mode==='battle'||!busy(s,u.id))&&costOf(s,u.id)<=budget).map(u=>make(u.id,u));
+ const byAvailability=(a,b)=>mode==='battle'?Number(a.occupied)-Number(b.occupied):0;
+ const best=[...units].sort((a,b)=>byAvailability(a,b)||byFit(a,b))[0],remaining=units.filter(u=>u.id!==best?.id).sort((a,b)=>byAvailability(a,b)||byRecency(a,b)||byFit(a,b));
  const list=[];
  if(heroAllowed&&!slots.includes('hero')&&!busy(s,'hero'))list.push({...make('hero',null),badge:'Você'});
- if(best)list.push({...best,badge:'Recomendado'});
+ if(best)list.push({...best,badge:best.occupied?'Ocupado':'Recomendado'});
  remaining.forEach((u,i)=>list.push({...u,badge:i===0&&u.recent?'Último uso':''}));
  return list;
 }

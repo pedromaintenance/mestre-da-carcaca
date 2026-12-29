@@ -1,4 +1,4 @@
-import {contractMissions} from './contracts.js?v=0.2.7';
+import {contractMissions} from './contracts.js?v=0.2.8';
 import {expandedCatalog} from '../oficina/expanded-catalog.js';
 export const ATTR=['FOR','DES','CON','INT','SAB','CAR'];
 const legacyCreatures=[

@@ -10,6 +10,8 @@ for(const [w,h] of [[360,640],[390,844],[412,915],[768,1024],[1366,768],[1920,10
  try{
  await measure('atlas');
  await action('saveNow');await p.locator('#notice').filter({hasText:'salvo neste dispositivo'}).waitFor();out.header=await p.locator('header').evaluate(el=>[0,Math.max(0,el.scrollWidth-el.clientWidth),0,0]);await action('worldMode','domains');await measure('domains');await action('domainDetail');await measure('domain-detail');await action('domainBack');await action('worldMode','encounters');await measure('encounters');
+ await action('partySlot');const chosen=await p.locator('dialog[open] [data-action="chooseActor"]').first().getAttribute('data-id');await action('chooseActor',chosen);
+ await p.locator('.team-slot.filled[data-id="'+chosen+'"]').waitFor();await measure('saved-party');
  await nav('army');await measure('servants');await action('armyMode','collection');await measure('bestiary');await action('armyMode','corpses');await measure('corpses');
  await nav('missions');await measure('missions');await action('selectMission');await measure('mission-detail');await action('partySlot');const dlg=p.locator('dialog[open]');out.choice=await dlg.evaluate(el=>[el.scrollHeight-el.clientHeight,el.scrollWidth-el.clientWidth,el.querySelectorAll('.candidate').length]);await action('chooseActor','hero');await measure('party-selected');await action('missionMode','active');await measure('active');
  await nav('games');await measure('rituals');await action('ritualChoose');await action('chooseActor','hero');await p.locator('.puzzle-area').waitFor();await measure('ritual-play');await action('gameAbandon');await p.locator('.games-grid').waitFor();if(await p.locator('dialog[open]').count())await p.locator('dialog[open] button').last().click();
@@ -19,7 +21,9 @@ for(const [w,h] of [[360,640],[390,844],[412,915],[768,1024],[1366,768],[1920,10
  await p.clock.fastForward(15*60*1000+1000);await action('trainClaim');await p.locator('.reward-dialog[open]').waitFor();await p.locator('.reward-continue').click();await measure('training-claimed');
  await action('baseMode','hub');await action('baseMode','treasury');await measure('treasury');await action('baseMode','hub');await action('baseMode','library');await measure('library');
  await nav('log');await measure('quests');await action('logMode','history');await measure('history');await action('logMode','avatar');await measure('avatar');await nav('settings');await measure('settings');
- await nav('world');await action('battle');await p.locator('.battle-stage').waitFor();await measure('battle');
+ await p.reload();await p.locator('[data-nav="world"]').waitFor();await action('worldMode','encounters');await p.locator('.team-slot.filled[data-id="'+chosen+'"]').waitFor();
+ await action('battle');await p.locator('.battle-stage').waitFor();await p.locator('.support').waitFor();await action('retreat');await p.locator('.team-slot.filled[data-id="'+chosen+'"]').waitFor();
+ await action('battle');await p.locator('.battle-stage').waitFor();await p.locator('.support').waitFor();await measure('battle');
  if(w===390||w===1366){await p.screenshot({path:'/tmp/mc-battle-'+w+'.png'});}
  await action('strike','attack');
  }catch(e){errors.push(String(e).slice(0,500));}

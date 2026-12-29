@@ -1,8 +1,8 @@
-import {ATTR,creatures,regions,missions,CONFIG,profiles,quests,upgrades,servantPowers} from './data.js?v=0.2.7';
-import {games,newGame,playGame,dayKey} from './minigames.js?v=0.2.7';
-import {domainPaths,domainState,domainCost,tributeYield,domainChanceBonus,domainDeveloped,DOMAIN_MAX} from './domains.js?v=0.2.7';
-import {migrateCollection,collectionStats} from './collection.js?v=0.2.7';
-import {programs,trainingSlots,trainingFor,trainingXP,validTraining} from './training.js?v=0.2.7';
+import {ATTR,creatures,regions,missions,CONFIG,profiles,quests,upgrades,servantPowers} from './data.js?v=0.2.8';
+import {games,newGame,playGame,dayKey} from './minigames.js?v=0.2.8';
+import {domainPaths,domainState,domainCost,tributeYield,domainChanceBonus,domainDeveloped,DOMAIN_MAX} from './domains.js?v=0.2.8';
+import {migrateCollection,collectionStats} from './collection.js?v=0.2.8';
+import {programs,trainingSlots,trainingFor,trainingXP,validTraining} from './training.js?v=0.2.8';
 export const uid=()=>globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2);
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 const find=(arr,id)=>arr.find(x=>x.id===id);
@@ -17,6 +17,9 @@ export function migrate(s){
  p.defeated??={};p.bosses??={};p.gameTypes??={};p.questClaims??={};p.contracts??={};
  // Recupera uso recente conhecido de saves anteriores; novos usos são registrados ao enviar o servo.
  for(const u of s.units){if(!Number.isFinite(u.lastUsedAt)){const times=s.missions.filter(m=>m.unitIds.includes(u.id)).map(m=>m.start||0);if(s.battle?.unitIds?.includes(u.id))times.push(s.battle.started||s.lastNow);if(s.arcade?.active?.actor===u.id)times.push(s.arcade.active.started||0);u.lastUsedAt=Math.max(0,...times);}}
+ // Uma formação salva não é uma reserva de unidade. Missão/treino jamais a apagam.
+ const preset=Array.isArray(s.combatParty)?s.combatParty:s.battle?.unitIds||[];
+ s.combatParty=[...new Set(preset)].filter(id=>id!=='hero'&&s.units.some(u=>u.id===id)).slice(0,partyLimit(s));
  s.training??=[];p.trained=num(p.trained);s.domains??={};p.domainOrders=num(p.domainOrders);p.domainDays??={};migrateCollection(s);
  s.tribute??={};s.arcade??={active:null,day:'',counts:{},total:0};s.arcade.counts??={};s.arcade.total=num(s.arcade.total);
  if(s.battle){const b=s.battle;b.manaMax??=3;b.poison??=0;b.curse??=0;b.ward??=0;b.history??=[];b.unitAttack??=0;b.unitIds??=[];b.last??='O combate começa.';b.enemyGuard??=false;b.enemyPoison??=0;b.unitCooldowns??={};}
@@ -30,6 +33,16 @@ export const capacity=s=>5+Math.floor(stats(s).CAR/5)+level(s)+2*(s.upgrades?.al
 export const partyLimit=s=>CONFIG.partyLimit+Math.floor((s.upgrades?.cripta||0)/2);
 export const missionSlots=s=>CONFIG.missionSlots+(s.upgrades?.torre||0);
 export const busy=(s,id)=>!!trainingFor(s,id)||s.missions.some(m=>!m.claimed&&m.unitIds.includes(id))||!!s.battle?.unitIds.includes(id)||(id==='hero'&&!!s.battle)||!!(s.arcade?.active?.status==='playing'&&s.arcade.active.actor===id);
+// Despacha apenas os integrantes que podem lutar agora, sem alterar o preset.
+export function combatReadyParty(s){
+ const ids=[];let budget=capacity(s);
+ for(const id of (s.combatParty||[])){
+  const u=s.units.find(x=>x.id===id),c=u&&find(creatures,u.species);
+  if(!c||busy(s,id)||ids.includes(id)||ids.length>=partyLimit(s)||c.cost>budget)continue;
+  ids.push(id);budget-=c.cost;
+ }
+ return ids;
+}
 export const available=s=>s.units.filter(u=>!busy(s,u.id));
 export const nowFor=(s,now=Date.now())=>Math.max(s.lastNow,now);
 function log(s,msg,now){s.log.unshift({id:uid(),at:now,msg});s.log=s.log.slice(0,100);}
@@ -49,8 +62,16 @@ export function act(previous,a,at=Date.now(),rng=Math.random){
  const chosen=ids=>{if(!Array.isArray(ids)||new Set(ids).size!==ids.length||ids.length>partyLimit(s))fail('Esquadrão inválido.');const us=ids.filter(id=>id!=='hero').map(id=>s.units.find(u=>u.id===id));if(us.some(u=>!u||busy(s,u.id)))fail('Criatura ocupada ou inexistente.');if(us.reduce((n,u)=>n+find(creatures,u.species).cost,0)>capacity(s))fail('Capacidade de comando excedida.');return us;};
  switch(a.type){
  case 'travel':if(busy(s,'hero'))fail('O necromante está ocupado.');if(!regionOpen(s,a.id))fail('Região bloqueada.');s.region=a.id;break;
+ case 'setCombatParty':{
+ const ids=a.ids;
+ if(!Array.isArray(ids)||ids.length>partyLimit(s)||new Set(ids).size!==ids.length||ids.some(id=>id==='hero'||!s.units.some(u=>u.id===id)))fail('Formação de combate inválida.');
+ const cost=items=>items.reduce((n,id)=>n+find(creatures,s.units.find(u=>u.id===id).species).cost,0);
+ const next=cost(ids),old=cost(s.combatParty);
+ // Se comando caiu após uma atualização de atributos, permita reduzir a formação.
+ if(next>capacity(s)&&next>old)fail('Capacidade de comando excedida.');
+ s.combatParty=[...ids];break;}
  case 'startBattle':{
- if(busy(s,'hero'))fail('O necromante está ocupado.');const ids=a.ids||[];if(ids.includes('hero'))fail('Herói já participa.');const us=chosen(ids);const r=find(regions,s.region);const c=find(creatures,a.id);if(!c||!r.enemies.includes(c.id))fail('Criatura fora desta região.');const p=stats(s),manaMax=3+s.upgrades.biblioteca;
+ if(busy(s,'hero'))fail('O necromante está ocupado.');const ids=a.ids??combatReadyParty(s);if(ids.includes('hero'))fail('Herói já participa.');const us=chosen(ids);const r=find(regions,s.region);const c=find(creatures,a.id);if(!c||!r.enemies.includes(c.id))fail('Criatura fora desta região.');const p=stats(s),manaMax=3+s.upgrades.biblioteca;
  markUsed(ids);s.progress.seenSpecies[c.id]=true;s.battle={id:uid(),started:now,species:c.id,region:s.region,hp:45+p.CON*3,heroMax:45+p.CON*3,enemyHp:c.hp,enemyMax:c.hp,unitIds:us.map(u=>u.id),turn:0,mana:manaMax,manaMax,heroStats:p,unitCooldowns:{},enemyPoison:0,unitAttack:us.reduce((v,u)=>v+Math.floor(find(creatures,u.species).attack*.45+Math.sqrt(u.xp/30))+s.upgrades.forja,0),poison:0,curse:0,ward:0,enemyGuard:false,history:[],last:'O combate começa.'};break;}
  case 'strike':{
  const b=s.battle;if(!b)fail('Sem combate.');const c=find(creatures,b.species),p=b.heroStats,enemy=intent(b);let damage=0,kind='physical',mitigation=1,notes=[],heal=0;
