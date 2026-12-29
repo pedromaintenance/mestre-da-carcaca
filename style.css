@@ -20,3 +20,35 @@ nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}nav butto
 .card-actions{display:flex;gap:4px;margin-top:auto}.card-actions button{flex:1;padding:6px 3px;font-size:12px}.card-actions button.primary{flex:1.6}
 .creature-dialog{width:min(480px,94vw);max-height:88dvh;overflow:auto;color:var(--text);background:#1d281f;border:1px solid #7d9263;border-radius:6px;padding:13px}.creature-dialog::backdrop{background:#070b09bb}.creature-dialog>.artbox{margin:8px 0;min-height:125px}.creature-dialog .sprite{width:130px;height:130px}
 .servo-powers{border:1px solid #435843;border-radius:4px;padding:5px 7px;background:#1b2b20}.servo-powers .moves{margin:4px 0}.servo-powers button{font-size:11px;line-height:1.2;min-height:38px}.board-3 .glyph{font-family:system-ui,sans-serif}
+
+/* Recompensas: confirmação visual breve, sem bloquear os timers nem alterar o save. */
+.reward-dialog{--reward-accent:#e7c785;--reward-glow:#d5ad6340;width:min(440px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;overscroll-behavior:contain;padding:22px 18px 16px;margin:auto;text-align:center;color:var(--text);background:radial-gradient(ellipse at 50% 0%,#4b442c 0%,#262e22 37%,#151d18 86%);border:1px solid var(--reward-accent);border-radius:10px;box-shadow:0 16px 80px #000c,inset 0 0 35px #d1b56912,0 0 36px var(--reward-glow)}
+.reward-dialog[open]{animation:reward-enter .32s cubic-bezier(.16,1,.3,1) both}
+.reward-dialog::backdrop{background:#060a08bf;backdrop-filter:blur(3px);animation:reward-fade .2s ease both}
+.reward-dialog.reward-partial{--reward-accent:#ccb081;--reward-glow:#b18b4733}
+.reward-dialog.reward-neutral{--reward-accent:#a9b0a2;--reward-glow:#9ba59824;background:radial-gradient(ellipse at 50% 0%,#424b43,#1c261f 60%,#151a17)}
+.reward-emblem{position:relative;width:86px;height:86px;display:grid;place-items:center;margin:0 auto 7px;border-radius:50%;background:radial-gradient(circle,#c7ac6050,#2c322000 69%);color:var(--reward-accent)}
+.reward-emblem::before,.reward-emblem::after{content:"";position:absolute;inset:2px;border:1px solid var(--reward-accent);border-radius:50%;opacity:.4;pointer-events:none}
+.reward-emblem::after{inset:7px;border-style:dashed;opacity:.5}
+.reward-victory .reward-emblem::before{animation:reward-ring .8s ease-out both}
+.reward-emblem-icon{font-size:42px;line-height:1;filter:drop-shadow(0 0 9px var(--reward-glow))}
+.reward-dialog .reward-sprite{width:76px;height:76px;z-index:1}
+.reward-dialog h2{color:var(--reward-accent);font-size:clamp(23px,6vw,31px);line-height:1.1;text-shadow:0 1px 10px var(--reward-glow)}
+#reward-subtitle{margin:7px 0 13px;font-size:14px;color:#dfdac7}
+.reward-loot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:0 0 11px}
+.reward-item{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;padding:9px 5px 7px;border:1px solid #7c81504d;border-radius:6px;background:linear-gradient(155deg,#41482e88,#202820);animation:reward-loot .35s cubic-bezier(.2,.9,.3,1) both;animation-delay:calc(100ms + var(--loot-i)*75ms)}
+.reward-item .loot-icon{font-size:26px;line-height:1.15}
+.reward-item strong{font-size:clamp(19px,5vw,25px);line-height:1.2;font-variant-numeric:tabular-nums;color:var(--reward-accent);margin-top:4px}
+.reward-item .loot-label{font-size:11px;line-height:1.2;color:#e0e2d6;overflow-wrap:anywhere}
+.reward-item small{margin-top:4px;font-size:10px;line-height:1.2;overflow-wrap:anywhere}
+.loot-diamonds strong{color:#b5e7ef}.loot-xp strong,.loot-servantXP strong{color:#c9a9ef}.loot-bones strong,.loot-corpses strong{color:#dbd8c7}
+.reward-milestones{display:grid;gap:5px;margin:7px 0 11px;color:#d4e4b5;font-size:13px}.reward-milestones div{padding:6px 8px;border:1px solid #7e9b5366;background:#32432c;border-radius:4px}
+.reward-note{font-size:12px;color:#d0d2c5;line-height:1.4;margin:9px 0 12px}
+.reward-dialog .reward-continue{width:100%;min-height:44px;margin-top:4px;font-size:15px;border-color:#a2ad74;background:linear-gradient(#566846,#394b35);color:#faf4d9}
+@keyframes reward-enter{from{opacity:0;transform:translateY(13px) scale(.92)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes reward-fade{from{opacity:0}to{opacity:1}}
+@keyframes reward-loot{from{opacity:0;transform:translateY(8px) scale(.94)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes reward-ring{0%{opacity:.75;transform:scale(.88)}100%{opacity:.0;transform:scale(1.4)}}
+@media(max-width:360px){.reward-dialog{padding:15px 10px 12px}.reward-loot{gap:5px}.reward-item{padding:7px 3px}.reward-item .loot-label{font-size:10px}}
+@media(max-height:560px){.reward-dialog{padding:12px}.reward-emblem{width:60px;height:60px;margin-bottom:3px}.reward-dialog .reward-sprite{width:54px;height:54px}.reward-emblem-icon{font-size:30px}.reward-item{padding:5px 3px}.reward-item .loot-icon{font-size:20px}}
+@media(prefers-reduced-motion:reduce){.reward-dialog[open],.reward-dialog::backdrop,.reward-item,.reward-victory .reward-emblem::before{animation:none}}

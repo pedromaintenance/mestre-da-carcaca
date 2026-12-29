@@ -1,9 +1,10 @@
-import {ATTR,creatures,regions,missions,CONFIG,profiles,quests,upgrades,servantPowers} from './data.js?v=0.2.2';
-import {fresh,migrate,validate,stats,level,capacity,busy,available,nowFor,chance,regionOpen,act,uid,unitStats,partyLimit,missionSlots,conquered,questValue,upgradeCost,intent,gameRewardAvailable} from './engine.js?v=0.2.2';
-import {games,glyphs,dayKey,adjacentTraps,pipeGlyphs,neighbors,guardConflict} from './minigames.js?v=0.2.2';
+import {ATTR,creatures,regions,missions,CONFIG,profiles,quests,upgrades,servantPowers} from './data.js?v=0.2.3';
+import {fresh,migrate,validate,stats,level,capacity,busy,available,nowFor,chance,regionOpen,act,uid,unitStats,partyLimit,missionSlots,conquered,questValue,upgradeCost,intent,gameRewardAvailable} from './engine.js?v=0.2.3';
+import {games,glyphs,dayKey,adjacentTraps,pipeGlyphs,neighbors,guardConflict} from './minigames.js?v=0.2.3';
 import {anatomyDefaults,renderAnatomy} from '../oficina/anatomia.js';
-import {load,save,loadProfile,loadLegacy,loadEndpoint,setEndpoint,setActive} from './storage.js?v=0.2.2';
-import {api,startLogin,finishLogin,validEndpoint,fillEndpoints} from './sync.js?v=0.2.2';
+import {load,save,loadProfile,loadLegacy,loadEndpoint,setEndpoint,setActive} from './storage.js?v=0.2.3';
+import {api,startLogin,finishLogin,validEndpoint,fillEndpoints} from './sync.js?v=0.2.3';
+import {rewardSummary} from './rewards.js?v=0.2.3';
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const C=id=>creatures.find(c=>c.id===id),M=id=>missions.find(m=>m.id===id),R=id=>regions.find(r=>r.id===id);
 const tabs=[['world','🗺','Mundo'],['army','☠','Servos'],['missions','📜','Missões'],['games','✦','Rituais'],['base','🏰','Cripta'],['log','📖','Crônica']];
@@ -102,7 +103,33 @@ function render(){
  if(locked)document.querySelectorAll('[data-action]').forEach(b=>b.disabled=true);
 }
 async function persist(){migrate(record.game);await save(record);}
-async function run(a){const before=record.game;try{record.game=act(before,a,clock());await persist();if(['mission','travel'].includes(a.type)){selected.clear();showParty=false;}if(a.type==='travel')worldMode='encounters';}catch(e){record.game=before;notice(e.message);}render();}
+async function run(a){
+ const before=record.game;
+ try{record.game=act(before,a,clock());await persist();}
+ catch(e){record.game=before;notice(e.message);render();return null;}
+ if(['mission','travel'].includes(a.type)){selected.clear();showParty=false;}
+ if(a.type==='travel')worldMode='encounters';
+ return rewardSummary(before,record.game,a);
+}
+function showReward(result){
+ if(!result)return;
+ const dlg=document.createElement('dialog');
+ dlg.className='reward-dialog reward-'+result.tone;
+ dlg.setAttribute('aria-labelledby','reward-title');
+ dlg.setAttribute('aria-describedby','reward-subtitle');
+ const art=result.art?sprite(result.art.id,'reward-sprite',result.art.zombie):'<span class="reward-emblem-icon" aria-hidden="true">'+esc(result.icon)+'</span>';
+ dlg.innerHTML='<div class="reward-emblem" aria-hidden="true">'+art+'</div><h2 id="reward-title">'+esc(result.title)+'</h2><p id="reward-subtitle">'+esc(result.subtitle)+'</p>'+
+ (result.items.length?'<div class="reward-loot" role="list" aria-label="Recompensas recebidas">'+result.items.map((item,i)=>'<div class="reward-item loot-'+item.key+'" role="listitem" style="--loot-i:'+i+'"><span class="loot-icon" aria-hidden="true">'+esc(item.icon)+'</span><strong>+'+fmt(item.amount)+'</strong><span class="loot-label">'+esc(item.label)+'</span>'+(item.detail?'<small>'+esc(item.detail)+'</small>':'')+'</div>').join('')+'</div>':'')+
+ (result.milestones.length?'<div class="reward-milestones">'+result.milestones.map(m=>'<div>✦ '+esc(m)+'</div>').join('')+'</div>':'')+
+ (result.note?'<p class="reward-note">'+esc(result.note)+'</p>':'')+
+ '<button type="button" class="reward-continue primary" autofocus>Continuar</button>';
+ document.body.append(dlg);
+ dlg.addEventListener('close',()=>{dlg.remove();const active=document.querySelector('#nav button.active');if(active)active.focus({preventScroll:true});},{once:true});
+ dlg.querySelector('.reward-continue').addEventListener('click',()=>dlg.close());
+ renderSprites();
+ dlg.showModal();
+}
+
 async function synchronize(manual=false,restore=false){
  if(!record||isLocal())return;
  if(locked||!record.settings.url||!navigator.onLine){if(manual)notice('Configure o backend e conecte-se à internet.');return;}
@@ -152,7 +179,7 @@ document.addEventListener('click',async e=>{
  if(a==='export'){const blob=new Blob([JSON.stringify(state(),null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download='mestre-da-carcaca-save.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);return;}
  if(a==='import'){$('#importFile').click();return;}
  const map={travel:{type:'travel',id},battle:{type:'startBattle',id,ids:[...selected].filter(x=>x!=='hero'&&!busy(state(),x))},strike:{type:'strike',move:id},servoStrike:{type:'strike',move:'servo',unitId:id},retreat:{type:'retreat'},raise:{type:'raise',id},buy:{type:'buyDiamond'},mission:{type:'mission',id,ids:[...selected]},claim:{type:'claim',id},quest:{type:'quest',id},tribute:{type:'tribute',id},upgrade:{type:'upgrade',id},gameStart:{type:'gameStart',id,actor:gameActor},gamePlay:{type:'gamePlay',id,input:{action:b.dataset.move,index:Number(b.dataset.index)}},gameAbandon:{type:'gameAbandon'}};
- if(map[a]){locked=true;try{await run(map[a]);}finally{locked=false;render();}}
+ if(map[a]){locked=true;let result;try{result=await run(map[a]);}finally{locked=false;render();}showReward(result);}
 });
 document.addEventListener('change',async e=>{
  if(locked||!record)return;
@@ -168,7 +195,7 @@ function localRecord(){const game=fresh();game.playerId='local';game.name='Necro
 function sandboxRecord(){const rec=localRecord();const g=rec.game;g.playerId='sandbox';g.name='Necromante de teste';g.gold=2500;g.diamonds=15;g.bones=100;g.xp=1600;for(const k of ATTR)g.avatar.xp[k]=1600;for(const id of ['rato','esqueleto','lobo','aranha','espectro','golem','draco'])g.units.push({id:uid(),species:id,xp:200,raisedAt:Date.now()});g.progress.raised=g.units.length;g.upgrades.altar=2;g.upgrades.torre=1;g.upgrades.biblioteca=1;rec.profile={id:'sandbox',name:g.name};return rec;}
 async function init(){
  try{
- if('serviceWorker'in navigator){const previousController=navigator.serviceWorker.controller;let refreshed=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(previousController&&!refreshed){refreshed=true;if(!locked)location.reload();else notice('Versão nova instalada. Reabra o jogo depois de salvar.');}});navigator.serviceWorker.register('./sw.js').then(reg=>{reg.update().catch(()=>{});return navigator.serviceWorker.ready;}).then(()=>{offlineReady=true;if(tab==='settings')render();}).catch(e=>notice('Cache offline não instalado: '+e.message));}
+ if('serviceWorker'in navigator){const previousController=navigator.serviceWorker.controller;let refreshed=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(previousController&&!refreshed){refreshed=true;if(!locked&&!document.querySelector('.reward-dialog[open]'))location.reload();else notice('Versão nova instalada. Reabra o jogo depois de salvar.');}});navigator.serviceWorker.register('./sw.js').then(reg=>{reg.update().catch(()=>{});return navigator.serviceWorker.ready;}).then(()=>{offlineReady=true;if(tab==='settings')render();}).catch(e=>notice('Cache offline não instalado: '+e.message));}
  navigator.storage?.persist?.().catch(()=>{});
  if(sandbox){record=await loadProfile('sandbox')||sandboxRecord();if(!validate(record.game)||record.game.playerId!=='sandbox')record=sandboxRecord();await persist();worldMode='map';render();return;}
  const login=await finishLogin();

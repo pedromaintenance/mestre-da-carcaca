@@ -1,0 +1,82 @@
+// Resultado de uma ação já salva. Somente apresenta diferenças reais do estado;
+// não concede recompensas, não modifica o save e não depende da conexão.
+import {creatures,regions,missions,quests,upgrades} from './data.js?v=0.2.3';
+import {level,conquered,regionOpen} from './engine.js?v=0.2.3';
+import {games} from './minigames.js?v=0.2.3';
+const find=(list,id)=>list.find(x=>x.id===id);
+const number=n=>Number(n).toLocaleString('pt-BR');
+
+export function rewardSummary(before,after,action){
+ if(!before||!after||after.seq<=before.seq)return null;
+ const {type,id}=action;
+ let title='',subtitle='',icon='✦',tone='victory',note='',art=null;
+ if(type==='strike'){
+  const battle=before.battle;
+  if(!battle||after.battle)return null;
+  const species=find(creatures,battle.species);
+  if((after.progress.defeated[species.id]||0)===(before.progress.defeated[species.id]||0))return null;
+  title='Vitória!';subtitle=species.name+' · confronto vencido';icon='⚔';art={id:species.id,zombie:false};
+  if(!before.progress.bosses[battle.region]&&after.progress.bosses[battle.region]){
+   title='Guardião derrotado!';icon='♛';
+  }
+  if(!after.corpses.some(c=>c.id===battle.id))note='O ossuário está cheio. Nenhum cadáver foi recuperado.';
+ }else if(type==='claim'){
+  const m=before.missions.find(x=>x.id===id&&!x.claimed);
+  if(!m||!after.missions.some(x=>x.id===id&&x.claimed))return null;
+  const def=find(missions,m.template);
+  subtitle=def.name;icon='📜';
+  const result={
+   excepcional:['Sucesso excepcional!','victory','A expedição superou as expectativas.'],
+   sucesso:['Missão concluída!','victory',''],
+   parcial:['Sucesso parcial','partial','A expedição voltou com parte das recompensas.'],
+   fracasso:['Expedição fracassada','neutral','Sem saque. A experiência adquirida permanece.']
+  }[m.result];
+  if(!result)return null;
+  [title,tone,note]=result;
+  if(def.quarry&&['sucesso','excepcional'].includes(m.result)&&!after.corpses.some(c=>c.id===m.id)){
+   note+=(note?' ':'')+'O ossuário está cheio. Nenhum cadáver foi recuperado.';
+  }
+ }else if(type==='gamePlay'){
+  const g=after.arcade.active;
+  if(!g||before.arcade.active?.status!=='playing'||g.status!=='won'||g.id!==id)return null;
+  const def=find(games,g.kind);title='Ritual concluído!';subtitle=def.name;icon=def.icon;
+  if(!g.reward?.gold)note='Vitória de treino. O limite diário de recompensas foi atingido.';
+ }else if(type==='quest'){
+  if(before.progress.questClaims[id]||!after.progress.questClaims[id])return null;
+  title='Objetivo concluído!';subtitle=find(quests,id).name;icon='🏆';
+ }else if(type==='tribute'){
+  if(before.tribute[id]===after.tribute[id])return null;
+  title='Tributo recebido!';subtitle=find(regions,id).name;icon='⚑';
+ }else if(type==='raise'){
+  const corpse=before.corpses.find(c=>c.id===id);
+  if(!corpse||after.units.length<=before.units.length)return null;
+  const species=find(creatures,corpse.species);
+  title='Servo despertado!';subtitle=species.name;icon='☠';art={id:species.id,zombie:true};
+  note='1 diamante consumido no ritual de reanimação.';
+ }else if(type==='upgrade'){
+  if(after.upgrades[id]<=before.upgrades[id])return null;
+  const def=find(upgrades,id);title='Construção aprimorada!';subtitle=def.name;icon=def.icon;
+  note='Nível '+before.upgrades[id]+' → '+after.upgrades[id]+'.';
+ }else return null;
+
+ const items=[];
+ const add=(key,icon,label,amount,detail='')=>{if(amount>0)items.push({key,icon,label,amount,detail});};
+ add('gold','🪙','Ouro',after.gold-before.gold);
+ add('diamonds','💎','Diamantes',after.diamonds-before.diamonds);
+ add('xp','✧','XP do necromante',after.xp-before.xp);
+ add('bones','🦴','Matéria óssea',after.bones-before.bones);
+ const oldUnits=new Map(before.units.map(u=>[u.id,u.xp]));
+ const unitGains=after.units.filter(u=>oldUnits.has(u.id)&&u.xp>oldUnits.get(u.id)).map(u=>u.xp-oldUnits.get(u.id));
+ add('servantXP','☠','XP dos servos',unitGains.reduce((a,b)=>a+b,0),unitGains.length?(unitGains.every(x=>x===unitGains[0])?number(unitGains[0])+' por servo · '+unitGains.length+' servo(s)':unitGains.length+' servos'):'');
+ const oldCorpses=new Set(before.corpses.map(c=>c.id));
+ const corpses=after.corpses.filter(c=>!oldCorpses.has(c.id));
+ add('corpses','⚰','Cadáver recuperado',corpses.length,corpses.map(c=>find(creatures,c.species)?.name).join(', '));
+ add('servants','☠','Novo servo',after.units.length-before.units.length);
+ const milestones=[];
+ if(level(after)>level(before))milestones.push('Nível '+level(after)+' alcançado!');
+ for(const r of regions){
+  if(conquered(after,r.id)&&!conquered(before,r.id))milestones.push('Região conquistada: '+r.name);
+  if(regionOpen(after,r.id)&&!regionOpen(before,r.id))milestones.push('Nova região: '+r.name);
+ }
+ return {title,subtitle,icon,tone,note,art,items,milestones};
+}

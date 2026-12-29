@@ -35,4 +35,10 @@
 
 ## v0.2.2 — Cache PWA
 - Módulos e CSS com identificador de versão; precache de respostas novas por build, navegação offline consistente, sem apagar IndexedDB ou saves. Corrige mistura de interface nova e código antigo em atualização.
-- Endereço direto de recuperação em \`oficina/jogar.html\`, com o mesmo armazenamento por perfil, caso o documento antigo permaneça no cache.\n
+- Endereço direto de recuperação em \`oficina/jogar.html\`, com o mesmo armazenamento por perfil, caso o documento antigo permaneça no cache.
+
+## v0.2.3 — Celebração de recompensas
+- Modal de resultado em vitórias, coleta de expedições, rituais, objetivos, tributos, reanimação e melhorias de construção.
+- Ícones, revelação escalonada, ganhos efetivos (ouro, diamantes, XP, matéria óssea, cadáveres e XP dos servos) e marcos de nível/região. Diferencia sucesso excepcional, parcial e fracasso; treino sem prêmio não inventa ganhos.
+- Interface responsiva, diálogo nativo com foco, Escape e botão Continuar. Respeita a preferência de movimento reduzido. Exibição somente após persistir o resultado, sem modificar economia, schema ou backend.
+- Próximo: animação de golpes e estados, poderes exclusivos, eventos narrativos e exploração.
