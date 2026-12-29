@@ -49,3 +49,12 @@
 - Tipografia compacta, cantos de até 2px nos painéis, cartões e controles do jogo, com áreas de toque preservadas.
 - 12 contratos de campo em 3 cadeias, totalizando 221 missões. Adaptações originais dos encontros propostos nos ciclos 139, 140 e 141 do repositório Monstros Carcaça. Êxito desbloqueia a etapa seguinte; parcial/fracasso permite tentar novamente. Nenhuma canonização.
 - Próximo: poderes exclusivos, combate visual, mais contratos dialogados, melhorias de navegação do Atlas e cooperação.
+
+## v0.2.5 — Legião e domínios
+- Bestiário progressivo: avistada ao iniciar combate, derrotada ao vencer/caçar com sucesso, reanimada após conversão. Migração reconstitui a evidência existente sem revelar espécies desconhecidas. Fichas com habitat, histórico, poderes e acesso a caçadas.
+- Exército com cartões individuais, nível conforme a progressão de XP já existente, barras de evolução, seis atributos, especialidade, disponibilidade e favoritos persistentes. Pesquisa de espécie/região e filtros de estado. Favoritos não alteram a sequência de recomendação da seleção de missões.
+- Atlas de domínios: depois da conquista existente, escolha uma especialização permanente entre Cofre (+20% ouro de tributo/nível), Ossuário (+2 ossos de tributo/nível) e Vigília (+4 pontos percentuais de chance regional/nível, teto de 95%). Três níveis, custo crescente e tributo explícito uma vez por dia. Não exige novo guardião para preservar conquistas anteriores.
+- 18 ordens diárias pós-conquista e cinco objetivos novos: 239 missões totais, 25 objetivos, 18 regiões, 113 espécies. Cada ordem é reservada ao despacho no dia de São Paulo, não pode duplicar ativa e contabiliza sucesso/excepcional.
+- Combate com cartões de habilidade, essência, descrição e animações de variação real de PV em turnos não finais. Popups de recompensa mantidos.
+- Cache PWA atualizado, schema 1 preservado, 55 testes. Balanceamento inicial sujeito a experiência real.
+- Próximo: estações interativas na cripta, habilidades individuais por espécie (sem multiplicar bônus indefinidamente), expedições militares com guarnições/defesas, novos minigames vinculados aos territórios e cooperação de dois perfis com salvamento seguro.

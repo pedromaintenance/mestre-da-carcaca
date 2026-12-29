@@ -1,8 +1,10 @@
 // Resultado de uma ação já salva. Somente apresenta diferenças reais do estado;
 // não concede recompensas, não modifica o save e não depende da conexão.
-import {creatures,regions,missions,quests,upgrades} from './data.js?v=0.2.4';
-import {level,conquered,regionOpen,missionStatus} from './engine.js?v=0.2.4';
-import {games} from './minigames.js?v=0.2.4';
+import {creatures,regions,missions,quests,upgrades} from './data.js?v=0.2.5';
+import {level,conquered,regionOpen,missionStatus} from './engine.js?v=0.2.5';
+import {games} from './minigames.js?v=0.2.5';
+import {domainState,domainPaths} from './domains.js?v=0.2.5';
+import {speciesState} from './collection.js?v=0.2.5';
 const find=(list,id)=>list.find(x=>x.id===id);
 const number=n=>Number(n).toLocaleString('pt-BR');
 
@@ -53,6 +55,9 @@ export function rewardSummary(before,after,action){
   const species=find(creatures,corpse.species);
   title='Servo despertado!';subtitle=species.name;icon='☠';art={id:species.id,zombie:true};
   note='1 diamante consumido no ritual de reanimação.';
+ }else if(type==='developDomain'){
+  const old=domainState(before,id),next=domainState(after,id),path=domainPaths.find(x=>x.id===next.path);if(!path||next.level<=old.level)return null;
+  title=old.level?'Domínio aprimorado!':'Domínio estabelecido!';subtitle=find(regions,id).name+' · '+path.name;icon=path.icon;note='Nível '+old.level+' → '+next.level+' · '+path.effect(next.level)+'.';
  }else if(type==='upgrade'){
   if(after.upgrades[id]<=before.upgrades[id])return null;
   const def=find(upgrades,id);title='Construção aprimorada!';subtitle=def.name;icon=def.icon;
@@ -73,6 +78,8 @@ export function rewardSummary(before,after,action){
  add('corpses','⚰','Cadáver recuperado',corpses.length,corpses.map(c=>find(creatures,c.species)?.name).join(', '));
  add('servants','☠','Novo servo',after.units.length-before.units.length);
  const milestones=[];
+ for(const c of creatures){const old=speciesState(before,c.id),next=speciesState(after,c.id);if(next==='raised'&&old!=='raised')milestones.push('Nova espécie reanimada: '+c.name);else if(next==='defeated'&&old!=='defeated'&&old!=='raised')milestones.push('Espécie registrada: '+c.name);}
+ if(type==='claim'){const m=find(missions,before.missions.find(x=>x.id===id)?.template);if(m?.domain&&after.progress.domainOrders>before.progress.domainOrders)milestones.push('Ordem de domínio concluída');}
  if(type==='claim'){const m=find(missions,before.missions.find(x=>x.id===id)?.template);if(m?.chain&&after.progress.contracts?.[m.id]&&!before.progress.contracts?.[m.id]){milestones.push(m.step===m.steps?'Contrato concluído: '+m.chainName:'Etapa '+m.step+'/'+m.steps+' concluída: '+m.chainName);const unlocked=missions.find(x=>x.prerequisite===m.id);if(unlocked&&missionStatus(after,unlocked)==='open')milestones.push('Nova missão: '+unlocked.name);}}
  if(level(after)>level(before))milestones.push('Nível '+level(after)+' alcançado!');
  for(const r of regions){

@@ -1,4 +1,4 @@
-import {contractMissions} from './contracts.js?v=0.2.4';
+import {contractMissions} from './contracts.js?v=0.2.5';
 import {expandedCatalog} from '../oficina/expanded-catalog.js';
 export const ATTR=['FOR','DES','CON','INT','SAB','CAR'];
 const legacyCreatures=[
@@ -121,7 +121,32 @@ const basicMissions=[
 const missionKinds=[['Reconhecimento','DES','SAB',120,11,28,12],['Coleta','FOR','CON',600,15,60,24],['Apoio','CAR','DES',1800,19,115,38],['Investigação','INT','SAB',3600,23,180,55],['Incursão','CON','FOR',14400,31,360,95]];
 const regional=regions.flatMap(r=>r.orders.map((name,i)=>{const [kind,attr,secondary,duration,difficulty,gold,xp]=missionKinds[i];return {id:r.id+'-ordem-'+i,name,region:r.id,kind,attr,secondary,duration:duration*(i===0?1:1+Math.floor(r.rank/3)),difficulty:difficulty+r.rank*4,gold:gold+Math.round(gold*r.rank*.22),xp:xp+r.rank*5,description:r.desc};}));
 export const huntMissions=regions.flatMap(r=>r.enemies.map(id=>{const c=creatures.find(x=>x.id===id);return {id:'hunt:'+r.id+':'+id,name:'Caçar: '+c.name,region:r.id,kind:'Caçada',attr:'FOR',secondary:'DES',duration:(c.threat<=2?300:c.threat<=4?900:c.threat<=6?3600:7200),difficulty:10+c.threat*5,gold:Math.round(c.gold*.65),xp:15+c.threat*10,quarry:c.id,description:'Uma expedição de caça. Sucesso ou êxito excepcional recupera um cadáver para reanimação.'};}));
-export const missions=[...basicMissions,...regional,...huntMissions,...contractMissions];
+// Ordens de manutenção pós-conquista. São propostas de gameplay, não novos fatos da lore.
+const domainRows={
+ vandar:['Vigiar as criptas libertadas','SAB','DES','Mapear os sepulcros instáveis e sinalizar passagens seguras.'],
+ eldroth:['Vigília dos caminhos de Eldroth','DES','SAB','Reconhecer trilhas e proteger as rotas usadas pelos mensageiros.'],
+ rio:['Desimpedir as amarras fluviais','CON','FOR','Inspecionar margens e amarras; evite aproximar-se de lampejos sob raízes.'],
+ ossos:['Separar o refugo de marfim','INT','SAB','Isolar fragmentos soltos e conservar os nichos dos detritívoros. Não escave osso primordial íntegro.'],
+ ironwood:['Vigiar os abrigos do bosque','SAB','DES','Auxiliar na inspeção dos caminhos e identificar ameaças ao refúgio.'],
+ caatinga:['Ronda dos poços','CON','SAB','Verificar a segurança das passagens e conservar os pontos de água.'],
+ foz:['Conferir as boias de passagem','DES','SAB','Observar correntes e recolher amarras abandonadas sem perseguir a fauna local.'],
+ drakport:['Patrulhar a rota de suprimentos','DES','CAR','Garantir a passagem das cargas e identificar obstáculos no porto.'],
+ lua:['Vigília dos selos lunares','INT','SAB','Observar os selos e proteger as rotas de acesso à ilha.'],
+ thargrid:['Inspecionar o desfiladeiro','CON','FOR','Reconhecer fendas e caminhos de transporte entre as galerias.'],
+ costa:['Ronda dos pescadores','SAB','CON','Inspecionar falésias e sinalizar passagens perigosas.'],
+ ilhas:['Conferir os marcos de travessia','SAB','DES','Examinar marcos e recifes usados pelos navegadores.'],
+ aguas:['Cartografar correntes seguras','INT','SAB','Atualizar mapas provisórios de travessia e riscos.'],
+ shadar:['Vigília das ruínas antigas','INT','CON','Isolar estruturas instáveis antes de recuperar vestígios.'],
+ oficinas:['Inspecionar os depósitos','INT','DES','Organizar ferramentas e separar risco estrutural de atividade da fauna.'],
+ garganta:['Vistoriar os depósitos calcários','SAB','INT','Identificar ninhos e ajustar a circulação nos depósitos soltos.'],
+ mar:['Vigiar a maré rubra','CON','SAB','Reconhecer sinais costeiros e orientar uma patrulha de salvaguarda.'],
+ abismo:['Inspecionar a fronteira do véu','INT','CAR','Examinar selos e identificar zonas de instabilidade sem atravessar a fronteira.']
+};
+export const domainMissions=regions.map(r=>{
+ const [name,attr,secondary,description]=domainRows[r.id];
+ return {id:'domain:'+r.id,name,region:r.id,kind:'Domínio',domain:true,attr,secondary,description,duration:1800+r.rank*600,difficulty:17+r.rank*4,gold:80+r.rank*30,xp:30+r.rank*8};
+});
+export const missions=[...basicMissions,...regional,...huntMissions,...contractMissions,...domainMissions];
 export const upgrades=[
 {id:'altar',name:'Altar de Vínculo',icon:'🔮',description:'+2 comando por nível.',max:5,gold:200,bone:8},
 {id:'torre',name:'Torre de Vigília',icon:'🏰',description:'+1 espaço de expedição por nível.',max:3,gold:300,bone:12},
@@ -149,6 +174,11 @@ export const quests=[
  ['mission20','Grande intendente','Conclua 20 expedições.','missions',20,700,3,200],
  ['boss6','Ruína dos guardiões','Derrote 6 guardiões.','bosses',6,900,3,250],
  ['dom10','Mestre da Carcaça','Domine 10 regiões.','domains',10,1500,5,400],
+ ['discover10','Olhos da necromancia','Registre 10 espécies no bestiário.','discovered',10,130,1,50],
+ ['raiseSpecies5','Coleção de almas','Reanime 5 espécies distintas.','raisedSpecies',5,200,1,75],
+ ['develop1','Primeira fortificação','Desenvolva um domínio regional.','developed',1,80,0,40],
+ ['develop5','Rede de fortalezas','Desenvolva cinco regiões.','developed',5,450,2,150],
+ ['domainOrders10','Intendência dos mortos','Conclua 10 ordens de domínio com sucesso.','domainOrders',10,350,2,120],
  ['all','A Carcaça se inclina','Domine todas as regiões.','domains',regions.length,3000,8,800]
 ].map(([id,name,desc,metric,target,gold,diamonds,xp])=>({id,name,desc,metric,target,gold,diamonds,xp}));
 export const CONFIG={diamondPrice:100,syncMinutes:60,missionSlots:2,partyLimit:3,maxUnits:200,maxCorpses:200};
