@@ -1,4 +1,4 @@
-import {ATTR,creatures,regions,missions,CONFIG,profiles,quests,upgrades} from './data.js';
+import {ATTR,creatures,regions,missions,CONFIG,profiles,quests,upgrades,servantPowers} from './data.js';
 import {games,newGame,playGame,dayKey} from './minigames.js';
 export const uid=()=>globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2);
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
@@ -13,7 +13,7 @@ export function migrate(s){
  s.progress??={};const p=s.progress;p.raised=num(p.raised,s.units.length);p.missions=num(p.missions,s.missions.filter(x=>x.claimed).length);p.games=num(p.games);
  p.defeated??={};p.bosses??={};p.gameTypes??={};p.questClaims??={};
  s.tribute??={};s.arcade??={active:null,day:'',counts:{},total:0};s.arcade.counts??={};s.arcade.total=num(s.arcade.total);
- if(s.battle){const b=s.battle;b.manaMax??=3;b.poison??=0;b.curse??=0;b.ward??=0;b.history??=[];b.unitAttack??=0;b.unitIds??=[];b.last??='O combate começa.';b.enemyGuard??=false;}
+ if(s.battle){const b=s.battle;b.manaMax??=3;b.poison??=0;b.curse??=0;b.ward??=0;b.history??=[];b.unitAttack??=0;b.unitIds??=[];b.last??='O combate começa.';b.enemyGuard??=false;b.enemyPoison??=0;b.unitCooldowns??={};}
  return s;
 }
 export function validate(s){return !!(s&&s.schema===1&&typeof s.playerId==='string'&&ATTR.every(k=>Number.isFinite(s.avatar?.xp?.[k])&&s.avatar.xp[k]>=0)&&Number.isFinite(s.avatar.xpPerLevel)&&s.avatar.xpPerLevel>0&&['gold','diamonds','xp','lastNow','seq'].every(k=>Number.isFinite(s[k])&&s[k]>=0)&&['units','corpses','missions','log'].every(k=>Array.isArray(s[k]))&&regions.some(r=>r.id===s.region)&&s.wins&&['vandar','eldroth','rio'].every(k=>Number.isFinite(s.wins[k])&&s.wins[k]>=0)&&s.units.every(u=>u&&typeof u.id==='string'&&find(creatures,u.species)&&Number.isFinite(u.xp)&&u.xp>=0)&&s.corpses.every(c=>c&&typeof c.id==='string'&&find(creatures,c.species))&&s.missions.every(m=>m&&find(missions,m.template)&&Array.isArray(m.unitIds)&&Number.isFinite(m.end))&&(!s.battle||find(creatures,s.battle.species)&&find(regions,s.battle.region)&&Array.isArray(s.battle.unitIds)));}
@@ -32,7 +32,7 @@ export const regionOpen=(s,id)=>{const r=find(regions,id);if(!r)return false;if(
 export const conquered=(s,id)=>(s.wins[id]||0)>=(find(regions,id)?.threshold??Infinity);
 export function questValue(s,q){const p=s.progress||{};switch(q.metric){case 'wins':return Object.values(s.wins).reduce((a,b)=>a+num(b),0);case 'raised':return p.raised??s.units.length;case 'missions':return p.missions??0;case 'games':return p.games??0;case 'species':return Object.keys(p.defeated||{}).length;case 'bosses':return Object.keys(p.bosses||{}).length;case 'domains':return regions.filter(r=>conquered(s,r.id)).length;case 'upgrades':return Object.values(s.upgrades||{}).reduce((a,b)=>a+b,0);case 'gameTypes':return Object.keys(p.gameTypes||{}).length;default:return q.metric.startsWith('region:')&&conquered(s,q.metric.slice(7))?1:0;}}
 export const upgradeCost=(s,u)=>({gold:u.gold*((s.upgrades?.[u.id]||0)+1),bone:u.bone*((s.upgrades?.[u.id]||0)+1)});
-export function intent(b){const c=find(creatures,b.species);if(!c)return {kind:'normal',name:'Ataque direto'};if(b.turn%3===1)return {kind:c.profile,name:profiles[c.profile].intent};return {kind:'normal',name:b.turn%3===2?'Pressão contínua':'Ataque direto'};}
+export function intent(b){const c=find(creatures,b.species);if(!c)return {kind:'normal',name:'Ataque direto'};if(b.turn%3===1)return {kind:c.profile,name:c.signature||profiles[c.profile].intent};return {kind:'normal',name:b.turn%3===2?'Pressão contínua':'Ataque direto'};}
 export function gameRewardAvailable(s,kind,now){const a=s.arcade||{};if(a.day!==dayKey(now))return true;return (a.counts?.[kind]||0)<2&&(a.total||0)<12;}
 function addCorpse(s,c,id,now){if(s.corpses.length>=CONFIG.maxCorpses)return false;s.corpses.push({id,species:c.id,at:now});return true;}
 function recordVictory(s,c,region,now){s.progress.defeated[c.id]=(s.progress.defeated[c.id]||0)+1;s.wins[region]++;if(s.wins[region]===find(regions,region).threshold)log(s,'Domínio conquistado: '+find(regions,region).name,now);const r=find(regions,region);if(c.id===r.boss&&!s.progress.bosses[region]){s.progress.bosses[region]=true;s.bones+=5+Math.ceil(c.threat/2);s.diamonds++;log(s,'Guardião de '+r.name+' vencido! +1 diamante e matéria óssea.',now);}}
@@ -43,7 +43,7 @@ export function act(previous,a,at=Date.now(),rng=Math.random){
  case 'travel':if(busy(s,'hero'))fail('O necromante está ocupado.');if(!regionOpen(s,a.id))fail('Região bloqueada.');s.region=a.id;break;
  case 'startBattle':{
  if(busy(s,'hero'))fail('O necromante está ocupado.');const ids=a.ids||[];if(ids.includes('hero'))fail('Herói já participa.');const us=chosen(ids);const r=find(regions,s.region);const c=find(creatures,a.id);if(!c||!r.enemies.includes(c.id))fail('Criatura fora desta região.');const p=stats(s),manaMax=3+s.upgrades.biblioteca;
- s.battle={id:uid(),species:c.id,region:s.region,hp:45+p.CON*3,heroMax:45+p.CON*3,enemyHp:c.hp,enemyMax:c.hp,unitIds:us.map(u=>u.id),turn:0,mana:manaMax,manaMax,heroStats:p,unitAttack:us.reduce((v,u)=>v+Math.floor(find(creatures,u.species).attack*.45+Math.sqrt(u.xp/30))+s.upgrades.forja,0),poison:0,curse:0,ward:0,enemyGuard:false,history:[],last:'O combate começa.'};break;}
+ s.battle={id:uid(),species:c.id,region:s.region,hp:45+p.CON*3,heroMax:45+p.CON*3,enemyHp:c.hp,enemyMax:c.hp,unitIds:us.map(u=>u.id),turn:0,mana:manaMax,manaMax,heroStats:p,unitCooldowns:{},enemyPoison:0,unitAttack:us.reduce((v,u)=>v+Math.floor(find(creatures,u.species).attack*.45+Math.sqrt(u.xp/30))+s.upgrades.forja,0),poison:0,curse:0,ward:0,enemyGuard:false,history:[],last:'O combate começa.'};break;}
  case 'strike':{
  const b=s.battle;if(!b)fail('Sem combate.');const c=find(creatures,b.species),p=b.heroStats,enemy=intent(b);let damage=0,kind='physical',mitigation=1,notes=[],heal=0;
  const spend=n=>{if(b.mana<n)fail('Essência insuficiente.');b.mana-=n;};
@@ -52,11 +52,19 @@ export function act(previous,a,at=Date.now(),rng=Math.random){
  else if(a.move==='attack')damage=5+Math.floor(p.FOR*.65+p.DES*.2)+die(0,4,rng);
  else if(a.move==='curse'){spend(2);kind='arcane';damage=5+Math.floor(p.SAB*.55);b.curse=3;notes.push('Inimigo enfraquecido.');}
  else if(a.move==='drain'){spend(2);kind='arcane';damage=7+Math.floor(p.INT*.55);heal=Math.floor(7+p.SAB*.6);}
+ else if(a.move==='servo'){const u=s.units.find(u=>u.id===a.unitId);if(!u||!b.unitIds.includes(u.id))fail('Este servo não está no esquadrão.');if(b.unitCooldowns[u.id]>0)fail('Poder em recarga.');const sc=find(creatures,u.species),power=servantPowers[sc.profile],v=unitStats(u)[power.attr];spend(power.cost);b.unitCooldowns[u.id]=3;damage=5+Math.floor(v*.75)+Math.floor(sc.attack*.35);notes.push(sc.name+' · '+power.name+'.');
+ if(sc.profile==='bruto')damage+=Math.floor(v*.35);
+ if(sc.profile==='agil')mitigation=.55;
+ if(sc.profile==='tanque'){mitigation=.20;damage=Math.floor(damage*.65);}
+ if(sc.profile==='arcano'){kind='arcane';b.curse=Math.max(b.curse,2);}
+ if(sc.profile==='veneno')b.enemyPoison=3;
+ if(sc.profile==='dreno'){kind='arcane';heal=Math.floor(6+v*.65);}
+ }
  else if(a.move==='command'){if(!b.unitIds.length)fail('Nenhum servo no esquadrão.');damage=4+Math.floor(p.CAR*.5)+b.unitAttack;mitigation=.7;notes.push('Servos coordenados.');}
  else fail('Ação desconhecida.');
  const prof=profiles[c.profile];if(prof.resist===kind)damage=Math.ceil(damage*.75);if(prof.weak===kind)damage=Math.round(damage*1.2);
  if(b.enemyGuard&&kind==='physical'){damage=Math.round(damage*.60);notes.push('Carapaça absorveu parte do golpe.');}b.enemyGuard=false;
- damage+=b.unitAttack;b.enemyHp=Math.max(0,b.enemyHp-damage);b.turn++;if(heal)b.hp=Math.min(b.heroMax,b.hp+heal);
+ damage+=b.unitAttack;if(b.enemyPoison>0){damage+=Math.max(2,Math.ceil(c.hp*.025));b.enemyPoison--;notes.push('Peçonha no inimigo.');}for(const id of Object.keys(b.unitCooldowns))b.unitCooldowns[id]=Math.max(0,b.unitCooldowns[id]-1);b.enemyHp=Math.max(0,b.enemyHp-damage);b.turn++;if(heal)b.hp=Math.min(b.heroMax,b.hp+heal);
  if(b.enemyHp===0){s.gold+=c.gold;s.xp+=Math.round(c.gold*.6);s.bones+=Math.max(1,Math.ceil(c.threat/2));for(const id of b.unitIds){const u=s.units.find(u=>u.id===id);if(u)u.xp+=Math.round(c.gold*.4);}const corpse=addCorpse(s,c,b.id,now);log(s,'Vitória sobre '+c.name+'! +'+c.gold+' ouro.'+(corpse?'':' Ossuário cheio.'),now);recordVictory(s,c,b.region,now);s.battle=null;break;}
  let raw=c.attack+die(0,4,rng)-Math.floor(p.CON*.23);
  if(enemy.kind==='bruto'){raw*=1.65;notes.push('Investida pesada.');}

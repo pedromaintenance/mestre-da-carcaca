@@ -25,3 +25,7 @@
 
 ## Balanceamento (provisório)
 O motor conserva a progressão pela raiz quadrada para reduzir crescimento explosivo. Espécies adaptadas usam ND e PV como referências, não reprodução literal das fichas de mesa; ataques/recargas foram ajustados ao jogo. O preço de reanimação permanece 1 diamante para qualquer espécie, com capacidade de comando como restrição por esquadrão. Expedições têm 15–95% de sucesso, conforme atributos e composição. Não existe monetização.
+
+## Atualização 0.2.1
+- 12 minigames: além dos oito iniciais, Memórias dos Mortos (pares), Mosaico de Vértebras (puzzle de deslizamento), Guardas do Sepulcro (disposição sem colisão de linhas/colunas/diagonais), Condutos de Essência (rotação de tubulações). Permanece o limite de 12 vitórias remuneradas por dia, total.
+- Todos os seis perfis de servo possuem poderes ativos: dano, flanco/evasão, escudo, ruína arcana, peçonha ou dreno. Dependem dos atributos individuais, consomem essência e têm recarga. Os 64 registros adaptados preservam o nome do ataque ou os movimentos do DW onde disponíveis; os efeitos precisam de curadoria adicional para se tornarem idênticos às referências de mesa.

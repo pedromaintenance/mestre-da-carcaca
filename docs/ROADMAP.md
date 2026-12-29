@@ -28,3 +28,7 @@
 - Atlas com desbloqueios, tributo diário, guardiões únicos; arte raster da Oficina nos encontros, servos e combate; laboratório isolado para testar o conteúdo avançado.
 - Mantido o schema 1, autenticação e sincronização Apps Script; novas propriedades persistidas no snapshot.
 - Próximo ciclo: refinar combate a partir de testes reais, individualizar poderes das criaturas/servos, animações e cenários, eventos de exploração, sucessão de chefes e modos de missão cooperativa. Ampliar a curadoria e importação dos rascunhos da Oficina para a biblioteca publicada.
+
+## v0.2.1 — Poderes e enigmas
+- 12 minigames. Poderes ativos de servos por perfil com recarga, atributos e custo de essência; assinaturas de ataque e referências DW visíveis na ficha.
+- Próximo: especializar cada criatura com efeitos distintos, acrescentar animações e combates com múltiplos inimigos, explorar cooperação e eventos regionais.

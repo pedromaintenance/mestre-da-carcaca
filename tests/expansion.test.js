@@ -1,13 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {ATTR,creatures,regions,missions,quests,upgrades,profiles} from '../src/data.js';
+import {ATTR,creatures,regions,missions,quests,upgrades,profiles,servantPowers} from '../src/data.js';
 import {act,fresh,migrate,validate,regionOpen,conquered,capacity,missionSlots,partyLimit,questValue,busy,intent,stats,gameRewardAvailable} from '../src/engine.js';
-import {games,newGame,playGame,toggleSeal,adjacentTraps,dayKey} from '../src/minigames.js';
+import {games,newGame,playGame,toggleSeal,adjacentTraps,dayKey,pipeConnected,rotatePipe,neighbors,guardConflict} from '../src/minigames.js';
 const zero=()=>0, time=Date.parse('2026-12-29T12:00:00Z');
 const uniq=a=>new Set(a).size===a.length;
 const fight=(s,id='rato')=>{s=act(s,{type:'startBattle',id,ids:[]},time,zero);for(let i=0;i<40&&s.battle;i++)s=act(s,{type:'strike',move:s.battle.mana?'spell':'guard'},time,zero);return s;};
 test('world content: 18 distinct connected regions, 113 unique species, 209 mission templates',()=>{
- assert.equal(regions.length,18);assert.equal(creatures.length,113);assert.equal(missions.length,209);assert.equal(quests.length,20);assert.equal(games.length,8);
+ assert.equal(regions.length,18);assert.equal(creatures.length,113);assert.equal(missions.length,209);assert.equal(quests.length,20);assert.equal(games.length,12);
  for(const a of [regions,creatures,missions,quests,games,upgrades])assert.ok(uniq(a.map(x=>x.id)));
  assert.ok(uniq(creatures.map(x=>x.name)));
  for(const r of regions){assert.ok(r.enemies.length>=3);assert.ok(r.enemies.includes(r.boss));assert.ok(r.enemies.every(id=>creatures.some(c=>c.id===id)));let node=r,seen=new Set();while(node.requires){assert.ok(!seen.has(node.id));seen.add(node.id);node=regions.find(x=>x.id===node.requires);assert.ok(node);}assert.equal(node.id,'vandar');assert.equal(missions.filter(m=>m.region===r.id&&!m.quarry).length,5);}
@@ -22,7 +22,7 @@ test('quest only once, regional tribute resets daily, conquest gives access',()=
 test('regional hunt awards corpse on success, reserves actor, persists against rollback',()=>{let s=fresh(time);let id='hunt:vandar:rato';s=act(s,{type:'mission',id,ids:['hero']},time,zero);const m=s.missions[0];assert.equal(m.template,id);assert.ok(busy(s,'hero'));assert.throws(()=>act(s,{type:'gameStart',id:'runes',actor:'hero'},time));assert.throws(()=>act(s,{type:'claim',id:m.id},m.end-1));s=act(s,{type:'claim',id:m.id},m.end,zero);assert.equal(s.corpses[0].species,'rato');assert.equal(s.progress.missions,1);assert.ok(!busy(s,'hero'));assert.throws(()=>act(s,{type:'claim',id:m.id},m.end));s=act(s,{type:'raise',id:m.id},m.end);assert.equal(s.units.length,1);});
 test('buildings consume actual resources and strengthen capacity/slots',()=>{let s=fresh(time);s.gold=3000;s.bones=200;const cap=capacity(s),slots=missionSlots(s);s=act(s,{type:'upgrade',id:'altar'},time);assert.equal(capacity(s),cap+2);assert.equal(s.gold,2800);assert.equal(s.bones,192);s=act(s,{type:'upgrade',id:'torre'},time);assert.equal(missionSlots(s),slots+1);s=act(act(s,{type:'upgrade',id:'cripta'},time),{type:'upgrade',id:'cripta'},time);assert.equal(partyLimit(s),4);});
 test('combat tactics consume essence, curse reduces damage, guard counters, no double reanimation',()=>{let a=act(fresh(time),{type:'startBattle',id:'ogro'},time,zero);a=act(a,{type:'strike',move:'attack'},time,zero);assert.equal(intent(a.battle).kind,'bruto');let b=act(a,{type:'strike',move:'guard'},time,zero),c=act(a,{type:'strike',move:'curse'},time,zero);assert.ok(b.battle.hp>c.battle.hp);assert.equal(c.battle.mana,1);assert.equal(c.battle.curse,2);assert.throws(()=>act(c,{type:'strike',move:'drain'},time));});
-test('all minigame solutions, invalid actions and session persistence',()=>{
+test('first eight minigame solutions, invalid actions and session persistence',()=>{
  const run=(g,inputs)=>inputs.reduce((a,input)=>playGame(a,input),g);
  let g=newGame('runes','hero',10,zero);assert.throws(()=>playGame(g,{action:'glyph',index:0}));g=run(g,[{action:'hide'},...g.sequence.map(index=>({action:'glyph',index}))]);assert.equal(g.status,'won');
  g=newGame('alchemy','hero',10,zero);const idx=g.values.indexOf(g.target/3);assert.ok(idx>=0);g=run(g,Array(3).fill({action:'ingredient',index:idx}));assert.equal(g.status,'won');
@@ -40,3 +40,19 @@ test('arcade uses servant, saves every move, rewards maximum twice per game per 
 });
 test('global arcade limit is preserved even if each game is below the per-game cap',()=>{const s=fresh(time);s.arcade.day=dayKey(time);s.arcade.total=12;assert.equal(gameRewardAvailable(s,'runes',time),false);assert.equal(gameRewardAvailable(s,'runes',time+86400000),true);});
 test('server snapshot size remains below existing limit for a substantial roster',()=>{const s=fresh(time);s.units=Array.from({length:200},(_,i)=>({id:'u'+i,species:creatures[i%creatures.length].id,xp:100}));s.corpses=Array.from({length:200},(_,i)=>({id:'c'+i,species:creatures[i%creatures.length].id,at:time}));assert.ok(validate(s));assert.ok(JSON.stringify(s).length<390000);});
+
+test('four additional minigames have valid winning paths and enforce action constraints',()=>{
+ let p=newGame('pairs','hero',10,zero);for(let x=0;x<6;x++){for(const i of p.cards.map((v,i)=>v===x?i:-1).filter(i=>i>=0))p=playGame(p,{action:'card',index:i});}assert.equal(p.status,'won');
+ let m=newGame('mosaic','hero',10,zero);const goal='123456780',queue=[[m.board,[]]],seen=new Set([m.board.join('')]);let path=null;for(let z=0;z<queue.length;z++){const [b,a]=queue[z];if(b.join('')===goal){path=a;break;}const blank=b.indexOf(0);for(const i of neighbors(blank,3)){const x=[...b];[x[i],x[blank]]=[x[blank],x[i]];const key=x.join('');if(!seen.has(key)){seen.add(key);queue.push([x,[...a,i]]);}}}assert.ok(path&&path.length<=m.max);for(const i of path)m=playGame(m,{action:'slide',index:i});assert.equal(m.status,'won');
+ let g=newGame('guards','hero',10,zero);assert.ok(![1,7,8,14].some(i=>guardConflict([1,7,8,14],i)));for(const i of [1,7,8,14])g=playGame(g,{action:'place',index:i});assert.equal(g.status,'won');
+ let f=newGame('pipes','hero',10,zero);assert.ok(pipeConnected(f.solution));assert.ok(!pipeConnected(f.board));for(let i=0;i<9&&f.status==='playing';i++){for(let n=0;n<3&&f.board[i]!==f.solution[i]&&f.status==='playing';n++)f=playGame(f,{action:'rotate',index:i});}assert.equal(f.status,'won');
+});
+test('100 seeded pipe and mosaic puzzles have guaranteed solvable construction',()=>{
+ let seed=123;const rng=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+ for(let a=0;a<100;a++){const g=newGame('pipes','hero',10,rng);assert.ok(pipeConnected(g.solution));assert.ok(!pipeConnected(g.board));const m=newGame('mosaic','hero',10,rng);const letters=m.board.filter(v=>v);let inv=0;for(let i=0;i<letters.length;i++)for(let j=i+1;j<letters.length;j++)if(letters[i]>letters[j])inv++;assert.equal(inv%2,0);assert.notEqual(m.board.join(''),'123456780');}
+});
+test('all servant profiles have a real active move, referenced signatures and cooldowns work',()=>{
+ assert.equal(Object.keys(servantPowers).length,6);assert.ok(creatures.every(c=>c.signature&&servantPowers[c.profile]));assert.ok(creatures.filter(c=>c.loreMoves?.length).length>=60);
+ let s=fresh(time);s.units=[{id:'venom',species:'aranha',xp:0},{id:'guard',species:'esqueleto',xp:0}];s=act(s,{type:'startBattle',id:'golem',ids:['venom','guard']},time,zero);
+ const before=s.battle.mana;s=act(s,{type:'strike',move:'servo',unitId:'venom'},time,zero);assert.equal(s.battle.mana,before-1);assert.equal(s.battle.unitCooldowns.venom,2);assert.equal(s.battle.enemyPoison,2);assert.throws(()=>act(s,{type:'strike',move:'servo',unitId:'venom'},time,zero));assert.throws(()=>act(s,{type:'strike',move:'servo',unitId:'other'},time,zero));const health=s.battle.hp;s=act(s,{type:'strike',move:'servo',unitId:'guard'},time,zero);assert.ok(s.battle.hp>=health-5);assert.equal(s.battle.unitCooldowns.venom,1);
+});
