@@ -13,9 +13,10 @@ function harness(){
  let active='',effective='';
  const ctx=vm.createContext({PropertiesService:{getScriptProperties:()=>({getProperty:k=>props[k]??null,setProperty:(k,v)=>props[k]=v,deleteProperty:k=>delete props[k],getProperties:()=>({...props})})},SpreadsheetApp:{openById:id=>({getSheetByName:n=>getSheet(tables[id][n])}),flush(){}},LockService:{getScriptLock:()=>({waitLock(){},hasLock:()=>true,releaseLock(){}})},ContentService:{MimeType:{JSON:'JSON'},createTextOutput:t=>({setMimeType:()=>t})},HtmlService:{createHtmlOutput:t=>({setTitle:()=>t})},Session:{getActiveUser:()=>({getEmail:()=>active}),getEffectiveUser:()=>({getEmail:()=>effective})},Utilities:{getUuid:randomUUID,DigestAlgorithm:{SHA_256:'SHA_256'},computeDigest:(_,v)=>createHash('sha256').update(v).digest(),base64EncodeWebSafe:v=>Buffer.from(v).toString('base64url')},console});
  vm.runInContext(code,ctx);const req=(body)=>JSON.parse(ctx.doPost({postData:{contents:JSON.stringify(body)}}));
- const begin=(email,as=email)=>{active=email;effective=as;const verifier='v'.repeat(64),state='f'.repeat(64),challenge=createHash('sha256').update(verifier).digest('base64url');const page=ctx.doGet({parameter:{action:'login',state,challenge}});const match=page.match(/mc_code=([a-f0-9]+)&mc_state=/);return match?{code:match[1],state,verifier}:null;};
+ const loginResponse=(email,as=email,invalid=false)=>{active=email;effective=as;const verifier='v'.repeat(64),state='f'.repeat(64),challenge=createHash('sha256').update(verifier).digest('base64url');const page=ctx.doGet({parameter:{action:'login',state:invalid?'bad':state,challenge}});return {page,state,verifier};};
+ const begin=(email,as=email)=>{const {page,state,verifier}=loginResponse(email,as);const match=page.match(/mc_code=([a-f0-9]+)&mc_state=/);return match?{code:match[1],state,verifier}:null;};
  const login=email=>{const handoff=begin(email);return handoff?req({action:'authExchange',...handoff}):{ok:false};};
- return {req,begin,login,props,tables};
+ return {req,begin,login,loginResponse,props,tables};
 }
 test('Google Session allowlist, effective identity, one-time verifier, no legacy token',()=>{
  const {req,begin,login}=harness();
@@ -41,4 +42,19 @@ test('separate saves, idempotency, conflict, scoped XP and revocation',()=>{
  assert.deepEqual(req({action:'pull',playerId:'cacau',token:c.token}).game,other);
  props.MC_EMAIL_CACAU='changed@example.com';assert.equal(req({action:'pull',playerId:'cacau',token:c.token}).code,'AUTH_REQUIRED');
  assert.equal(req({action:'logout',token:p.token}).ok,true);assert.equal(req({action:'pull',playerId:'pedro',token:p.token}).code,'AUTH_REQUIRED');
+});
+
+test('login diagnostics distinguish missing Google identity, wrong execution and denied account without leaking email',()=>{
+ const {loginResponse,begin}=harness();
+ for(const [email,as,invalid,code] of [
+ ['','pedro@example.com',false,'IDENTITY'],
+ ['cacau@example.com','pedro@example.com',false,'CONTEXT'],
+ ['outsider@example.com','outsider@example.com',false,'DENIED'],
+ ['pedro@example.com','pedro@example.com',true,'REQUEST']
+ ]){
+ const {page}=loginResponse(email,as,invalid);
+ assert.match(page,new RegExp('MC_LOGIN_'+code));
+ assert.doesNotMatch(page,/@example\.com|mc_code=/);
+ }
+ assert.ok(begin(' PEDRO@example.com ','pedro@example.com'));
 });

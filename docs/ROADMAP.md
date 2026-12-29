@@ -15,3 +15,5 @@
 - Jogo local aberto sem conta; autenticação no Apps Script com Session.getActiveUser e e-mails privados.
 - Dois deployments do mesmo Apps Script, handoff de uso único e sessão por jogador. Sem cliente OAuth personalizado.
 - Próximo: validar as duas implantações e o retorno Google/Pages; depois implementar expedições cooperativas.
+
+- Backend 0.1.4: códigos de diagnóstico de login, sem exposição de contas ou credenciais; validação ao vivo pendente. Compatível com frontend 0.1.3 e Sync 0.1.2.

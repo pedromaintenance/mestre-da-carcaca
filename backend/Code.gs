@@ -1,4 +1,4 @@
-// Mestre da Carcaça v0.1.2. Backend pessoal: não é servidor anti-cheat.
+// Mestre da Carcaça v0.1.4. Backend pessoal: não é servidor anti-cheat.
 const MC_HEADERS=['player_id','revision','request_id','updated_at','snapshot_1','snapshot_2','snapshot_3','snapshot_4','snapshot_5','snapshot_6','snapshot_7','snapshot_8','snapshot_9','snapshot_10'];
 const MC_ATTR=['FOR','DES','CON','INT','SAB','CAR'];
 function setupMestre(){
@@ -15,9 +15,9 @@ function out_(o){return ContentService.createTextOutput(JSON.stringify(o)).setMi
 const MC_PAGES='https://pedromaintenance.github.io/mestre-da-carcaca/';
 function doGet(e){
  if(e&&e.parameter&&e.parameter.action==='login'){
- try{return loginPage_(e.parameter);}catch(err){return HtmlService.createHtmlOutput('<h2>Acesso não autorizado</h2><p>Use a conta Google autorizada e a implantação de login. Volte ao jogo e tente novamente.</p>').setTitle('Mestre da Carcaça — acesso');}
+ try{return loginPage_(e.parameter);}catch(err){return loginErrorPage_(err);}
  }
- return out_({ok:true,service:'Mestre da Carcaça',version:'0.1.2',serverNow:Date.now()});
+ return out_({ok:true,service:'Mestre da Carcaça',version:'0.1.4',serverNow:Date.now()});
 }
 function doPost(e){
  let lock;
@@ -84,16 +84,37 @@ function handoffKey_(code){return 'MC_HANDOFF_'+digest_(code);}
 function randomToken_(){return Utilities.getUuid().replace(/-/g,'')+Utilities.getUuid().replace(/-/g,'');}
 function session_(p,token){if(typeof token!=='string'||! /^[a-f0-9]{64}$/i.test(token))return null;const key=sessionKey_(token),raw=p.getProperty(key);if(!raw)return null;try{const row=JSON.parse(raw),a=profile_(p,row.email);if(!a||a.id!==row.id||row.method!=='apps-script-session'||row.expires<=Date.now()){p.deleteProperty(key);return null;}return a;}catch(e){return null;}}
 function cleanExpired_(p,now){Object.entries(p.getProperties()).forEach(([k,v])=>{if(k.startsWith('MC_SESSION_')||k.startsWith('MC_HANDOFF_')){try{if(JSON.parse(v).expires<=now)p.deleteProperty(k);}catch(e){p.deleteProperty(k);}}});}
+// Public diagnostics expose only fixed error codes, never e-mails, properties or tokens.
+const MC_LOGIN_ERRORS={
+ REQUEST:'O pedido de autenticação chegou incompleto. Inicie novamente pelo jogo.',
+ IDENTITY:'O Google não forneceu a identidade necessária. Confira se a sessão Google está ativa e se a autorização de acesso ao e-mail foi concedida.',
+ CONTEXT:'A identidade ativa e a identidade de execução não coincidem. O Login deve executar como o usuário que acessa o app.',
+ DENIED:'A conta retornada pelo Google não está autorizada para este jogo.',
+ SESSION:'O Google não conseguiu criar a sessão do jogo. Tente novamente.',
+ INTERNAL:'Falha interna na autenticação. Informe o código ao suporte.'
+};
+function loginFail_(code){const e=new Error(code);e.mcLoginCode=code;throw e;}
+function loginErrorPage_(err){
+ const code=err&&Object.prototype.hasOwnProperty.call(MC_LOGIN_ERRORS,err.mcLoginCode)?err.mcLoginCode:'INTERNAL';
+ console.warn('Mestre da Carcaça login: MC_LOGIN_'+code);
+ return HtmlService.createHtmlOutput('<!doctype html><html lang="pt-BR"><meta name="viewport" content="width=device-width,initial-scale=1"><body style="font:18px system-ui;background:#171d16;color:#efe9d8;padding:24px"><h1>Não foi possível entrar</h1><p>'+MC_LOGIN_ERRORS[code]+'</p><p>Código: MC_LOGIN_'+code+'</p><a target="_top" href="'+MC_PAGES+'">Voltar ao Mestre da Carcaça</a></body></html>').setTitle('Mestre da Carcaça — acesso');
+}
 function loginPage_(q){
- if(!/^[a-f0-9]{64}$/i.test(q.state||'')||! /^[A-Za-z0-9_-]{43}$/.test(q.challenge||''))throw Error('Solicitação inválida.');
+ if(!/^[a-f0-9]{64}$/i.test(q.state||'')||! /^[A-Za-z0-9_-]{43}$/.test(q.challenge||''))loginFail_('REQUEST');
  const p=PropertiesService.getScriptProperties();
- const active=Session.getActiveUser().getEmail().toLowerCase(),effective=Session.getEffectiveUser().getEmail().toLowerCase();
+ let active,effective;
+ try{active=String(Session.getActiveUser().getEmail()||'').trim().toLowerCase();effective=String(Session.getEffectiveUser().getEmail()||'').trim().toLowerCase();}
+ catch(err){loginFail_('IDENTITY');}
+ if(!active||!effective)loginFail_('IDENTITY');
+ // Never substitute the deploying owner's identity for the visitor's identity.
+ if(active!==effective)loginFail_('CONTEXT');
  const a=profile_(p,active);
- // Do not substitute the deploying owner's identity for the visitor's identity.
- if(!a||!active||active!==effective)throw Error('Conta não autorizada.');
- const lock=LockService.getScriptLock();lock.waitLock(8000);
- let code;
- try{const now=Date.now();cleanExpired_(p,now);code=randomToken_();p.setProperty(handoffKey_(code),JSON.stringify({id:a.id,email:a.email,state:q.state,challenge:q.challenge,expires:now+5*60*1000}));}finally{lock.releaseLock();}
+ if(!a)loginFail_('DENIED');
+ let lock,code,locked=false;
+ try{lock=LockService.getScriptLock();lock.waitLock(8000);locked=true;
+ const now=Date.now();cleanExpired_(p,now);code=randomToken_();p.setProperty(handoffKey_(code),JSON.stringify({id:a.id,email:a.email,state:q.state,challenge:q.challenge,expires:now+5*60*1000}));}
+ catch(err){loginFail_('SESSION');}
+ finally{if(locked)lock.releaseLock();}
  // Code is in the hash, not HTTP query; the verifier remains in the initiating browser.
  const link=MC_PAGES+'#mc_code='+encodeURIComponent(code)+'&mc_state='+encodeURIComponent(q.state);
  return HtmlService.createHtmlOutput('<!doctype html><html lang="pt-BR"><meta name="viewport" content="width=device-width,initial-scale=1"><body style="font:18px system-ui;background:#171d16;color:#efe9d8;padding:24px"><h1>Mestre da Carcaça</h1><p>Conta autorizada. Volte ao jogo para sincronizar seu próprio progresso.</p><a style="display:inline-block;padding:14px;color:#171d16;background:#c9be8b" target="_top" rel="noreferrer" href="'+link+'">Voltar ao Mestre da Carcaça</a><p>Este acesso expira em cinco minutos.</p></body></html>').setTitle('Mestre da Carcaça — acesso');
