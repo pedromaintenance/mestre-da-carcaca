@@ -35,3 +35,4 @@
 
 ## v0.2.2 — Cache PWA
 - Módulos e CSS com identificador de versão; precache de respostas novas por build, navegação offline consistente, sem apagar IndexedDB ou saves. Corrige mistura de interface nova e código antigo em atualização.
+- Endereço direto de recuperação em \`oficina/jogar.html\`, com o mesmo armazenamento por perfil, caso o documento antigo permaneça no cache.\n
