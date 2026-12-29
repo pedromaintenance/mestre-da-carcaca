@@ -17,3 +17,4 @@
 - Próximo: validar as duas implantações e o retorno Google/Pages; depois implementar expedições cooperativas.
 
 - Backend 0.1.4: códigos de diagnóstico de login, sem exposição de contas ou credenciais; validação ao vivo pendente. Compatível com frontend 0.1.3 e Sync 0.1.2.
+- Backend 0.1.5: escopo de identidade explícito e página de concessão de consentimento Google; sessão só criada com identidade ativa e efetiva verificadas. Teste real pendente.

@@ -1,4 +1,4 @@
-// Mestre da Carcaça v0.1.4. Backend pessoal: não é servidor anti-cheat.
+// Mestre da Carcaça v0.1.5. Backend pessoal: não é servidor anti-cheat.
 const MC_HEADERS=['player_id','revision','request_id','updated_at','snapshot_1','snapshot_2','snapshot_3','snapshot_4','snapshot_5','snapshot_6','snapshot_7','snapshot_8','snapshot_9','snapshot_10'];
 const MC_ATTR=['FOR','DES','CON','INT','SAB','CAR'];
 function setupMestre(){
@@ -17,7 +17,7 @@ function doGet(e){
  if(e&&e.parameter&&e.parameter.action==='login'){
  try{return loginPage_(e.parameter);}catch(err){return loginErrorPage_(err);}
  }
- return out_({ok:true,service:'Mestre da Carcaça',version:'0.1.4',serverNow:Date.now()});
+ return out_({ok:true,service:'Mestre da Carcaça',version:'0.1.5',serverNow:Date.now()});
 }
 function doPost(e){
  let lock;
@@ -87,6 +87,7 @@ function cleanExpired_(p,now){Object.entries(p.getProperties()).forEach(([k,v])=
 // Public diagnostics expose only fixed error codes, never e-mails, properties or tokens.
 const MC_LOGIN_ERRORS={
  REQUEST:'O pedido de autenticação chegou incompleto. Inicie novamente pelo jogo.',
+ CONSENT:'O acesso ao e-mail da sua conta Google ainda não foi autorizado.',
  IDENTITY:'O Google não forneceu a identidade necessária. Confira se a sessão Google está ativa e se a autorização de acesso ao e-mail foi concedida.',
  CONTEXT:'A identidade ativa e a identidade de execução não coincidem. O Login deve executar como o usuário que acessa o app.',
  DENIED:'A conta retornada pelo Google não está autorizada para este jogo.',
@@ -99,8 +100,18 @@ function loginErrorPage_(err){
  console.warn('Mestre da Carcaça login: MC_LOGIN_'+code);
  return HtmlService.createHtmlOutput('<!doctype html><html lang="pt-BR"><meta name="viewport" content="width=device-width,initial-scale=1"><body style="font:18px system-ui;background:#171d16;color:#efe9d8;padding:24px"><h1>Não foi possível entrar</h1><p>'+MC_LOGIN_ERRORS[code]+'</p><p>Código: MC_LOGIN_'+code+'</p><a target="_top" href="'+MC_PAGES+'">Voltar ao Mestre da Carcaça</a></body></html>').setTitle('Mestre da Carcaça — acesso');
 }
+const MC_EMAIL_SCOPE='https://www.googleapis.com/auth/userinfo.email';
+function htmlEscape_(value){return String(value).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function emailConsentPage_(){
+ const auth=ScriptApp.getAuthorizationInfo(ScriptApp.AuthMode.FULL,[MC_EMAIL_SCOPE]);
+ if(auth.getAuthorizationStatus()!==ScriptApp.AuthorizationStatus.REQUIRED)return null;
+ const url=String(auth.getAuthorizationUrl()||'');
+ if(!/^https:\/\/(accounts|script)\.google\.com\//i.test(url))loginFail_('CONSENT');
+ return HtmlService.createHtmlOutput('<!doctype html><html lang="pt-BR"><meta name="viewport" content="width=device-width,initial-scale=1"><body style="font:18px system-ui;background:#171d16;color:#efe9d8;padding:24px"><h1>Autorize sua identidade Google</h1><p>Precisamos apenas confirmar o e-mail da sua conta para verificar a lista de acesso. Depois de autorizar, volte ao jogo e inicie a conexão novamente.</p><a style="display:inline-block;padding:14px;color:#171d16;background:#c9be8b" target="_blank" rel="noopener noreferrer" href="'+htmlEscape_(url)+'">Autorizar acesso ao e-mail</a><p><a target="_top" href="'+MC_PAGES+'">Voltar ao Mestre da Carcaça</a></p></body></html>').setTitle('Mestre da Carcaça — autorização');
+}
 function loginPage_(q){
  if(!/^[a-f0-9]{64}$/i.test(q.state||'')||! /^[A-Za-z0-9_-]{43}$/.test(q.challenge||''))loginFail_('REQUEST');
+ const consent=emailConsentPage_();if(consent)return consent;
  const p=PropertiesService.getScriptProperties();
  let active,effective;
  try{active=String(Session.getActiveUser().getEmail()||'').trim().toLowerCase();effective=String(Session.getEffectiveUser().getEmail()||'').trim().toLowerCase();}

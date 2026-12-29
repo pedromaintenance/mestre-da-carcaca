@@ -10,13 +10,13 @@ function harness(){
  const payload=xp=>JSON.stringify({xp:[{type:'attribute',id:'FOR',xp}]});
  const tables={main:{Saves:[['player_id','revision','request_id','updated_at',...Array.from({length:10},(_,i)=>'snapshot_'+(i+1))]],Avatar:[['player_id','FOR','DES','CON','INT','SAB','CAR','xp_per_level']]},av:{Personagens:[['id','email'],['abc','pedro@example.com'],['def','cacau@example.com']],Eventos:[['personagem_id','payload_json'],['abc',payload(240)],['def',payload(150)],['other',payload(1000)]],Config:[['chave','valor'],['xp_nivel',100]]}};
  const getSheet=(arr)=>({getLastRow:()=>arr.length,getDataRange:()=>({getValues:()=>arr}),getRange:(row,col,rc,cc)=>({getValues:()=>arr.slice(row-1,row-1+rc).map(r=>r.slice(col-1,col-1+cc)),setValues:v=>{v.forEach((r,i)=>arr[row-1+i]=r);}})});
- let active='',effective='';
- const ctx=vm.createContext({PropertiesService:{getScriptProperties:()=>({getProperty:k=>props[k]??null,setProperty:(k,v)=>props[k]=v,deleteProperty:k=>delete props[k],getProperties:()=>({...props})})},SpreadsheetApp:{openById:id=>({getSheetByName:n=>getSheet(tables[id][n])}),flush(){}},LockService:{getScriptLock:()=>({waitLock(){},hasLock:()=>true,releaseLock(){}})},ContentService:{MimeType:{JSON:'JSON'},createTextOutput:t=>({setMimeType:()=>t})},HtmlService:{createHtmlOutput:t=>({setTitle:()=>t})},Session:{getActiveUser:()=>({getEmail:()=>active}),getEffectiveUser:()=>({getEmail:()=>effective})},Utilities:{getUuid:randomUUID,DigestAlgorithm:{SHA_256:'SHA_256'},computeDigest:(_,v)=>createHash('sha256').update(v).digest(),base64EncodeWebSafe:v=>Buffer.from(v).toString('base64url')},console});
+ let active='',effective='',consentRequired=false;
+ const ctx=vm.createContext({PropertiesService:{getScriptProperties:()=>({getProperty:k=>props[k]??null,setProperty:(k,v)=>props[k]=v,deleteProperty:k=>delete props[k],getProperties:()=>({...props})})},SpreadsheetApp:{openById:id=>({getSheetByName:n=>getSheet(tables[id][n])}),flush(){}},LockService:{getScriptLock:()=>({waitLock(){},hasLock:()=>true,releaseLock(){}})},ContentService:{MimeType:{JSON:'JSON'},createTextOutput:t=>({setMimeType:()=>t})},HtmlService:{createHtmlOutput:t=>({setTitle:()=>t})},ScriptApp:{AuthMode:{FULL:'FULL'},AuthorizationStatus:{REQUIRED:'REQUIRED'},getAuthorizationInfo:()=>({getAuthorizationStatus:()=>consentRequired?'REQUIRED':'NOT_REQUIRED',getAuthorizationUrl:()=> 'https://accounts.google.com/o/oauth2/auth?x=1&y=2'})},Session:{getActiveUser:()=>({getEmail:()=>active}),getEffectiveUser:()=>({getEmail:()=>effective})},Utilities:{getUuid:randomUUID,DigestAlgorithm:{SHA_256:'SHA_256'},computeDigest:(_,v)=>createHash('sha256').update(v).digest(),base64EncodeWebSafe:v=>Buffer.from(v).toString('base64url')},console});
  vm.runInContext(code,ctx);const req=(body)=>JSON.parse(ctx.doPost({postData:{contents:JSON.stringify(body)}}));
  const loginResponse=(email,as=email,invalid=false)=>{active=email;effective=as;const verifier='v'.repeat(64),state='f'.repeat(64),challenge=createHash('sha256').update(verifier).digest('base64url');const page=ctx.doGet({parameter:{action:'login',state:invalid?'bad':state,challenge}});return {page,state,verifier};};
  const begin=(email,as=email)=>{const {page,state,verifier}=loginResponse(email,as);const match=page.match(/mc_code=([a-f0-9]+)&mc_state=/);return match?{code:match[1],state,verifier}:null;};
  const login=email=>{const handoff=begin(email);return handoff?req({action:'authExchange',...handoff}):{ok:false};};
- return {req,begin,login,loginResponse,props,tables};
+ return {req,begin,login,loginResponse,props,tables,setConsentRequired:value=>{consentRequired=value;}};
 }
 test('Google Session allowlist, effective identity, one-time verifier, no legacy token',()=>{
  const {req,begin,login}=harness();
@@ -57,4 +57,15 @@ test('login diagnostics distinguish missing Google identity, wrong execution and
  assert.doesNotMatch(page,/@example\.com|mc_code=/);
  }
  assert.ok(begin(' PEDRO@example.com ','pedro@example.com'));
+});
+
+test('login asks for missing Google email consent and never creates a session before approval',()=>{
+ const {loginResponse,props,setConsentRequired,begin}=harness();
+ setConsentRequired(true);
+ const {page}=loginResponse('pedro@example.com');
+ assert.match(page,/Autorizar acesso ao e-mail/);
+ assert.match(page,/https:\/\/accounts\.google\.com\/o\/oauth2\/auth\?x=1&amp;y=2/);
+ assert.ok(!Object.keys(props).some(k=>k.startsWith('MC_HANDOFF_')));
+ setConsentRequired(false);
+ assert.ok(begin('pedro@example.com'));
 });
