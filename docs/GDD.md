@@ -10,3 +10,6 @@ RPG incremental pessoal, original, ambientado em Carcaça. Explore Vandar, Eldro
 - Cadáveres e criaturas ficam na coleção até uso; nenhuma punição por ausência.
 ## Persistência
 IndexedDB guarda snapshot e solicitação de sincronização pendente. Service worker pré-cacheia o aplicativo. Apps Script armazena snapshot dividido em células com revisão e ID da operação. Sincronização horária ativa, manual, abertura e reconexão. Avatares são consultados em modo somente leitura. Jogo pessoal confiando no cliente; não é anti-cheat.
+
+## Identidades a partir da v0.1.1
+Pedro e Cacau possuem perfis, exércitos e saves individuais. Login Google e lista de e-mails privados no backend antes de criar o perfil. Persistência offline por perfil. O protocolo de expedições conjuntas está documentado em COOPERACAO.md, mas ainda não é jogável.
