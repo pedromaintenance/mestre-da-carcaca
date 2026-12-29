@@ -8,6 +8,7 @@ on:
       - 'index.html'
       - 'oficina/jogar.html'
       - 'scripts/layout-smoke.cjs'
+      - 'scripts/cloud-ui-smoke.cjs'
       - '.github/workflows/layout-check.yml'
   workflow_dispatch:
 permissions:
@@ -32,3 +33,4 @@ jobs:
       - run: |
           python3 -m http.server 8080 --bind 127.0.0.1 >/tmp/mc-http.log 2>&1 &
           node scripts/layout-smoke.cjs
+          node scripts/cloud-ui-smoke.cjs

@@ -1,4 +1,4 @@
-import {contractMissions} from './contracts.js?v=0.2.6';
+import {contractMissions} from './contracts.js?v=0.2.7';
 import {expandedCatalog} from '../oficina/expanded-catalog.js';
 export const ATTR=['FOR','DES','CON','INT','SAB','CAR'];
 const legacyCreatures=[
@@ -179,6 +179,9 @@ export const quests=[
  ['develop1','Primeira fortificação','Desenvolva um domínio regional.','developed',1,80,0,40],
  ['develop5','Rede de fortalezas','Desenvolva cinco regiões.','developed',5,450,2,150],
  ['domainOrders10','Intendência dos mortos','Conclua 10 ordens de domínio com sucesso.','domainOrders',10,350,2,120],
+ ['train1','A disciplina dos mortos','Conclua 1 treinamento de servo.','trained',1,25,0,15],
+ ['train10','Legião disciplinada','Conclua 10 treinamentos de servos.','trained',10,150,1,60],
+ ['train30','Mestre de armas dos mortos','Conclua 30 treinamentos de servos.','trained',30,350,2,120],
  ['all','A Carcaça se inclina','Domine todas as regiões.','domains',regions.length,3000,8,800]
 ].map(([id,name,desc,metric,target,gold,diamonds,xp])=>({id,name,desc,metric,target,gold,diamonds,xp}));
 export const CONFIG={diamondPrice:100,syncMinutes:60,missionSlots:2,partyLimit:3,maxUnits:200,maxCorpses:200};

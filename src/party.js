@@ -1,15 +1,15 @@
-import {creatures} from './data.js?v=0.2.6';
-import {stats,unitStats,busy,capacity,partyLimit,chance} from './engine.js?v=0.2.6';
+import {creatures} from './data.js?v=0.2.7';
+import {stats,unitStats,busy,capacity,partyLimit,chance} from './engine.js?v=0.2.7';
 const species=id=>creatures.find(c=>c.id===id);
 export const costOf=(s,id)=>id==='hero'?0:(species(s.units.find(u=>u.id===id)?.species)?.cost||0);
 export const partyCost=(s,ids)=>ids.reduce((sum,id)=>sum+costOf(s,id),0);
 export function eligibleParty(s,ids,allowHero=true){
  return [...new Set(ids)].filter(id=>id==='hero'?allowHero&&!busy(s,'hero'):s.units.some(u=>u.id===id)&&!busy(s,id)).slice(0,partyLimit(s));
 }
-export function rankCandidates(s,{mission=null,game=null,selected=[],replace=null,mode='mission'}={}){
- const slots=selected.filter(id=>id!==replace),heroAllowed=mode!=='battle';
- const budget=mode==='ritual'?Infinity:capacity(s)-partyCost(s,slots);
- const attrs=mission?[mission.attr,mission.secondary]:game?[game.attr]:['FOR','CON'];
+export function rankCandidates(s,{mission=null,game=null,training=null,selected=[],replace=null,mode='mission'}={}){
+ const slots=selected.filter(id=>id!==replace),heroAllowed=!['battle','training'].includes(mode);
+ const budget=['ritual','training'].includes(mode)?Infinity:capacity(s)-partyCost(s,slots);
+ const attrs=mission?[mission.attr,mission.secondary]:game?[game.attr]:training?[training.attr,training.secondary]:['FOR','CON'];
  const score=st=>attrs.length===1?st[attrs[0]]:.7*st[attrs[0]]+.3*st[attrs[1]];
  const make=(id,u)=>{const c=u&&species(u.species),st=u?unitStats(u):stats(s);return {
  id,name:u?(u.nickname||c.name):'Necromante',species:c?.id||'hero',role:u?c.profile:'hero',stats:st,score:score(st),cost:u?c.cost:0,

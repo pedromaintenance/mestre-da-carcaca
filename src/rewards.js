@@ -1,10 +1,10 @@
 // Resultado de uma ação já salva. Somente apresenta diferenças reais do estado;
 // não concede recompensas, não modifica o save e não depende da conexão.
-import {creatures,regions,missions,quests,upgrades} from './data.js?v=0.2.6';
-import {level,conquered,regionOpen,missionStatus} from './engine.js?v=0.2.6';
-import {games} from './minigames.js?v=0.2.6';
-import {domainState,domainPaths} from './domains.js?v=0.2.6';
-import {speciesState} from './collection.js?v=0.2.6';
+import {creatures,regions,missions,quests,upgrades} from './data.js?v=0.2.7';
+import {level,conquered,regionOpen,missionStatus} from './engine.js?v=0.2.7';
+import {games} from './minigames.js?v=0.2.7';
+import {domainState,domainPaths} from './domains.js?v=0.2.7';
+import {speciesState} from './collection.js?v=0.2.7';
 const find=(list,id)=>list.find(x=>x.id===id);
 const number=n=>Number(n).toLocaleString('pt-BR');
 
@@ -58,6 +58,12 @@ export function rewardSummary(before,after,action){
  }else if(type==='developDomain'){
   const old=domainState(before,id),next=domainState(after,id),path=domainPaths.find(x=>x.id===next.path);if(!path||next.level<=old.level)return null;
   title=old.level?'Domínio aprimorado!':'Domínio estabelecido!';subtitle=find(regions,id).name+' · '+path.name;icon=path.icon;note='Nível '+old.level+' → '+next.level+' · '+path.effect(next.level)+'.';
+ }else if(type==='trainClaim'){
+  const t=before.training?.find(x=>x.id===id),u=t&&after.units.find(x=>x.id===t.unitId);
+  if(!t||!u||after.training.some(x=>x.id===id))return null;
+  title='Treinamento concluído!';subtitle=u.nickname||find(creatures,u.species).name;icon='⚔';art={id:u.species,zombie:true};
+  const old=before.units.find(x=>x.id===u.id),lv=x=>1+Math.floor(Math.sqrt(x/20));
+  if(lv(u.xp)>lv(old.xp))note='Servo evoluiu: nível '+lv(old.xp)+' → '+lv(u.xp)+'.';
  }else if(type==='upgrade'){
   if(after.upgrades[id]<=before.upgrades[id])return null;
   const def=find(upgrades,id);title='Construção aprimorada!';subtitle=def.name;icon=def.icon;

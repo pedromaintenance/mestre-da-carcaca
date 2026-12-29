@@ -65,3 +65,11 @@
 - Celular: dois cartões por linha na maioria dos catálogos, cronômetros em largura integral, alvos de toque preservados, métricas compactas e sem cortar descrições. Telas excepcionais (paisagem baixa, ficha extensa, configurações) mantêm rolagem interna em vez de esconder ações.
 - Mantidos os cantos de 2px, o equilíbrio, contratos, progressão, o save e o backend. Cache PWA com o novo módulo de layout.
 - Próximo: estações interativas da cripta, catálogo de habilidades por espécie, guarnições e rituais territoriais, com cooperação em fase posterior.
+
+## v0.2.7 — Cripta como base de operações e save explícito
+- Cabeçalho: botão Salvar em PC/celular; estado local, pendente, offline, erro ou confirmação da nuvem com hora de São Paulo. Configurações em engrenagem separada. O botão local nunca afirma que houve envio remoto.
+- Sincronização: confirma cada pedido idempotente antes de enviar o snapshot atual; se o pedido antigo tiver sido aceito após timeout, retoma o mesmo ID e envia a continuação antes de confirmar. Reabre o save remoto mais recente ao iniciar um aparelho cujo local estava limpo; alterações concorrentes são preservadas e exigem resolução explícita. Sem mudanças no Apps Script.
+- Oito estações clicáveis: reanimação, treinamento, tesouraria, mercado, grimórios, vigília, forja/construções e legião. Tesouraria mostra tributos diários dos territórios conquistados. Grimórios consultam os seis perfis de poder existentes.
+- Treinos de 15 min, 1h ou 4h: investimento de ouro e ossos, ganho individual de XP calculado pelos atributos (bônus limitado a 25%), uma vaga inicialmente e mais uma a cada dois níveis da Cripta de Servos. O servo permanece ocupado até recolher XP, inclusive offline. Sem ganho de ouro, diamante ou XP do necromante. Três objetivos cumulativos, total 28.
+- Schema 1 e backend preservados. A atualização abre o cache PWA novo. Usar a versão atual nos dois dispositivos evita que uma versão antiga ignore a ocupação por treino.
+- Próximo: guarnições e defesa territorial, ordens táticas vinculadas ao domínio, habilidades de espécies além dos seis perfis e rituais ligados a regiões. Depois, cooperação Pedro/Cacau com protocolo de reserva e confirmação de saves.

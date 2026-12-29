@@ -337,3 +337,41 @@ nav{gap:4px}nav button{min-height:44px;padding:4px 1px}
  .domain-dashboard>.domain-unlock{grid-column:1/-1}
 }
 @media(max-width:365px){.market-grid .crypt-status{grid-template-columns:auto minmax(0,1fr)}.market-grid .crypt-status button{grid-column:1/-1;grid-row:auto}}
+
+/* v0.2.7 — controle de save sempre visível e cripta interativa. */
+.header-controls{display:flex;align-items:stretch;gap:4px;flex:0 0 auto;min-width:0}
+#saveButton{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:106px;min-height:43px;padding:3px 7px;line-height:1.1}
+#saveButton strong{font-size:12px;white-space:nowrap}#saveState{font-size:9px!important;white-space:nowrap;color:#e8e7d4;font-weight:500}
+#saveButton[data-kind="confirmed"]{border-color:#9cc783;background:linear-gradient(145deg,#49653d,#31462c)}#saveButton[data-kind="pending"]{border-color:#bda66a}#saveButton[data-kind="error"]{border-color:#d38f7e;background:#48312a}#saveButton[data-kind="local"]{border-color:#778873;background:#2a3730}
+#status{width:43px;max-width:none;min-height:43px;flex:0 0 43px;font-size:19px;line-height:1;padding:3px;color:var(--gold)}
+.crypt-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr));gap:6px;margin:6px 0}
+.crypt-station{display:flex;align-items:center;text-align:left;gap:8px;min-width:0;min-height:77px;padding:7px;background:linear-gradient(135deg,#34422f,#1e2b23);border:1px solid #5d7250}
+.crypt-station:hover,.crypt-station:focus-visible{background:linear-gradient(135deg,#49593d,#25372a)}
+.station-icon{font-size:28px;flex:0 0 44px;text-align:center;display:grid;place-items:center;align-self:stretch;border:1px solid #7e916444;background:#17241b80}
+.crypt-station>span:last-child{min-width:0;display:flex;flex-direction:column;gap:4px}
+.crypt-station strong{font-family:Georgia,serif;font-size:13px;color:#eddfb9;line-height:1.15}
+.crypt-station small{line-height:1.16;font-size:10px}.station-link{font-size:10px;color:#b8d59e}
+.training-layout{display:grid;gap:6px;align-items:start}
+.training-plan,.training-orders{border:1px solid #465840;background:#1b281e;padding:6px;min-width:0}
+.training-programs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.training-program{min-height:82px;min-width:0;display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:3px;padding:6px;background:#25342a}
+.training-program>span{font-size:20px;line-height:1;color:var(--gold)}.training-program strong{font-family:Georgia,serif;font-size:12px;line-height:1.15}.training-program small{font-size:10px;line-height:1.14}
+.training-assignment{display:grid;grid-template-columns:minmax(110px,1fr) minmax(0,1.35fr);gap:5px;margin-top:5px}
+.train-slot{min-height:65px;border:1px dashed #718663;display:flex;align-items:center;justify-content:center;gap:5px;text-align:left;min-width:0;background:#1c3224}
+.train-slot>span{display:flex;flex-direction:column;min-width:0;gap:3px}.train-slot .plus{font-size:26px;color:var(--gold)}.train-slot .active-sprite{width:42px;height:42px;flex:0 0 auto}
+.training-deploy{display:flex;flex-direction:column;gap:4px;min-width:0}.training-deploy strong{color:var(--gold)}.training-deploy button{min-height:42px}
+.training-order{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:5px;border:1px solid #526547;padding:5px;background:#202f24;margin-bottom:4px;min-width:0}
+.training-order>div{display:flex;flex-direction:column;gap:2px;min-width:0}.training-order strong{font-size:12px}.training-order small{font-size:10px;line-height:1.14}
+.training-order button{min-height:40px}.training-order .active-sprite{width:45px;height:45px}
+.training-orders>small{display:block;margin:4px 0;line-height:1.2}.training-orders .empty{padding:10px}
+.power-grid .ritual-card{min-height:105px}
+@media(min-width:621px){.training-layout{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}.crypt-grid{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}.header-controls{gap:5px}}
+@media(min-width:1000px){header .identity{flex-wrap:wrap;gap:3px 9px}.title-line h1{font-size:21px}.crypt-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:620px){
+ .header-controls{gap:3px}#saveButton{min-width:96px;min-height:43px;padding:3px 4px}#status{width:35px;flex-basis:35px}
+ .identity{gap:2px}.title-line{gap:2px 4px}.title-line h1{font-size:16px}.header-links{gap:4px}
+ .crypt-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}.crypt-station{padding:5px;gap:5px;min-height:73px}.crypt-station strong{font-size:12px}.station-icon{font-size:25px;flex-basis:32px}
+ .training-program{min-height:78px;padding:4px;gap:3px}.training-program strong{font-size:11px}.training-program small{font-size:9px}
+ .training-orders .training-order{padding:4px}.training-order .active-sprite{width:35px;height:35px}
+}
+@media(max-width:365px){#saveButton{min-width:92px}#status{width:32px;flex-basis:32px}.title-line h1{font-size:15px}.header-links a{font-size:9px!important}}
