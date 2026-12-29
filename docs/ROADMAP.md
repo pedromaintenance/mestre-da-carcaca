@@ -18,3 +18,5 @@
 
 - Backend 0.1.4: códigos de diagnóstico de login, sem exposição de contas ou credenciais; validação ao vivo pendente. Compatível com frontend 0.1.3 e Sync 0.1.2.
 - Backend 0.1.5: escopo de identidade explícito e página de concessão de consentimento Google; sessão só criada com identidade ativa e efetiva verificadas. Teste real pendente.
+
+- Oficina v0.1: editor procedural, PNG LPC importável, 15 fichas de referência, arena isolada e exportação local. Próximo: curadoria visual e combate de esquadrão no jogo principal.

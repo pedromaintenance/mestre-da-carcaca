@@ -25,6 +25,7 @@ jobs:
           mkdir -p _site/src
           cp index.html style.css sw.js manifest.webmanifest icon-192.png icon-512.png .nojekyll _site/
           cp src/*.js _site/src/
+          cp -R oficina _site/oficina
       - uses: actions/upload-pages-artifact@v4
         with:
           path: _site
