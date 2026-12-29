@@ -1,4 +1,4 @@
-import {contractMissions} from './contracts.js?v=0.2.8';
+import {contractMissions} from './contracts.js?v=0.2.9';
 import {expandedCatalog} from '../oficina/expanded-catalog.js';
 export const ATTR=['FOR','DES','CON','INT','SAB','CAR'];
 const legacyCreatures=[
@@ -37,6 +37,8 @@ const regionRows=[
  ['oficinas','Oficinas Abandonadas','Infraestrutura de Golzdov, depósitos e trilhos hoje reclamados por criaturas estranhas.','⚙','metal','ossos',7,[],['Reconhecer os trilhos','Recuperar engrenagens','Resgatar ferramentas','Decifrar etiquetas antigas','Restabelecer uma passagem produtiva']],
  ['garganta','Garganta','Fortaleza sobre o crânio de Golzdov; escavações disputadas e vigilância de Varys Duskveil.','🦷','ocre','oficinas',9,[],['Sondar depósitos calcários','Recuperar inscrições antigas','Escoltar testemunhas das escavações','Investigar a chama pálida','Sabotar uma frente de ocupação']],
  ['mar','Mar de Sangue','Águas rubras, predação sobrenatural e liturgias que ameaçam as costas.','🩸','sangue','aguas',9,[],['Sondar a maré rubra','Recolher ferragens do fundo','Socorrer náufragos','Desvendar o canto da maré','Enfrentar a pressão abissal']],
+ ['grama','Grama-Cortada','Campos, despensas familiares e comunidades agrícolas; a exploração ocorre em locais candidatos do Condado.','🌾','jade','eldroth',5,[],['Reconhecer os campos','Recuperar sementes','Auxiliar uma despensa','Investigar marcas das cercas','Proteger a colheita']],
+ ['cauda','Cauda e Templo do Crepúsculo','A Cauda reúne espaços de trabalho e jardins sob a influência da Corte; a localização exata dos núcleos permanece aberta.','🌘','sepulcro','shadar',7,[],['Vigiar os cortinados','Recolher fragmentos de vidro','Acompanhar servos da Corte','Estudar sombras errantes','Conter um guardião residual']],
  ['abismo','Boca do Abismo','O véu entre os mundos se rompe sob a cachoeira; demônios rondam a fronteira.','👁','obsidiana','shadar',10,[],['Rastrear fendas','Recuperar selos rompidos','Escoltar guardiões da fronteira','Investigar o Coro Oco','Conter uma irrupção demoníaca']]
 ];
 const originalRows=[
@@ -74,6 +76,12 @@ const originalRows=[
  ['siri-rubro','Siri de Hematita','mar','caranguejo',2,'tanque','A carapaça apresenta um tom vermelho mineral.'],
  ['abocanhador','Abocanhador da Fenda','abismo','demonio',3,'bruto','Uma criatura menor que atravessou o véu.'],
  ['orbe','Olho Sem Pálpebra','abismo','olho',5,'arcano','Observa a fronteira entre os mundos.'],
+ ['rato-graos','Rato dos Grãos Gêmeos','grama','rato',2,'agil','Duplica a própria imagem por instantes, não os alimentos. Adaptação do Ciclo LV.'],
+ ['corca-pasto','Corça do Pasto Regressado','grama','cervo',3,'agil','Repete trajetos em círculos e cruza cercas. Adaptação do Ciclo LV.'],
+ ['guardiao-celeiro','Guardião do Celeiro Esquecido','grama','golem',4,'tanque','Constructo abandonado que protege uma despensa vazia. Proposta de jogo.'],
+ ['mariposa-vidro','Mariposa do Vidro Fosco','cauda','besouro',3,'agil','Enxames atraídos por reflexos encobrem luminárias. Adaptação do Ciclo LV.'],
+ ['rastejante-cortina','Rastejante dos Cortinados','cauda','espectro',5,'dreno','Tecido animado procura sombra e calor. Adaptação do Ciclo LV.'],
+ ['sentinela-crepusculo','Sentinela da Luz Morta','cauda','golem',7,'arcano','Constructo residual de vidros escurecidos. Proposta de jogo.'],
  ['quimera','Quimera da Ruptura','abismo','abissal',8,'veneno','Uma forma instável de membros entrelaçados.']
 ];
 const strip=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
@@ -100,7 +108,7 @@ export const servantPowers={
 };
 const signatureByAnatomy={rato:'Mordida furtiva',ave:'Rasante',lobo:'Mordida de flanco',aranha:'Ferroada de peçonha',javali:'Investida de presas',esqueleto:'Guarda de ossos',humanoide:'Golpe ritual',slime:'Envolver a presa',caranguejo:'Pinças de pressão',ogro:'Esmagamento',espectro:'Toque espectral',serpente:'Bote sinuoso',golem:'Carapaça mineral',abissal:'Chamado do fundo',draco:'Sopro sepulcral',morcego:'Rasante noturno',liche:'Maldição ancestral',demonio:'Garras da fenda',felino:'Salto predatório',urso:'Golpe de patas',cervo:'Golpe de galhada',enguia:'Enlace sinuoso',peixe:'Investida da corrente',tubarao:'Mordida de profundidade',escorpiao:'Ferroada',besouro:'Carapaça cerrada',polvo:'Abraço tentacular',fungo:'Nuvem de esporos',arvore:'Raízes defensivas',planta:'Armadilha vegetal',olho:'Olhar do vazio'};
 const legacy=legacyCreatures.map(c=>({...c,signature:signatureByAnatomy[legacyAnatomy[c.id]],anatomy:legacyAnatomy[c.id],profile:profileOf(legacyAnatomy[c.id]),threat:Math.min(9,c.cost),description:'Habitante das regiões iniciais da Carcaça.',source:'Catálogo original do Mestre da Carcaça'}));
-const regionRank={vandar:0,eldroth:1,rio:2,ossos:1,ironwood:2,caatinga:2,foz:3,drakport:3,lua:4,thargrid:3,costa:3,ilhas:4,aguas:5,shadar:4,oficinas:2,garganta:4,mar:6,abismo:6};
+const regionRank={vandar:0,eldroth:1,rio:2,ossos:1,ironwood:2,caatinga:2,foz:3,drakport:3,lua:4,thargrid:3,costa:3,ilhas:4,aguas:5,shadar:4,oficinas:2,garganta:4,mar:6,grama:2,cauda:5,abismo:6};
 const adapt=(id,name,r,anatomy,threat,profile,description,dnd,source)=>{const t=Math.max(1,Math.min(10,threat));const raw=dnd?.atributos;const stats=Object.fromEntries(ATTR.map((k,i)=>[k,Math.max(1,Math.min(42,Number(raw?.[k])||Math.round((i===0||i===2?6:4)+t*1.7)))]));return {id,name,region:r,anatomy,profile,threat:t,icon:icons[anatomy]||'☠',hp:Math.round(10+t*13+Math.sqrt(Number(dnd?.pv)||t*10)*2),attack:Math.round(3+t*2.6),gold:Math.round(15+t*20+t*t*2),cost:Math.max(1,Math.ceil(t*.8)),stats,description,source,signature:signatureByAnatomy[anatomy]||profiles[profile].intent,dndND:dnd?.nd_provisorio??null};};
 const names=new Set();
 const imported=expandedCatalog.filter(x=>{const key=strip(x.name);if(names.has(key))return false;names.add(key);return true;}).map(x=>{const a=anatomyOf(x),r=regionOf(x);const nd=Number(x.dnd?.nd_provisorio??x.dnd?.nd??1);const c=adapt(x.id,x.name,r,a,Math.min(10,Math.max(1,Math.ceil(nd*.8)+Math.floor(regionRank[r]/3))),profileOf(a),x.appearance+' '+x.ecology,x.dnd,'Monstros Carcaça · '+x.status);return {...c,signature:x.dw?.decisoes?.ataque?.nome||c.signature,loreMoves:(x.moves||[]).slice(0,3).map(m=>m.name).filter(Boolean)};});
@@ -140,6 +148,8 @@ const domainRows={
  oficinas:['Inspecionar os depósitos','INT','DES','Organizar ferramentas e separar risco estrutural de atividade da fauna.'],
  garganta:['Vistoriar os depósitos calcários','SAB','INT','Identificar ninhos e ajustar a circulação nos depósitos soltos.'],
  mar:['Vigiar a maré rubra','CON','SAB','Reconhecer sinais costeiros e orientar uma patrulha de salvaguarda.'],
+ grama:['Apoiar o armazenamento coletivo','SAB','CAR','Ajudar a comunidade a conservar sementes e reparar despensas.'],
+ cauda:['Vigiar as luminárias','INT','DES','Acompanhar os trabalhadores e identificar reflexos perigosos.'],
  abismo:['Inspecionar a fronteira do véu','INT','CAR','Examinar selos e identificar zonas de instabilidade sem atravessar a fronteira.']
 };
 export const domainMissions=regions.map(r=>{

@@ -79,3 +79,12 @@
 - Servos escolhidos que estejam em missão ou treino permanecem no painel (marcados como ocupados) e retornam automaticamente à formação disponível quando liberados. O jogo usa somente servos livres, respeitando os limites de comando e de vagas existentes; nenhum servo é reservado só por integrar a formação.
 - Sem novas travas, custos ou mudanças econômicas. Schema 1 e backend preservados; um save anterior sem formação inicia vazio, exceto se tiver combate ativo, cuja equipe é recuperada.
 - Próximo: guarnições e defesa territorial, ordens táticas de domínio, poderes individuais e rituais regionais; cooperação após estabilizar essas estruturas.
+
+## v0.2.9 — Caminhos, assentamentos e micro-eventos
+- Referência direta ao repositório Monstros Carcaça (revisão 6d35b0a, Atlas de superfície e ciclos XVII–CXL selecionados). 50 localidades de exploração (âncoras documentadas, comunidades candidatas e espaços originais de jogo), 50 moradores com retratos raster e 100 cenas específicas, cada uma com duas abordagens. Grama-Cortada e Cauda entram como ramais opcionais, sem modificar requisitos existentes.
+- 20 regiões, 119 criaturas, 257 missões. Quatro criaturas adaptadas de propostas do Ciclo LV e dois guardiões originais para os ramais. Fauna de cada localidade explicitamente definida; todos os guardiões e espécies continuam alcançáveis. Sem homologar rotas, ocorrências, comunidades ou fatos de campanha.
+- Exploração substitui a grade de desafio direto: escolha um local, explore, encontre fauna ou cenas; pode evitar confrontos. Encontros e decisões persistem offline, sem rerrolar ao reabrir. Formação de combate permanente preservada.
+- Eventos usam os atributos do necromante e apoio limitado dos servos livres, com chances distintas e recompensas reais. A resolução inaugural só paga uma vez; após as duas histórias locais, reencontros diários regionais podem aparecer com prêmio reduzido. Confiança de NPC e crônica das cenas persistem.
+- Painel de histórias por região em Crônica > Exploração. Layout compacto em celular, priorizando exploração/decisão; cartões e botões, sem formulários. Cache PWA atualizado e schema 1/backend existente preservados.
+- Catálogo e referências: [EXPLORACAO_MICROEVENTOS_V029.md](EXPLORACAO_MICROEVENTOS_V029.md).
+- Próximo: ampliar densidade de locais com as demais comunidades do Atlas, conversas e reputação com consequências encadeadas, eventos condicionais ao domínio/horários e fauna com habitats específicos, missões abertas por NPCs e defesa territorial.

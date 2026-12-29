@@ -6,8 +6,8 @@ import {games,newGame,playGame,toggleSeal,adjacentTraps,dayKey,pipeConnected,rot
 const zero=()=>0, time=Date.parse('2026-12-29T12:00:00Z');
 const uniq=a=>new Set(a).size===a.length;
 const fight=(s,id='rato')=>{s=act(s,{type:'startBattle',id,ids:[]},time,zero);for(let i=0;i<40&&s.battle;i++)s=act(s,{type:'strike',move:s.battle.mana?'spell':'guard'},time,zero);return s;};
-test('world content: 18 distinct connected regions, 113 unique species, 239 mission templates',()=>{
- assert.equal(regions.length,18);assert.equal(creatures.length,113);assert.equal(missions.length,239);assert.equal(quests.length,28);assert.equal(games.length,12);
+test('world content: 20 distinct connected regions, 119 unique species, 257 mission templates',()=>{
+ assert.equal(regions.length,20);assert.equal(creatures.length,119);assert.equal(missions.length,257);assert.equal(quests.length,28);assert.equal(games.length,12);
  for(const a of [regions,creatures,missions,quests,games,upgrades])assert.ok(uniq(a.map(x=>x.id)));
  assert.ok(uniq(creatures.map(x=>x.name)));
  for(const r of regions){assert.ok(r.enemies.length>=3);assert.ok(r.enemies.includes(r.boss));assert.ok(r.enemies.every(id=>creatures.some(c=>c.id===id)));let node=r,seen=new Set();while(node.requires){assert.ok(!seen.has(node.id));seen.add(node.id);node=regions.find(x=>x.id===node.requires);assert.ok(node);}assert.equal(node.id,'vandar');assert.equal(missions.filter(m=>m.region===r.id&&!m.quarry&&!m.chain&&!m.domain).length,5);}

@@ -1,10 +1,11 @@
 // Resultado de uma ação já salva. Somente apresenta diferenças reais do estado;
 // não concede recompensas, não modifica o save e não depende da conexão.
-import {creatures,regions,missions,quests,upgrades} from './data.js?v=0.2.8';
-import {level,conquered,regionOpen,missionStatus} from './engine.js?v=0.2.8';
-import {games} from './minigames.js?v=0.2.8';
-import {domainState,domainPaths} from './domains.js?v=0.2.8';
-import {speciesState} from './collection.js?v=0.2.8';
+import {eventById,localityById} from './exploration-data.js?v=0.2.9';
+import {creatures,regions,missions,quests,upgrades} from './data.js?v=0.2.9';
+import {level,conquered,regionOpen,missionStatus} from './engine.js?v=0.2.9';
+import {games} from './minigames.js?v=0.2.9';
+import {domainState,domainPaths} from './domains.js?v=0.2.9';
+import {speciesState} from './collection.js?v=0.2.9';
 const find=(list,id)=>list.find(x=>x.id===id);
 const number=n=>Number(n).toLocaleString('pt-BR');
 
@@ -22,6 +23,12 @@ export function rewardSummary(before,after,action){
    title='Guardião derrotado!';icon='♛';
   }
   if(!after.corpses.some(c=>c.id===battle.id))note='O ossuário está cheio. Nenhum cadáver foi recuperado.';
+ }else if(type==='exploreChoice'){
+  const encounter=before.exploration?.active,e=eventById(encounter?.eventId),revisit=encounter?.revisit===true;
+  const result=e&&(revisit?after.exploration?.lastRevisit:after.exploration?.results?.[e.id]);
+  if(!result||(revisit?result.encounter!==encounter.id:before.exploration.results[e.id]))return null;
+  const success=result.outcome==='success',o=e.options.find(x=>x.id===result.choice);
+  title=success?(revisit?'Reencontro resolvido!':'Evento resolvido!'):'Sucesso parcial';subtitle=e.title+' · '+localityById(e.site).name;icon=success?'✦':'📖';tone=success?'victory':'partial';note=(success?o.success:'A tentativa não se completou. Você ganhou experiência.')+(revisit?' · Recompensa reduzida da revisita diária.':'');
  }else if(type==='claim'){
   const m=before.missions.find(x=>x.id===id&&!x.claimed);
   if(!m||!after.missions.some(x=>x.id===id&&x.claimed))return null;
@@ -76,6 +83,7 @@ export function rewardSummary(before,after,action){
  add('diamonds','💎','Diamantes',after.diamonds-before.diamonds);
  add('xp','✧','XP do necromante',after.xp-before.xp);
  add('bones','🦴','Matéria óssea',after.bones-before.bones);
+ if(type==='exploreChoice'){const e=eventById(before.exploration?.active?.eventId);if(!before.exploration.active.revisit)add('trust','♥','Confiança local',after.exploration.results[e.id].trust);}
  const oldUnits=new Map(before.units.map(u=>[u.id,u.xp]));
  const unitGains=after.units.filter(u=>oldUnits.has(u.id)&&u.xp>oldUnits.get(u.id)).map(u=>u.xp-oldUnits.get(u.id));
  add('servantXP','☠','XP dos servos',unitGains.reduce((a,b)=>a+b,0),unitGains.length?(unitGains.every(x=>x===unitGains[0])?number(unitGains[0])+' por servo · '+unitGains.length+' servo(s)':unitGains.length+' servos'):'');

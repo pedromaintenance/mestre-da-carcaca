@@ -6,7 +6,7 @@ for(const [w,h] of [[360,640],[390,844],[412,915],[768,1024],[1366,768],[1920,10
  const out={};
  const nav=async(id)=>{await p.locator('[data-nav="'+id+'"]').click()};
  const action=async(a,id)=>{let l=p.locator('[data-action="'+a+'"]'+(id===undefined?'':'[data-id="'+id+'"]')+':enabled').first();await l.click({timeout:2500});};
- const measure=async(name)=>{out[name]=await p.evaluate(()=>{const v=document.querySelector('#view'),grid=v.querySelector('.encounter-grid,.region-grid,.domain-grid,.collection-grid,.mission-board,.quest-list,.history-grid,.mission-active');return [Math.max(0,v.scrollHeight-v.clientHeight),Math.max(0,v.scrollWidth-v.clientWidth),grid?.children.length||0,grid?getComputedStyle(grid).gridTemplateColumns.split(' ').length:0]});};
+ const measure=async(name)=>{out[name]=await p.evaluate(()=>{const v=document.querySelector('#view'),grid=v.querySelector('.place-grid,.encounter-grid,.region-grid,.domain-grid,.collection-grid,.mission-board,.quest-list,.history-grid,.mission-active');return [Math.max(0,v.scrollHeight-v.clientHeight),Math.max(0,v.scrollWidth-v.clientWidth),grid?.children.length||0,grid?getComputedStyle(grid).gridTemplateColumns.split(' ').length:0]});};
  try{
  await measure('atlas');
  await action('saveNow');await p.locator('#notice').filter({hasText:'salvo neste dispositivo'}).waitFor();out.header=await p.locator('header').evaluate(el=>[0,Math.max(0,el.scrollWidth-el.clientWidth),0,0]);await action('worldMode','domains');await measure('domains');await action('domainDetail');await measure('domain-detail');await action('domainBack');await action('worldMode','encounters');await measure('encounters');
@@ -22,8 +22,16 @@ for(const [w,h] of [[360,640],[390,844],[412,915],[768,1024],[1366,768],[1920,10
  await action('baseMode','hub');await action('baseMode','treasury');await measure('treasury');await action('baseMode','hub');await action('baseMode','library');await measure('library');
  await nav('log');await measure('quests');await action('logMode','history');await measure('history');await action('logMode','avatar');await measure('avatar');await nav('settings');await measure('settings');
  await p.reload();await p.locator('[data-nav="world"]').waitFor();await action('worldMode','encounters');await p.locator('.team-slot.filled[data-id="'+chosen+'"]').waitFor();
+ await action('visitSite','vandar-criptas');await p.locator('.place-card.current[data-id="vandar-criptas"]').waitFor();
+ await action('npcDetail','vandar-criptas');await p.locator('dialog[open]').filter({hasText:'Maro Véu-de-Cal'}).waitFor();await action('closeInspect');
+ await p.evaluate(()=>{Math.random=()=>0;});await action('explore','vandar-criptas');await p.locator('.event-option').first().waitFor();await measure('micro-event');
+ const eventTitle=await p.locator('.field-event h3').textContent();await p.reload();await p.locator('[data-nav="world"]').waitFor();await action('worldMode','encounters');
+ await p.locator('.field-event h3').filter({hasText:eventTitle}).waitFor();await p.evaluate(()=>{Math.random=()=>0;});await action('exploreChoice','1');await p.locator('.reward-dialog[open]').waitFor();await p.locator('.reward-continue').click();
+ await p.locator('.place-card.current[data-id="vandar-criptas"]').waitFor();await p.locator('.place-card.current .place-count').filter({hasText:'1/2'}).waitFor();
+ await nav('log');await action('logMode','field');await measure('exploration-journal');await action('fieldRegion','vandar');await p.locator('.field-record').filter({hasText:eventTitle}).waitFor();await nav('world');
+ await p.evaluate(()=>{Math.random=()=>.7;});await action('explore','vandar-criptas');await p.locator('.monster-encounter').waitFor();await measure('wild-encounter');
  await action('battle');await p.locator('.battle-stage').waitFor();await p.locator('.support').waitFor();await action('retreat');await p.locator('.team-slot.filled[data-id="'+chosen+'"]').waitFor();
- await action('battle');await p.locator('.battle-stage').waitFor();await p.locator('.support').waitFor();await measure('battle');
+ await action('explore','vandar-criptas');await p.locator('.monster-encounter').waitFor();await action('battle');await p.locator('.battle-stage').waitFor();await p.locator('.support').waitFor();await measure('battle');
  if(w===390||w===1366){await p.screenshot({path:'/tmp/mc-battle-'+w+'.png'});}
  await action('strike','attack');
  }catch(e){errors.push(String(e).slice(0,500));}
