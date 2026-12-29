@@ -100,3 +100,8 @@
 - Assaltos temporizados, cofres, trabalhadores, guarnições e fortificação; incursões de 12h. Sem limite global de comando ou expedições, com pequenas equipes táticas por missão. Saves anteriores mantêm conquistas, servos e acesso já adquirido.
 - Teste de 100 expedições paralelas, migração, recursos/raids offline, integridade de inventário, curva de dificuldade e custo de combate.
 - Próximo ciclo: acompanhar economia real (ouro líquido/hora, recuperação, estoque e uso dos servos); calibrar dificuldade por patamar; aprofundar raids com escolhas táticas, níveis de ameaça, produção especializada, contratos comerciais e cooperação entre necromantes.
+
+## v0.3.1 — A legião em serviço
+- Atalho de envio dos servos mais fracos para missões/assaltos, com revisão de chance, tempo e participantes antes de confirmar; formação de combate equivalente.
+- Filtros Todos, Meus assentamentos e Assaltos; sinalização de assalto concluído. Torre de Vigília abre os domínios próprios.
+- Próximo: lotação coletiva em funções produtivas e guarnições, conforme testes reais de economia.

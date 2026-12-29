@@ -1,26 +1,26 @@
-import {localities,microEvents,localityById,eventById,regionSites} from './exploration-data.js?v=0.3.0';
-import {currentSite,siteProgress,eventOdds,eventPayout} from './exploration.js?v=0.3.0';
-import {ATTR,creatures,regions,missions,CONFIG,profiles,quests,upgrades,servantPowers} from './data.js?v=0.3.0';
-import {fresh,migrate,validate,stats,level,capacity,busy,available,nowFor,chance,regionOpen,act,uid,unitStats,partyLimit,missionSlots,conquered,questValue,upgradeCost,intent,gameRewardAvailable,missionStatus,combatReadyParty} from './engine.js?v=0.3.0';
-import {games,glyphs,dayKey,adjacentTraps,pipeGlyphs,neighbors,guardConflict} from './minigames.js?v=0.3.0';
+import {localities,microEvents,localityById,eventById,regionSites} from './exploration-data.js?v=0.3.1';
+import {currentSite,siteProgress,eventOdds,eventPayout} from './exploration.js?v=0.3.1';
+import {ATTR,creatures,regions,missions,CONFIG,profiles,quests,upgrades,servantPowers} from './data.js?v=0.3.1';
+import {fresh,migrate,validate,stats,level,capacity,busy,available,nowFor,chance,regionOpen,act,uid,unitStats,partyLimit,missionSlots,conquered,questValue,upgradeCost,intent,gameRewardAvailable,missionStatus,combatReadyParty} from './engine.js?v=0.3.1';
+import {games,glyphs,dayKey,adjacentTraps,pipeGlyphs,neighbors,guardConflict} from './minigames.js?v=0.3.1';
 import {anatomyDefaults,renderAnatomy} from '../oficina/anatomia.js';
-import {load,save,loadProfile,loadLegacy,loadEndpoint,setEndpoint,setActive} from './storage.js?v=0.3.0';
-import {api,startLogin,finishLogin,validEndpoint,fillEndpoints} from './sync.js?v=0.3.0';
-import {rewardSummary} from './rewards.js?v=0.3.0';
-import {rankCandidates,partyCost,eligibleParty} from './party.js?v=0.3.0';
-import {domainPaths,domainState,domainCost,tributeYield,domainDeveloped,DOMAIN_MAX} from './domains.js?v=0.3.0';
-import {collectionStates,collectionLabels,speciesState,collectionStats,habitatOf,servantProgress} from './collection.js?v=0.3.0';
-import {gridLayout} from './layout.js?v=0.3.0';
-import {syncProfile,syncPresentation,cloudDirty} from './cloud-save.js?v=0.3.0';
-import {programs,trainingSlots,trainingFor,trainingXP} from './training.js?v=0.3.0';
-import {avatarStats,vitals,healthy,healCost,bond,resourceDefs,gear,gearSlots,itemById,actorFor} from './balance.js?v=0.3.0';
-import {settlement,assignment,guardLimit,stockLimit,defenseStrength,raidStrength,defenseCost,productionRate,siteResource,assaultChance,territoryDue} from './territory.js?v=0.3.0';
+import {load,save,loadProfile,loadLegacy,loadEndpoint,setEndpoint,setActive} from './storage.js?v=0.3.1';
+import {api,startLogin,finishLogin,validEndpoint,fillEndpoints} from './sync.js?v=0.3.1';
+import {rewardSummary} from './rewards.js?v=0.3.1';
+import {rankCandidates,partyCost,eligibleParty,weakestParty,servantPower} from './party.js?v=0.3.1';
+import {domainPaths,domainState,domainCost,tributeYield,domainDeveloped,DOMAIN_MAX} from './domains.js?v=0.3.1';
+import {collectionStates,collectionLabels,speciesState,collectionStats,habitatOf,servantProgress} from './collection.js?v=0.3.1';
+import {gridLayout} from './layout.js?v=0.3.1';
+import {syncProfile,syncPresentation,cloudDirty} from './cloud-save.js?v=0.3.1';
+import {programs,trainingSlots,trainingFor,trainingXP} from './training.js?v=0.3.1';
+import {avatarStats,vitals,healthy,healCost,bond,resourceDefs,gear,gearSlots,itemById,actorFor} from './balance.js?v=0.3.1';
+import {settlement,assignment,guardLimit,stockLimit,defenseStrength,raidStrength,defenseCost,productionRate,siteResource,assaultChance,territoryDue} from './territory.js?v=0.3.1';
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const C=id=>creatures.find(c=>c.id===id),M=id=>missions.find(m=>m.id===id),R=id=>regions.find(r=>r.id===id);
 const tabs=[['world','🗺','Mundo'],['army','☠','Servos'],['missions','📜','Missões'],['games','✦','Rituais'],['base','🏰','Cripta'],['log','📖','Crônica']];
 let record,tab='world',selected=new Set(),missionId='',locked=false,noticeTimer,syncError='',offlineReady=false,endpoint='',authError='';
 let worldMode='encounters',armyMode='units',logMode='quests',baseMode='hub',missionRegion='all',missionKind='all',armySearch='',missionMode='board',choice=null;
-let settlementId='',assaultTeam=new Set();
+let settlementId='',assaultTeam=new Set(),settlementFilter='all';
 let fieldRegion='',armyFilter='all',domainId='',domainPath='',combatFx=null,trainingProgram='exercise',trainingActor='',syncing=false;
 const state=()=>record.game;
 const sandbox=new URLSearchParams(location.search).get('teste')==='1';
@@ -74,19 +74,19 @@ function equipmentPanel(s,id){
  return '<h3>Equipamentos</h3><div class="equipment-slots">'+Object.entries(gearSlots).map(([slot,label])=>{const i=itemById(a?.equipment?.[slot]);return '<div class="tile"><small>'+label+'</small><strong>'+(i?i.icon+' '+esc(i.name):'Vazio')+'</strong>'+(i?'<small>'+gearBonus(i)+'</small>'+actorAction('Retirar','unequipGear',slot,id,'',!can):'')+'</div>';}).join('')+'</div><h3>Inventário</h3><div class="equipment-items">'+(gear.filter(i=>s.inventory[i.id]>0).map(i=>'<article class="tile"><strong>'+i.icon+' '+esc(i.name)+' ×'+s.inventory[i.id]+'</strong><small>'+gearBonus(i)+'</small>'+actorAction('Equipar','equipGear',i.id,id,'primary',!can)+'</article>').join('')||empty('Compre ou fabrique equipamentos na Cripta > Arsenal.'))+'</div>';
 }
 function openHero(s){const base=avatarStats(s),p=stats(s);detailDialog('Ficha do Necromante','<div class="species-sheet">'+sprite('hero','collection-sprite')+'<div><h3>'+esc(s.name)+'</h3><small>Nível necromântico '+level(s)+' · atributos importados do Avatar Upgrade</small></div></div><div class="attrs">'+ATTR.map(k=>'<div><small>'+k+'</small><strong>'+p[k]+'</strong><small>Avatar '+base[k]+'</small></div>').join('')+'</div>'+healPanel(s,'hero')+equipmentPanel(s,'hero'));}
-const siteTile=(s,site)=>{const d=settlement(s,site.id);return '<button class="settlement-card theme-'+R(site.region).palette+'" data-action="settlementDetail" data-id="'+esc(site.id)+'"><span>'+site.icon+'</span><div><strong>'+esc(site.name)+'</strong><small>'+esc(R(site.region).name)+' · '+(d.owned?'Dominado':d.assault?'Assalto em curso':'Independente')+'</small><small>'+ (d.owned?'🏰 '+d.guards.length+'/'+guardLimit(d)+' · ⚒ '+d.workers.length:'🪙 '+d.stock.gold+' · '+resourceLabel(siteResource(site.id)).icon+' '+d.stock[siteResource(site.id)])+'</small></div><span>›</span></button>';};
+const siteTile=(s,site)=>{const d=settlement(s,site.id);return '<button class="settlement-card theme-'+R(site.region).palette+'" data-action="settlementDetail" data-id="'+esc(site.id)+'"><span>'+site.icon+'</span><div><strong>'+esc(site.name)+'</strong><small>'+esc(R(site.region).name)+' · '+(d.owned?'Dominado · Administrar':d.assault?(nowFor(s,clock())>=d.assault.end?'Assalto concluído · Ver resultado':'Assalto em curso'):'Independente')+'</small><small>'+ (d.owned?'🏰 '+d.guards.length+'/'+guardLimit(d)+' · ⚒ '+d.workers.length:'🪙 '+d.stock.gold+' · '+resourceLabel(siteResource(site.id)).icon+' '+d.stock[siteResource(site.id)])+'</small></div><span>›</span></button>';};
 function settlementView(s,nav){
  const owned=Object.entries(s.settlements).filter(([id,d])=>d.owned).length;
  const head='<div class="section-head"><div><h2>Assentamentos</h2><small>'+owned+'/'+localities.length+' dominados · cofres, produção e defesa</small></div></div>'+nav;
  const site=localityById(settlementId);
- if(!site){const sites=localities.filter(x=>regionOpen(s,x.region)).sort((a,b)=>Number(settlement(s,b.id).owned)-Number(settlement(s,a.id).owned)||Number(settlement(s,b.id).assault!==null)-Number(settlement(s,a.id).assault!==null)||R(a.region).index-R(b.region).index);return head+'<div class="settlement-grid">'+sites.map(x=>siteTile(s,x)).join('')+'</div>';}
+ if(!site){const sites=localities.filter(x=>regionOpen(s,x.region)).filter(x=>settlementFilter==='all'||(settlementFilter==='owned'?settlement(s,x.id).owned:!!settlement(s,x.id).assault)).sort((a,b)=>Number(settlement(s,b.id).owned)-Number(settlement(s,a.id).owned)||Number(settlement(s,b.id).assault!==null)-Number(settlement(s,a.id).assault!==null)||R(a.region).index-R(b.region).index);return head+subnav('settlementFilter',[['all','Todos'],['owned','Meus assentamentos '+owned],['assaults','Assaltos '+Object.values(s.settlements).filter(d=>d.assault).length]],settlementFilter)+'<div class="settlement-grid">'+(sites.map(x=>siteTile(s,x)).join('')||empty(settlementFilter==='owned'?'Nenhum assentamento conquistado. Vença um assalto e clique em Ver resultado.':'Nenhum assalto em curso.'))+'</div>';}
  const d=settlement(s,site.id),now=nowFor(s,clock()),r=R(site.region),cost=defenseCost(d);
  const title='<div class="domain-hero theme-'+r.palette+'"><div class="mission-title"><span class="region-icon">'+site.icon+'</span><div><small>'+esc(r.name)+' · Patamar '+(r.rank+1)+'</small><h2>'+esc(site.name)+'</h2></div>'+button('Voltar','settlementBack')+'</div><small>'+(d.owned?'⚑ Sob seu domínio':'Assentamento independente')+'</small></div>';
  const vault='<section class="tile"><div class="row between"><h3>🪙 Cofre e depósitos</h3><small>'+ (d.owned?'Limite '+fmt(Math.round(stockLimit(s,d)*5))+' ouro · '+fmt(Math.round(stockLimit(s,d)))+' por material':'Saque possível')+'</small></div>'+resourceStrip(d.stock,true)+(d.owned?button('Recolher recursos','settlementCollect',site.id,'primary',!Object.values(d.stock).some(n=>n>0)):'')+'</section>';
  if(!d.owned){
   const ids=eligibleParty(s,[...assaultTeam],true).filter(id=>id!=='hero'||s.region===site.region),pct=ids.length?Math.round(100*assaultChance(s,site.id,ids)):0;
   const slots=Array.from({length:partyLimit(s)},(_,i)=>{const id=ids[i];return id?'<button class="team-slot filled" data-action="assaultRemove" data-id="'+esc(id)+'">'+unitArt(s,id,'slot-sprite')+'<strong>'+esc(displayName(s,id))+'</strong><small>Retirar</small></button>':'<button class="team-slot vacant" data-action="assaultPick" data-id="'+site.id+'"><span>+</span><small>Participante</small></button>';}).join('');
-  const panel=d.assault?'<section class="tile"><h3>⚔ Assalto em curso</h3><small>Equipe: '+d.assault.ids.map(id=>esc(displayName(s,id))).join(' · ')+'</small><strong data-settlement-timer="'+d.assault.end+'">'+txtTime(d.assault.end-now)+'</strong>'+button('Ver resultado','settlementClaim',site.id,'primary',now<d.assault.end)+'</section>':'<section class="tile"><h3>⚔ Preparar assalto</h3><div class="team-slots" style="--slots:'+partyLimit(s)+'">'+slots+'</div><small>FOR / DES · Chance estimada '+pct+'% · '+Math.round((300+r.rank*360)/60)+' min</small>'+button(now<d.cooldown?'Aguarde '+txtTime(d.cooldown-now):'Enviar equipe','settlementAttack',site.id,'primary',!ids.length||now<d.cooldown)+(s.region!==site.region?'<small>Viaje à região para participar com o necromante.</small>':'')+'</section>';
+  const panel=d.assault?'<section class="tile"><h3>⚔ Assalto em curso</h3><small>Equipe: '+d.assault.ids.map(id=>esc(displayName(s,id))).join(' · ')+'</small><strong data-settlement-timer="'+d.assault.end+'">'+txtTime(d.assault.end-now)+'</strong>'+button('Ver resultado','settlementClaim',site.id,'primary',now<d.assault.end)+'</section>':'<section class="tile"><h3>⚔ Preparar assalto</h3><div class="team-slots" style="--slots:'+partyLimit(s)+'">'+slots+'</div><small>FOR / DES · Chance estimada '+pct+'% · '+Math.round((300+r.rank*360)/60)+' min</small>'+weakestButton(s,'assault',now<d.cooldown)+button(now<d.cooldown?'Aguarde '+txtTime(d.cooldown-now):'Enviar equipe','settlementAttack',site.id,'primary',!ids.length||now<d.cooldown)+(s.region!==site.region?'<small>Viaje à região para participar com o necromante.</small>':'')+'</section>';
   return head+title+'<div class="territory-layout">'+vault+panel+'</div>';
  }
  const roster=(ids,role)=>ids.map(id=>'<div class="territory-member">'+unitArt(s,id,'active-sprite')+'<div><strong>'+esc(displayName(s,id))+'</strong>'+vitalStrip(s,id)+'</div>'+actorAction('Retirar','settlementRelease',site.id,id)+'</div>').join('');
@@ -99,7 +99,24 @@ function picker(hero=false,m=null){
  const slots=Array.from({length:count},(_,i)=>{const id=ids[i],unavailable=id&&!ready.includes(id);return id?
  '<button class="team-slot filled '+(unavailable?'unavailable':'')+'" data-action="partySlot" data-id="'+esc(id)+'" aria-label="Alterar '+esc(displayName(s,id))+'">'+unitArt(s,id,'slot-sprite')+'<strong>'+esc(displayName(s,id))+'</strong><small>'+ (unavailable?(busy(s,id)?'Ocupado · mantido':'Incapacitado'):esc(unitAttrs(s,id,m)))+'</small><span class="slot-edit" aria-hidden="true">↺</span></button>':
  '<button class="team-slot vacant" data-action="partySlot" data-id="" aria-label="Adicionar participante '+(i+1)+'"><span aria-hidden="true">+</span><small>'+ (hero?'Adiciona':'Servo')+'</small></button>';}).join('');
- return '<section class="party squad-panel"><div class="row between"><h3>'+ (hero?'Equipe da missão':'Equipe de combate · fixa')+'</h3><small>'+ids.length+'/'+count+(ready.length<ids.length?' · '+ready.length+' livres':'')+'</small></div><div class="team-slots" style="--slots:'+count+'">'+slots+'</div></section>';
+ return '<section class="party squad-panel"><div class="row between"><h3>'+ (hero?'Equipe da missão':'Equipe de combate · fixa')+'</h3><small>'+ids.length+'/'+count+(ready.length<ids.length?' · '+ready.length+' livres':'')+'</small></div><div class="team-slots" style="--slots:'+count+'">'+slots+'</div>'+weakestButton(s,hero?'mission':'battle')+'</section>';
+}
+// A revisão confirma os participantes exatos, antes de alocá-los por tempo ou substituir a formação.
+const weakestLabel=mode=>mode==='battle'?'Selecionar os mais fracos':'Enviar os mais fracos';
+const weakestButton=(s,mode,disabled=false)=>button(weakestLabel(mode),'weakestReview',mode,'weakest-button',disabled||!s.units.some(u=>!busy(s,u.id)&&healthy(s,u.id)));
+function reviewWeakest(mode){
+ const s=state(),ids=weakestParty(s),m=mode==='mission'?M(missionId):null,site=mode==='assault'?localityById(settlementId):null;
+ if(!ids.length){notice('Nenhum servo livre e saudável.');return;}
+ if(mode==='mission'&&(!m||statusOf(s,m)!=='open')){notice('Missão indisponível.');return;}
+ if(mode==='assault'&&(!site||settlement(s,site.id).owned||settlement(s,site.id).assault||nowFor(s,clock())<settlement(s,site.id).cooldown)){notice('Assalto indisponível.');return;}
+ if(!['mission','assault','battle'].includes(mode))return;
+ const target=m?.id||site?.id||'',pct=m?Math.round(chance(s,m,ids)*100):site?Math.round(assaultChance(s,site.id,ids)*100):null;
+ const duration=m?dur(m):site?Math.round((300+R(site.region).rank*360)/60)+' min':null;
+ const dlg=document.createElement('dialog');dlg.className='creature-dialog collection-dialog weakest-review';dlg.setAttribute('aria-label',weakestLabel(mode));
+ const roster=ids.map(id=>'<div class="territory-member">'+unitArt(s,id,'active-sprite')+'<div><strong>'+esc(displayName(s,id))+'</strong><small>Poder '+fmt(servantPower(unitFor(s,id)))+'</small>'+vitalStrip(s,id)+'</div></div>').join('');
+ dlg.innerHTML='<div class="choice-head"><div><h2>'+weakestLabel(mode)+'</h2><small>'+esc(m?.name||site?.name||'Formação fixa de combate')+'</small></div>'+button('Cancelar','closeInspect')+'</div><small>'+ids.length+' servo(s) disponíveis de menor soma de atributos. Substitui a seleção atual; não inclui o necromante.</small><div class="weakest-roster">'+roster+'</div>'+(pct!==null?'<div class="tile"><div class="row between"><strong>Chance '+pct+'%</strong><small>◷ '+duration+'</small></div>'+bar(pct,100)+'</div>':'')+button(mode==='battle'?'Salvar formação':'Confirmar envio','weakestConfirm','','primary weakest-confirm');
+ dlg.dataset.mode=mode;dlg.dataset.target=target;dlg.dataset.ids=JSON.stringify(ids);
+ document.body.append(dlg);dlg.addEventListener('close',()=>dlg.remove(),{once:true});renderSprites();dlg.showModal();
 }
 const choiceIds=(s,mode)=>mode==='battle'?s.combatParty:mode==='mission'?eligibleParty(s,[...selected],true):mode==='assault'?eligibleParty(s,[...assaultTeam],true):[];
 function openChoice(context){
@@ -128,7 +145,7 @@ function renderChoice(){
    return '<button class="candidate '+(u.badge==='Recomendado'?'recommended':'')+'" data-action="chooseActor" data-id="'+esc(u.id)+'"><span class="candidate-art">'+sprite(u.species,'candidate-sprite',u.id!=='hero')+'</span><span class="candidate-info"><span class="candidate-top">'+(u.badge?'<span class="candidate-badge">'+esc(u.badge)+'</span>':'')+'</span><strong>'+esc(u.name)+'</strong><small>'+esc(role)+(u.id==='hero'?'':' · Vínculo '+Math.round(100*bond(s,unitFor(s,u.id)))+'%')+(u.occupied?' · Ocupado':'')+'</small><span class="candidate-attrs">'+relevant.map(k=>'<span>'+k+' <b>'+u.stats[k]+'</b></span>').join('')+'</span>'+vitalStrip(s,u.id)+(t?'<span class="candidate-chance">+'+trainingXP(t,u.stats)+' XP</span>':u.chance!==null?'<span class="candidate-chance">Equipe: '+u.chance+'%</span>':'')+'</span></button>';
   });
  }
- ctx.dlg.innerHTML='<div class="choice-head"><div><h2 id="choice-title">'+esc(title)+'</h2><small>'+esc(hint)+' · '+cards.length+' opções</small></div>'+button('Fechar','closeChoice')+'</div><div class="choice-grid '+(ctx.mode==='region'?'choice-regions':'')+'">'+(cards.join('')||empty('Nenhum participante disponível para esta vaga.'))+'</div>'+(ctx.replace?button('Retirar da equipe','removeActor',ctx.replace,'danger choice-remove'):'');
+ ctx.dlg.innerHTML='<div class="choice-head"><div><h2 id="choice-title">'+esc(title)+'</h2><small>'+esc(hint)+' · '+cards.length+' opções</small></div>'+button('Fechar','closeChoice')+'</div>'+(['battle','mission','assault'].includes(ctx.mode)?weakestButton(s,ctx.mode):'')+'<div class="choice-grid '+(ctx.mode==='region'?'choice-regions':'')+'">'+(cards.join('')||empty('Nenhum participante disponível para esta vaga.'))+'</div>'+(ctx.replace?button('Retirar da equipe','removeActor',ctx.replace,'danger choice-remove'):'');
  ctx.dlg.querySelector('.choice-grid').scrollTop=scroll;
  renderSprites();
 }
@@ -460,11 +477,21 @@ document.addEventListener('click',async e=>{
  if(a==='sandboxReset'&&sandbox){if(confirm('Reiniciar somente o laboratório de campanha?')){record=sandboxRecord();await persist();tab='world';worldMode='map';missionMode='board';missionId='';selected.clear();render();}return;}
  if(a==='inspect'){const c=C(id);if(!c)return;const dlg=document.createElement('dialog');dlg.className='creature-dialog';dlg.innerHTML='<div class="row between"><h2>'+esc(c.name)+'</h2>'+button('Fechar','closeInspect')+'</div><div class="artbox">'+sprite(c.id)+'</div><p>'+esc(c.description)+'</p><div class="attrs">'+ATTR.map(k=>'<div><strong>'+k+' '+c.stats[k]+'</strong></div>').join('')+'</div><p><strong>'+esc(profiles[c.profile].name)+'</strong> · '+esc(profiles[c.profile].description)+'</p><small>PV '+c.hp+' · ATQ '+c.attack+' · Ameaça '+c.threat+'</small><p>'+money(c.gold,0,Math.round(c.gold*.6))+'</p><p><strong>Poder de servo:</strong> '+esc(servantPowers[c.profile].name)+' · '+esc(servantPowers[c.profile].effect)+'</p>'+(c.loreMoves?.length?'<details><summary>Movimentos do bestiário</summary>'+c.loreMoves.map(m=>'<p>'+esc(m)+'</p>').join('')+'</details>':'')+'<small>'+esc(c.source)+(c.dndND!==null&&c.dndND!==undefined?' · ND de referência '+esc(c.dndND):'')+'</small>';document.body.append(dlg);dlg.addEventListener('close',()=>dlg.remove());renderSprites();dlg.showModal();return;}
  if(a==='closeInspect'){b.closest('dialog')?.close();return;}
- if(a==='worldMode'){worldMode=id;domainId='';domainPath='';settlementId='';assaultTeam.clear();render();return;}
+ if(a==='worldMode'){worldMode=id;domainId='';domainPath='';settlementId='';settlementFilter='all';assaultTeam.clear();render();return;}
+ if(a==='settlementFilter'){if(['all','owned','assaults'].includes(id)){settlementFilter=id;settlementId='';render();}return;}
  if(a==='heroDetail'){openHero(state());return;}
- if(a==='cryptTerritory'){tab='world';worldMode='settlements';settlementId='';render();return;}
+ if(a==='cryptTerritory'){tab='world';worldMode='settlements';settlementId='';settlementFilter='owned';render();return;}
  if(a==='settlementDetail'){if(!regionOpen(state(),localityById(id)?.region))return;tab='world';worldMode='settlements';settlementId=id;assaultTeam.clear();render();return;}
  if(a==='settlementBack'){settlementId='';assaultTeam.clear();render();return;}
+ if(a==='weakestReview'){b.closest('dialog')?.close();reviewWeakest(id);return;}
+ if(a==='weakestConfirm'){
+  const dlg=b.closest('.weakest-review');if(!dlg)return;
+  const mode=dlg.dataset.mode,target=dlg.dataset.target,ids=JSON.parse(dlg.dataset.ids||'[]');
+  if(!['mission','assault','battle'].includes(mode)||!ids.length||eligibleParty(state(),ids,false).length!==ids.length){dlg.close();notice('A equipe mudou. Revise os servos disponíveis.');render();return;}
+  dlg.close();locked=true;let result;
+  try{result=await run(mode==='battle'?{type:'setCombatParty',ids}:mode==='mission'?{type:'mission',id:target,ids}:{type:'settlementAttack',id:target,ids});}finally{locked=false;render();}
+  showReward(result);return;
+ }
  if(a==='assaultPick'||a==='guardPick'||a==='workerPick'){openChoice({mode:a==='assaultPick'?'assault':a==='guardPick'?'guard':'worker',siteId:id});return;}
  if(a==='assaultRemove'){assaultTeam.delete(id);render();return;}
  if(['heal','equipGear','unequipGear','emergency'].includes(a)){

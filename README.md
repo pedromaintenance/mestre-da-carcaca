@@ -1,4 +1,4 @@
-# Mestre da Carcaça v0.3.0
+# Mestre da Carcaça v0.3.1
 RPG incremental de necromancia offline-first. O frontend público roda no GitHub Pages via Actions; os saves em nuvem são restritos a Pedro e Cacau.
 ## Instalação
 Leia [o guia atualizado](docs/INSTALACAO.md). Testes: `npm test` (Node 22).
@@ -33,3 +33,8 @@ Catálogos e seleção de participantes exibem todos os resultados em rolagem ve
 
 ## A Legião e o Preço do Poder (v0.3.0)
 Comece em Grama-Cortada. A ficha do necromante importa os seis atributos do Avatar Upgrade (1 + nível ganho por XP), sem converter XP necromântico em atributos. Os servos sofrem desgaste individual e o comando em combate depende do vínculo com CAR/SAB. Cura e essência custam ouro. Veja **Mundo → Locais** para assaltar, lotar e fortificar os assentamentos e **Cripta → Arsenal** para equipar os personagens. A incursão é processada ao retornar ao jogo; a produção é limitada pelo cofre. [Regras, migração e roteiro de balanceamento](docs/BALANCEAMENTO_V030.md).
+
+
+## Envio rápido (v0.3.1)
+Em missões e assaltos, **Enviar os mais fracos** prepara os servos livres com menor soma de atributos (incluindo treino e equipamentos) até ocupar a equipe tática. Revise participantes, chance e duração e confirme; cancelar conserva a seleção original. Na formação de combate, **Selecionar os mais fracos** permite salvar a equipe sem iniciar a luta. O necromante e servos ocupados/incapacitados não entram nesse atalho.
+Em Mundo → Locais, use Meus assentamentos e Assaltos para encontrar domínios e resultados com facilidade. Conquistar exige assalto bem-sucedido e clicar em Ver resultado. Depois, lote trabalhadores/defensores, fortifique e recolha o cofre.

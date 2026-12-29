@@ -1,6 +1,6 @@
 // Progresso permanente, sem expor a ficha de uma espécie ainda desconhecida.
 // A migração recupera apenas fatos comprovados pelo save, não inventa encontros.
-import {creatures,regions} from './data.js?v=0.3.0';
+import {creatures,regions} from './data.js?v=0.3.1';
 export const collectionStates=['unknown','seen','defeated','raised'];
 export const collectionLabels={unknown:'Desconhecida',seen:'Avistada',defeated:'Derrotada',raised:'Reanimada'};
 export function migrateCollection(s){

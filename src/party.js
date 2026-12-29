@@ -1,11 +1,19 @@
-import {healthy} from './balance.js?v=0.3.0';
-import {creatures} from './data.js?v=0.3.0';
-import {stats,unitStats,busy,capacity,partyLimit,chance} from './engine.js?v=0.3.0';
+import {healthy} from './balance.js?v=0.3.1';
+import {ATTR,creatures} from './data.js?v=0.3.1';
+import {stats,unitStats,busy,capacity,partyLimit,chance} from './engine.js?v=0.3.1';
 const species=id=>creatures.find(c=>c.id===id);
 export const costOf=(s,id)=>id==='hero'?0:(species(s.units.find(u=>u.id===id)?.species)?.cost||0);
 export const partyCost=(s,ids)=>ids.reduce((sum,id)=>sum+costOf(s,id),0);
 export function eligibleParty(s,ids,allowHero=true){
  return [...new Set(ids)].filter(id=>id==='hero'?allowHero&&!busy(s,'hero')&&healthy(s,'hero'):s.units.some(u=>u.id===id)&&!busy(s,id)&&healthy(s,id)).slice(0,partyLimit(s));
+}
+// Poder permanente do servo (atributos após XP/equipamentos), não ferimentos momentâneos.
+export const servantPower=u=>{const st=unitStats(u);return ATTR.reduce((n,k)=>n+st[k],0);};
+export function weakestParty(s){
+ return s.units.filter(u=>!busy(s,u.id)&&healthy(s,u.id))
+  .map(u=>({id:u.id,power:servantPower(u),xp:u.xp||0}))
+  .sort((a,b)=>a.power-b.power||a.xp-b.xp||a.id.localeCompare(b.id))
+  .slice(0,partyLimit(s)).map(u=>u.id);
 }
 export function rankCandidates(s,{mission=null,game=null,training=null,selected=[],replace=null,mode='mission'}={}){
  const slots=selected.filter(id=>id!==replace),heroAllowed=!['battle','training','guard','worker'].includes(mode);

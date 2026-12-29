@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {fresh,act,migrate,missionStatus,partyLimit,capacity} from '../src/engine.js';
-import {rankCandidates,partyCost,eligibleParty} from '../src/party.js';
+import {rankCandidates,partyCost,eligibleParty,weakestParty,servantPower} from '../src/party.js';
 import {missions,regions} from '../src/data.js';
 import {contractChains,contractMissions} from '../src/contracts.js';
 import {rewardSummary} from '../src/rewards.js';
@@ -68,3 +68,27 @@ test('all game UI selectors are card based and no gameplay dropdowns remain',asy
 });
 
 function fixture(t){const s=fresh(t);s.region='vandar';s.legacyAccess=['vandar'];for(const k of Object.keys(s.avatar.xp))s.avatar.xp[k]=1600;return s;}
+
+test('weakest dispatch selects only free living servants, weakest effective attribute sum first, up to tactical capacity',()=>{
+ let s=roster();
+ s.units.push({id:'incapacitado',species:'rato',xp:0,wounds:10000},{id:'treinado',species:'rato',xp:10000},{id:'equipado',species:'rato',xp:0,equipment:{weapon:'knife'}});
+ s=act(s,{type:'mission',id:'ronda',ids:['recent']},t,zero);
+ const ids=weakestParty(s),pool=s.units.filter(u=>!['incapacitado','recent'].includes(u.id)).sort((a,b)=>servantPower(a)-servantPower(b)||a.xp-b.xp||a.id.localeCompare(b.id)).slice(0,partyLimit(s)).map(u=>u.id);
+ assert.deepEqual(ids,pool);assert.ok(ids.length<=partyLimit(s));assert.ok(!ids.includes('hero'));
+ assert.ok(servantPower(s.units.find(u=>u.id==='equipado'))>servantPower(s.units.find(u=>u.id==='recent')));
+ assert.ok(servantPower(s.units.find(u=>u.id==='treinado'))>servantPower(s.units.find(u=>u.id==='recent')));
+ const deployed=act(s,{type:'mission',id:'carregar',ids},t,zero);
+ assert.deepEqual(deployed.missions.at(-1).unitIds,ids);
+ assert.ok(weakestParty(deployed).every(id=>!ids.includes(id)));
+});
+test('weakest shortcut excludes territory workers, guards and assault participants and handles a small roster',()=>{
+ let s=roster();s.units=[{id:'a',species:'rato',xp:0},{id:'b',species:'rato',xp:0},{id:'c',species:'rato',xp:0},{id:'d',species:'rato',xp:0}];
+ s=act(s,{type:'settlementAttack',id:'vandar-criptas',ids:['a']},t,zero);
+ assert.ok(!weakestParty(s).includes('a'));
+ s=act(s,{type:'settlementClaim',id:'vandar-criptas'},s.settlements['vandar-criptas'].assault.end,zero);
+ s=act(s,{type:'settlementAssign',id:'vandar-criptas',actor:'b',role:'worker'},s.lastNow);
+ s=act(s,{type:'settlementAssign',id:'vandar-criptas',actor:'c',role:'guard'},s.lastNow);
+ assert.deepEqual(weakestParty(s),['d','a']); // a has conquest XP, so d wins tie.
+ s=act(s,{type:'settlementAttack',id:'vandar-bairros',ids:weakestParty(s)},s.lastNow,zero);
+ assert.deepEqual(s.settlements['vandar-bairros'].assault.ids,['d','a']);assert.deepEqual(weakestParty(s),[]);
+});
