@@ -4,7 +4,7 @@ import {fresh,migrate,validate,act,combatReadyParty,capacity,busy} from '../src/
 import {rankCandidates} from '../src/party.js';
 import {syncProfile} from '../src/cloud-save.js';
 const t=1798530000000,zero=()=>0;
-const roster=()=>{const s=fresh(t);s.playerId='sandbox';s.gold=500;s.bones=10;s.units=[{id:'rat',species:'rato',xp:0},{id:'wolf',species:'lobo',xp:0},{id:'ghost',species:'espectro',xp:0}];return s;};
+const roster=()=>{const s=fixture(t);s.playerId='sandbox';s.gold=500;s.bones=10;s.units=[{id:'rat',species:'rato',xp:0},{id:'wolf',species:'lobo',xp:0},{id:'ghost',species:'espectro',xp:0}];return s;};
 const formation=['rat','wolf'];
 test('combat preset persists through serialization, victories, retreat and travel',()=>{
  let s=roster();s=act(s,{type:'setCombatParty',ids:formation},t);
@@ -43,11 +43,11 @@ test('old saves migrate without changing progress; a battle already underway pre
  s=act(s,{type:'startBattle',id:'rato',ids:formation},t,zero);delete s.combatParty;assert.deepEqual(migrate(s).combatParty,formation);
  const old=roster();old.combatParty=['rat','removed','rat'];assert.deepEqual(migrate(old).combatParty,['rat']);
 });
-test('a capacity decrease retains the preset; unavailable command does not block all battles',()=>{
+test('weakening the necromancer retains all healthy members, no command gate',()=>{
  let s=roster();s.units.push({id:'draco',species:'draco',xp:0});s.xp=1600;
  s=act(s,{type:'setCombatParty',ids:['draco','ghost','rat']},t,zero);s.xp=0;
- assert.ok(capacity(s)<15);assert.deepEqual(s.combatParty,['draco','ghost','rat']);
- const ready=combatReadyParty(s);assert.ok(ready.length>0&&ready.length<3);
+ assert.equal(capacity(s),Infinity);assert.deepEqual(s.combatParty,['draco','ghost','rat']);
+ const ready=combatReadyParty(s);assert.ok(ready.length===3);
  s=act(s,{type:'startBattle',id:'rato'},t,zero);assert.deepEqual(s.battle.unitIds,ready);assert.deepEqual(s.combatParty,['draco','ghost','rat']);
 });
 test('formation is part of the same cloud snapshot and survives a clean device pull',async()=>{
@@ -60,3 +60,5 @@ test('formation is part of the same cloud snapshot and survives a clean device p
  await syncProfile(other,{request:async()=>({rev:2,game:remote,serverNow:t}),persist:async()=>{},validate,makeId:()=> 'another-request-id',now:()=>t});
  assert.deepEqual(other.game.combatParty,formation);
 });
+
+function fixture(t){const s=fresh(t);s.region='vandar';s.legacyAccess=['vandar'];for(const k of Object.keys(s.avatar.xp))s.avatar.xp[k]=1600;return s;}

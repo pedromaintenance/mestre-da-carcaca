@@ -6,7 +6,7 @@ for(const [w,h] of [[360,640],[390,844],[412,915],[768,1024],[1366,768],[1920,10
  p.on('pageerror', e=>errors.push(e.message));await p.goto('http://127.0.0.1:8080/oficina/jogar.html?teste=1');await p.locator('[data-nav="world"]').waitFor();
  // Reproduce the user's 37-servant collection in this isolated browser context.
  await p.evaluate(async()=>{
-  const {loadProfile,save}=await import('/src/storage.js?v=0.2.10');
+  const {loadProfile,save}=await import('/src/storage.js?v=0.3.0');
   const rec=await loadProfile('sandbox');
   const originals=[...rec.game.units];
   while(rec.game.units.length<37){const u=originals[rec.game.units.length%originals.length];rec.game.units.push({...u,id:'scroll-test-'+rec.game.units.length});}
@@ -38,7 +38,7 @@ for(const [w,h] of [[360,640],[390,844],[412,915],[768,1024],[1366,768],[1920,10
  await action('saveNow');await p.locator('#notice').filter({hasText:'salvo neste dispositivo'}).waitFor();out.header=await p.locator('header').evaluate(el=>[0,Math.max(0,el.scrollWidth-el.clientWidth),0,0]);await action('worldMode','domains');await measure('domains');await action('domainDetail');await measure('domain-detail');await action('domainBack');await action('worldMode','encounters');await measure('encounters');
  await action('partySlot');const chosen=await p.locator('dialog[open] [data-action="chooseActor"]').first().getAttribute('data-id');await action('chooseActor',chosen);
  await p.locator('.team-slot.filled[data-id="'+chosen+'"]').waitFor();await measure('saved-party');
- await nav('army');await measure('servants');assert.equal(out.servants[2],37);await assertScroll('.collection-card');await action('armyMode','collection');await measure('bestiary');assert.equal(out.bestiary[2],119);await assertScroll('.collection-card');await action('armyMode','corpses');await measure('corpses');
+ await nav('army');await measure('servants');assert.equal(out.servants[2],37);await assertScroll('.collection-card');await action('armyMode','collection');await measure('bestiary');assert.equal(out.bestiary[2],154);await assertScroll('.collection-card');await action('armyMode','corpses');await measure('corpses');
  await nav('missions');await measure('missions');
  const expected=Number((await p.locator('.mission-toolbar small').textContent()).match(/\d+/)[0]);
  assert.equal(out.missions[2],expected);await assertScroll('.mission-card');
@@ -72,6 +72,9 @@ for(const [w,h] of [[360,640],[390,844],[412,915],[768,1024],[1366,768],[1920,10
  await action('explore','vandar-criptas');await p.locator('.monster-encounter').waitFor();await action('battle');await p.locator('.battle-stage').waitFor();await p.locator('.support').waitFor();await measure('battle');
  if(w===390||w===1366){await p.screenshot({path:'/tmp/mc-battle-'+w+'.png'});}
  await action('strike','attack');
+ if(await p.locator('[data-action="retreat"]').count())await action('retreat');if(await p.locator('.reward-continue').count())await p.locator('.reward-continue').click();
+ await nav('world');await action('worldMode','settlements');await measure('settlements');await action('settlementDetail','vandar-criptas');await measure('settlement-detail');await action('assaultPick');await action('chooseActor','hero');await p.evaluate(()=>{Math.random=()=>0;});await action('settlementAttack');await p.clock.fastForward(12*60*1000);await action('settlementClaim');await p.locator('.reward-dialog[open]').waitFor();await p.locator('.reward-continue').click();await action('guardPick');await action('chooseActor');await measure('settlement-owned');await action('workerPick');await action('chooseActor');
+ await nav('base');await action('baseMode','arsenal');await measure('arsenal');await action('buyGear','knife');await action('heroDetail');await p.locator('dialog[open] .equipment-slots').waitFor();await action('equipGear','knife');await p.locator('dialog[open] .equipment-slots').filter({hasText:'Faca de ferro'}).waitFor();await action('closeInspect');
  }catch(e){errors.push(String(e).slice(0,500));}
  for(const [name,metric] of Object.entries(out))if(metric[1]>2)errors.push(name+': horizontal overflow '+metric[1]);if(errors.length)failures++;console.log(JSON.stringify({w,h,out,errors}));await ctx.close();
 }

@@ -21,7 +21,7 @@ const sync=(r,s,extra={})=>syncProfile(r,{request:p=>s.request(p),persist:async(
 test('save now confirms only a durable snapshot, and a clean second device pulls newer progress',async()=>{
  const s=server(),pc=record();await sync(pc,s);
  assert.ok(cloudConfirmed(pc));assert.equal(s.rev,1);
- const phone=structuredClone(pc);pc.game=act(pc.game,{type:'travel',id:'vandar'},time+1);
+ const phone=structuredClone(pc);pc.game=act(pc.game,{type:'travel',id:'grama'},time+1);
  assert.ok(cloudDirty(pc));assert.equal(syncPresentation(pc).confirmed,false);
  await sync(pc,s);assert.equal(s.rev,2);
  assert.equal((await sync(phone,s)).kind,'pulled');assert.deepEqual(phone.game,pc.game);
@@ -31,15 +31,15 @@ test('timeout followed by play: retry original request, then send every newer ch
  const s=server(),r=record();s.lose();
  await assert.rejects(sync(r,s),/Timeout/);
  const old=r.pending.requestId;assert.ok(!cloudConfirmed(r));assert.equal(s.rev,1);
- r.game=act(r.game,{type:'travel',id:'vandar'},time+1);
+ r.game=act(r.game,{type:'travel',id:'grama'},time+1);
  await sync(r,s);assert.equal(s.calls[1].requestId,old);assert.notEqual(s.calls[2].requestId,old);
  assert.equal(s.rev,2);assert.equal(s.game.seq,r.game.seq);assert.ok(cloudConfirmed(r));assert.equal(r.pending,null);
 });
 test('dirty stale device never automatically overwrites or discards its progress',async()=>{
  const s=server(),pc=record();await sync(pc,s);
  const phone=structuredClone(pc);
- pc.game=act(pc.game,{type:'travel',id:'vandar'},time+1);await sync(pc,s);
- phone.game=act(phone.game,{type:'travel',id:'vandar'},time+2);
+ pc.game=act(pc.game,{type:'travel',id:'grama'},time+1);await sync(pc,s);
+ phone.game=act(phone.game,{type:'travel',id:'grama'},time+2);
  const local=structuredClone(phone.game);
  await assert.rejects(sync(phone,s),/Conflito/);assert.deepEqual(phone.game,local);assert.ok(phone.pending);assert.ok(!cloudConfirmed(phone));assert.deepEqual(s.game,pc.game);
  await sync(phone,s,{restore:true});assert.deepEqual(phone.game,pc.game);assert.equal(phone.pending,null);

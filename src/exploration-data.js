@@ -1,3 +1,4 @@
+import {creatures} from './data.js?v=0.3.0';
 // Adaptação jogável e não canônica. Fontes: github.com/pedromaintenance/monstros-carcaca.
 // Cada local tem um morador (identidade da fonte quando disponível) e dois eventos autorais.
 // Asterisco no ciclo = espaço/personagem novo inspirado no dossiê, não entrada do atlas.
@@ -167,6 +168,8 @@ for(const row of rows){
   events.push(event);site.events.push(id);
  }
 }
+// Humanoides locais são encontrados nas patrulhas de todos os assentamentos da região.
+for(const site of sites)site.pool=[...new Set([...site.pool,...creatures.filter(c=>c.simple&&c.region===site.region).map(c=>c.id)])];
 export const localities=sites;
 export const microEvents=events;
 export const localityById=id=>localities.find(x=>x.id===id);

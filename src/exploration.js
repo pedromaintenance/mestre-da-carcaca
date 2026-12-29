@@ -1,8 +1,9 @@
 // Motor de exploração offline. Não depende de datas externas, não cria fontes de ouro infinitas.
 // Catálogo de 100 cenas de campo; cada cena concede XP/recursos apenas uma vez por save.
-import {localityById,eventById,regionSites} from './exploration-data.js?v=0.2.10';
-import {dayKey} from './minigames.js?v=0.2.10';
-import {regions,creatures} from './data.js?v=0.2.10';
+import {localityById,eventById,regionSites} from './exploration-data.js?v=0.3.0';
+import {dayKey} from './minigames.js?v=0.3.0';
+import {regions,creatures} from './data.js?v=0.3.0';
+import {oddsCurve} from './balance.js?v=0.3.0';
 const object=x=>x&&typeof x==='object'&&!Array.isArray(x);
 const count=x=>Number.isSafeInteger(x)&&x>=0;
 const cap=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
@@ -59,6 +60,9 @@ export function drawExploration(s,site,now,rng,makeId){
  // Espécies locais frequentes têm mais peso que guardiões. Nenhuma espécie é inalcançável.
  const rank=regions.find(r=>r.id===site.region),pool=site.pool.map(id=>creatures.find(c=>c.id===id));
  const weights=pool.map(c=>c.id===rank.boss?1:Math.max(2,8-Math.floor(c.threat/1.5)));
+ const ordinary=weights.reduce((n,w,i)=>n+(pool[i].simple?w:0),0),wild=weights.reduce((n,w,i)=>n+(!pool[i].simple?w:0),0);
+ // Humanoides comuns representam 60% dos encontros de fauna onde coexistem.
+ if(ordinary&&wild)for(let i=0;i<weights.length;i++)if(pool[i].simple)weights[i]*=1.5*wild/ordinary;
  let pick=cap(rng(),0,.999999999)*weights.reduce((a,b)=>a+b,0);let species=pool.at(-1).id;
  for(let i=0;i<pool.length;i++){pick-=weights[i];if(pick<0){species=pool[i].id;break;}}
  return {...encounter,kind:'monster',species};
@@ -67,10 +71,13 @@ export function drawExploration(s,site,now,rng,makeId){
 // por atributo, com bônus total limitado a 5 pontos, independente do tamanho da legião.
 export function eventOdds(s,event,option,heroStats,servantStats=[]){
  const [a,b]=option.attrs,r=regions.find(x=>x.id===event.region);
- const score=t=>t[a]*.7+t[b]*.3;
- const help=Math.min(5,servantStats.map(t=>score(t)*.15).sort((x,y)=>y-x).slice(0,2).reduce((x,y)=>x+y,0));
- const power=score(heroStats)+help,difficulty=10+r.rank*2+option.risk*4;
- return {chance:cap(.66+(power-difficulty)*.035,.15,.95),power,difficulty,help};
+ const score=t=>t[a]*.8+t[b]*.2;
+ const social=a==='CAR'||b==='CAR',personal=score(heroStats);
+ const difficulty=Math.round((social?5:4)*(1.48**r.rank)+option.risk*2);
+ const help=Math.min(social?personal*.12:Math.max(.5,personal*.3),servantStats.map(t=>score(t)*.08).sort((x,y)=>y-x).slice(0,2).reduce((x,y)=>x+y,0),5);
+ const power=personal+help;
+ const chance=social?Math.min(oddsCurve(power,difficulty),oddsCurve(heroStats.CAR,difficulty*.75)):oddsCurve(power,difficulty);
+ return {chance,power,difficulty,help};
 }
 export function eventPayout(event,option,success,revisit=false){
  const rank=regions.find(r=>r.id===event.region).rank,risk=option.risk;

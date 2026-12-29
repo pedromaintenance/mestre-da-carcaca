@@ -1,11 +1,12 @@
 // Resultado de uma ação já salva. Somente apresenta diferenças reais do estado;
 // não concede recompensas, não modifica o save e não depende da conexão.
-import {eventById,localityById} from './exploration-data.js?v=0.2.10';
-import {creatures,regions,missions,quests,upgrades} from './data.js?v=0.2.10';
-import {level,conquered,regionOpen,missionStatus} from './engine.js?v=0.2.10';
-import {games} from './minigames.js?v=0.2.10';
-import {domainState,domainPaths} from './domains.js?v=0.2.10';
-import {speciesState} from './collection.js?v=0.2.10';
+import {eventById,localityById} from './exploration-data.js?v=0.3.0';
+import {creatures,regions,missions,quests,upgrades} from './data.js?v=0.3.0';
+import {level,conquered,regionOpen,missionStatus} from './engine.js?v=0.3.0';
+import {resourceDefs} from './balance.js?v=0.3.0';
+import {games} from './minigames.js?v=0.3.0';
+import {domainState,domainPaths} from './domains.js?v=0.3.0';
+import {speciesState} from './collection.js?v=0.3.0';
 const find=(list,id)=>list.find(x=>x.id===id);
 const number=n=>Number(n).toLocaleString('pt-BR');
 
@@ -23,6 +24,13 @@ export function rewardSummary(before,after,action){
    title='Guardião derrotado!';icon='♛';
   }
   if(!after.corpses.some(c=>c.id===battle.id))note='O ossuário está cheio. Nenhum cadáver foi recuperado.';
+ }else if(type==='settlementClaim'){
+  const d=after.settlements?.[id];if(!before.settlements?.[id]?.assault||!d?.lastAssault)return null;
+  title=d.lastAssault.won?'Assentamento conquistado!':'Assalto repelido';subtitle=localityById(id).name;icon='🏰';tone=d.lastAssault.won?'victory':'neutral';note=d.lastAssault.won?'Cofre parcialmente recuperado. Prepare as defesas: a primeira incursão acontece em 12 horas.':'A equipe sofreu desgaste. Tente novamente após o intervalo de recuperação.';
+ }else if(type==='settlementCollect'){
+  title='Cofre recolhido!';subtitle=localityById(id).name;icon='🪙';
+ }else if(type==='settlementUpgrade'){
+  title='Defesas aprimoradas!';subtitle=localityById(id).name;icon='🏰';note='+2 vagas na guarnição.';
  }else if(type==='exploreChoice'){
   const encounter=before.exploration?.active,e=eventById(encounter?.eventId),revisit=encounter?.revisit===true;
   const result=e&&(revisit?after.exploration?.lastRevisit:after.exploration?.results?.[e.id]);
@@ -69,7 +77,7 @@ export function rewardSummary(before,after,action){
   const t=before.training?.find(x=>x.id===id),u=t&&after.units.find(x=>x.id===t.unitId);
   if(!t||!u||after.training.some(x=>x.id===id))return null;
   title='Treinamento concluído!';subtitle=u.nickname||find(creatures,u.species).name;icon='⚔';art={id:u.species,zombie:true};
-  const old=before.units.find(x=>x.id===u.id),lv=x=>1+Math.floor(Math.sqrt(x/20));
+  const old=before.units.find(x=>x.id===u.id),lv=x=>1+Math.floor(Math.sqrt(x/180));
   if(lv(u.xp)>lv(old.xp))note='Servo evoluiu: nível '+lv(old.xp)+' → '+lv(u.xp)+'.';
  }else if(type==='upgrade'){
   if(after.upgrades[id]<=before.upgrades[id])return null;
@@ -83,6 +91,7 @@ export function rewardSummary(before,after,action){
  add('diamonds','💎','Diamantes',after.diamonds-before.diamonds);
  add('xp','✧','XP do necromante',after.xp-before.xp);
  add('bones','🦴','Matéria óssea',after.bones-before.bones);
+ for(const r of resourceDefs)add(r.id,r.icon,r.name,(after.resources?.[r.id]||0)-(before.resources?.[r.id]||0));
  if(type==='exploreChoice'){const e=eventById(before.exploration?.active?.eventId);if(!before.exploration.active.revisit)add('trust','♥','Confiança local',after.exploration.results[e.id].trust);}
  const oldUnits=new Map(before.units.map(u=>[u.id,u.xp]));
  const unitGains=after.units.filter(u=>oldUnits.has(u.id)&&u.xp>oldUnits.get(u.id)).map(u=>u.xp-oldUnits.get(u.id));

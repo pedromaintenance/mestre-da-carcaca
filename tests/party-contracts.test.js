@@ -8,7 +8,7 @@ import {rewardSummary} from '../src/rewards.js';
 const t=Date.UTC(2026,11,29),zero=()=>0;
 const mission=missions.find(m=>m.id==='ruinas');
 function roster(){
- const s=fresh(t);s.playerId='sandbox';s.xp=1600;
+ const s=fixture(t);s.playerId='sandbox';s.xp=1600;
  s.units=[
  {id:'recent',species:'rato',xp:0,lastUsedAt:t-100,lastUsedSeq:3},
  {id:'older',species:'lobo',xp:0,lastUsedAt:t-200,lastUsedSeq:2},
@@ -48,7 +48,7 @@ test('actual deployment records recency and remains in JSON; older save recovers
 });
 test('12 source-backed contracts have connected, chronological stages and valid regions',()=>{
  assert.equal(contractChains.length,3);assert.equal(contractMissions.length,12);
- for(const m of contractMissions){assert.deepEqual(missions.find(x=>x.id===m.id),m);assert.ok(regions.some(r=>r.id===m.region));assert.ok(m.source.endsWith('.md'));assert.ok(m.description.length>30);if(m.prerequisite)assert.equal(contractMissions.find(x=>x.id===m.prerequisite).step,m.step-1);}
+ for(const m of contractMissions){const actual=missions.find(x=>x.id===m.id);assert.deepEqual({...actual,difficulty:m.difficulty},m);assert.ok(actual.difficulty>0);assert.ok(regions.some(r=>r.id===m.region));assert.ok(m.source.endsWith('.md'));assert.ok(m.description.length>30);if(m.prerequisite)assert.equal(contractMissions.find(x=>x.id===m.prerequisite).step,m.step-1);}
 });
 test('contract step requires previous success, partial retries, final rewards once and persists',()=>{
  let s=roster(),m=contractMissions[0],next=contractMissions[1];assert.equal(missionStatus(s,m),'open');assert.equal(missionStatus(s,next),'locked');
@@ -66,3 +66,5 @@ test('all game UI selectors are card based and no gameplay dropdowns remain',asy
  assert.doesNotMatch(html,/<select id="(?:missionChoice|missionRegion|missionKind|gameActor)"/);
  const css=fs.readFileSync(new URL('../style.css',import.meta.url),'utf8');assert.match(css,/#app \*,#app button,#app input,#app select,dialog,dialog \*\{border-radius:2px!important\}/);
 });
+
+function fixture(t){const s=fresh(t);s.region='vandar';s.legacyAccess=['vandar'];for(const k of Object.keys(s.avatar.xp))s.avatar.xp[k]=1600;return s;}

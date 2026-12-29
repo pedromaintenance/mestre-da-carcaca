@@ -1,6 +1,6 @@
 // Progresso permanente, sem expor a ficha de uma espécie ainda desconhecida.
 // A migração recupera apenas fatos comprovados pelo save, não inventa encontros.
-import {creatures,regions} from './data.js?v=0.2.10';
+import {creatures,regions} from './data.js?v=0.3.0';
 export const collectionStates=['unknown','seen','defeated','raised'];
 export const collectionLabels={unknown:'Desconhecida',seen:'Avistada',defeated:'Derrotada',raised:'Reanimada'};
 export function migrateCollection(s){
@@ -25,5 +25,5 @@ export function collectionStats(s){
  return {...total,discovered:creatures.length-total.unknown,conquered:total.defeated+total.raised,total:creatures.length};
 }
 export const habitatOf=id=>regions.find(r=>r.enemies.includes(id));
-export const servantLevel=u=>1+Math.floor(Math.sqrt(u.xp/20));
-export function servantProgress(u){const lv=servantLevel(u),min=(lv-1)**2*20,max=lv**2*20;return {level:lv,earned:u.xp-min,needed:max-min,next:max};}
+export const servantLevel=u=>1+Math.floor(Math.sqrt(u.xp/180));
+export function servantProgress(u){const lv=servantLevel(u),min=(lv-1)**2*180,max=lv**2*180;return {level:lv,earned:u.xp-min,needed:max-min,next:max};}

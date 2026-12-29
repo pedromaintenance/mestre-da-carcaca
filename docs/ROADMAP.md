@@ -93,3 +93,10 @@
 - Removida a paginação dos catálogos e seletores, com rolagem vertical interna, cabeçalho/HUD/navegação fixos, posição de leitura por tela e cache de sprites.
 - A grade responde apenas à largura disponível; nenhum limite de conteúdo baseado na altura. Saves, economia e backend intactos.
 - Próximo: refinar exploração e eventos regionais a partir do uso real; melhorar filtros e ordenação do exército quando a coleção crescer.
+
+## v0.3.0 — A Legião e o Preço do Poder
+- Progressão fixa em dez patamares (Grama-Cortada → Boca do Abismo); vitória sobre guardião mais contagem regional para abrir caminhos; atributos do Avatar Upgrade sem bônus pelo nível necromântico.
+- 154 espécies (35 humanoides novos), 296 expedições, 50 assentamentos, 100 eventos e 12 rituais. Vínculo por CAR/SAB, PV e essência persistentes, recuperação paga, quinze equipamentos e cinco materiais além de ouro/ossos/diamantes.
+- Assaltos temporizados, cofres, trabalhadores, guarnições e fortificação; incursões de 12h. Sem limite global de comando ou expedições, com pequenas equipes táticas por missão. Saves anteriores mantêm conquistas, servos e acesso já adquirido.
+- Teste de 100 expedições paralelas, migração, recursos/raids offline, integridade de inventário, curva de dificuldade e custo de combate.
+- Próximo ciclo: acompanhar economia real (ouro líquido/hora, recuperação, estoque e uso dos servos); calibrar dificuldade por patamar; aprofundar raids com escolhas táticas, níveis de ameaça, produção especializada, contratos comerciais e cooperação entre necromantes.

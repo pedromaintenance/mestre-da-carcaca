@@ -1,4 +1,4 @@
-import {contractMissions} from './contracts.js?v=0.2.10';
+import {contractMissions} from './contracts.js?v=0.3.0';
 import {expandedCatalog} from '../oficina/expanded-catalog.js';
 export const ATTR=['FOR','DES','CON','INT','SAB','CAR'];
 const legacyCreatures=[
@@ -108,27 +108,90 @@ export const servantPowers={
 };
 const signatureByAnatomy={rato:'Mordida furtiva',ave:'Rasante',lobo:'Mordida de flanco',aranha:'Ferroada de peçonha',javali:'Investida de presas',esqueleto:'Guarda de ossos',humanoide:'Golpe ritual',slime:'Envolver a presa',caranguejo:'Pinças de pressão',ogro:'Esmagamento',espectro:'Toque espectral',serpente:'Bote sinuoso',golem:'Carapaça mineral',abissal:'Chamado do fundo',draco:'Sopro sepulcral',morcego:'Rasante noturno',liche:'Maldição ancestral',demonio:'Garras da fenda',felino:'Salto predatório',urso:'Golpe de patas',cervo:'Golpe de galhada',enguia:'Enlace sinuoso',peixe:'Investida da corrente',tubarao:'Mordida de profundidade',escorpiao:'Ferroada',besouro:'Carapaça cerrada',polvo:'Abraço tentacular',fungo:'Nuvem de esporos',arvore:'Raízes defensivas',planta:'Armadilha vegetal',olho:'Olhar do vazio'};
 const legacy=legacyCreatures.map(c=>({...c,signature:signatureByAnatomy[legacyAnatomy[c.id]],anatomy:legacyAnatomy[c.id],profile:profileOf(legacyAnatomy[c.id]),threat:Math.min(9,c.cost),description:'Habitante das regiões iniciais da Carcaça.',source:'Catálogo original do Mestre da Carcaça'}));
-const regionRank={vandar:0,eldroth:1,rio:2,ossos:1,ironwood:2,caatinga:2,foz:3,drakport:3,lua:4,thargrid:3,costa:3,ilhas:4,aguas:5,shadar:4,oficinas:2,garganta:4,mar:6,grama:2,cauda:5,abismo:6};
+// Curva de campanha. Cada patamar aumenta PV, ataque e dificuldade; não há escala pelo nível do jogador.
+const campaign=[
+ ['grama',0,null],['vandar',1,'grama'],['ossos',1,'grama'],['eldroth',2,'vandar'],['ironwood',2,'ossos'],['caatinga',2,'vandar'],
+ ['rio',3,'eldroth'],['oficinas',3,'ossos'],['costa',3,'caatinga'],['foz',3,'rio'],['drakport',4,'rio'],['ilhas',4,'costa'],['shadar',4,'foz'],
+ ['lua',5,'drakport'],['garganta',5,'oficinas'],['aguas',5,'ilhas'],['thargrid',6,'ironwood'],['mar',7,'aguas'],['cauda',8,'shadar'],['abismo',9,'cauda']
+];
+// Pré-requisitos de regiões de fim de jogo atravessam os patamares intermediários.
+const prerequisites={thargrid:['ironwood','garganta'],mar:['aguas','thargrid'],cauda:['shadar','lua','mar'],abismo:['cauda']};
+const regionRank=Object.fromEntries(campaign.map(([id,rank])=>[id,rank]));
 const adapt=(id,name,r,anatomy,threat,profile,description,dnd,source)=>{const t=Math.max(1,Math.min(10,threat));const raw=dnd?.atributos;const stats=Object.fromEntries(ATTR.map((k,i)=>[k,Math.max(1,Math.min(42,Number(raw?.[k])||Math.round((i===0||i===2?6:4)+t*1.7)))]));return {id,name,region:r,anatomy,profile,threat:t,icon:icons[anatomy]||'☠',hp:Math.round(10+t*13+Math.sqrt(Number(dnd?.pv)||t*10)*2),attack:Math.round(3+t*2.6),gold:Math.round(15+t*20+t*t*2),cost:Math.max(1,Math.ceil(t*.8)),stats,description,source,signature:signatureByAnatomy[anatomy]||profiles[profile].intent,dndND:dnd?.nd_provisorio??null};};
 const names=new Set();
 const imported=expandedCatalog.filter(x=>{const key=strip(x.name);if(names.has(key))return false;names.add(key);return true;}).map(x=>{const a=anatomyOf(x),r=regionOf(x);const nd=Number(x.dnd?.nd_provisorio??x.dnd?.nd??1);const c=adapt(x.id,x.name,r,a,Math.min(10,Math.max(1,Math.ceil(nd*.8)+Math.floor(regionRank[r]/3))),profileOf(a),x.appearance+' '+x.ecology,x.dnd,'Monstros Carcaça · '+x.status);return {...c,signature:x.dw?.decisoes?.ataque?.nome||c.signature,loreMoves:(x.moves||[]).slice(0,3).map(m=>m.name).filter(Boolean)};});
 const originals=originalRows.map(([id,name,r,a,t,p,desc])=>adapt(id,name,r,a,t,p,desc,null,'Proposta original de jogo'));
-export const creatures=[...legacy,...imported,...originals];
-export const regions=regionRows.map(([id,name,desc,icon,palette,requires,threshold,enemies,orders],rank)=>{
- const local=[...enemies,...creatures.filter(c=>c.region===id).map(c=>c.id)].sort((a,b)=>creatures.find(x=>x.id===a).threat-creatures.find(x=>x.id===b).threat);
- const boss=local.at(-1);return {id,name,desc,icon,palette,requires,threshold,enemies:local,boss,orders,rank:regionRank[id],index:rank};
+// Habitantes sapientes, antagonistas de campo e patrulhas (adaptações originais, não etnias hostis por natureza).
+const humanoidRows=[
+ ['humano-salteador','Salteador humano','grama',1,'bruto','Humano',[5,4,5,2,2,3]],
+ ['hobbit-batedor','Batedor hobbit renegado','grama',1,'agil','Hobbit',[2,6,3,3,4,4]],
+ ['hobbit-saqueador','Saqueador hobbit','grama',2,'agil','Hobbit',[3,7,4,3,4,5]],
+ ['humano-guarda','Guarda humano mercenário','vandar',2,'tanque','Humano',[6,4,7,3,3,4]],
+ ['goblin-catador','Catador goblin rival','ossos',1,'agil','Goblin',[3,6,4,4,3,2]],
+ ['goblin-lanceiro','Lanceiro goblin da pilhagem','ossos',2,'bruto','Goblin',[6,5,5,3,3,2]],
+ ['elfo-arqueiro','Arqueiro élfico mercenário','eldroth',3,'agil','Elfo',[5,9,5,5,6,4]],
+ ['elfo-vigia','Vigia élfico da Corte','ironwood',3,'arcano','Elfo',[4,7,5,8,7,5]],
+ ['orc-batedor','Batedor orc saqueador','caatinga',2,'bruto','Orc',[8,4,7,2,4,3]],
+ ['orc-guerreiro','Guerreiro orc mercenário','caatinga',4,'tanque','Orc',[10,5,9,3,4,4]],
+ ['humano-bandoleiro','Bandoleiro humano do rio','rio',3,'agil','Humano',[7,8,6,4,4,5]],
+ ['goblin-artifice','Artífice goblin da milícia','oficinas',3,'arcano','Goblin',[5,7,6,9,5,4]],
+ ['humano-pirata','Corsário humano','costa',3,'bruto','Humano',[8,7,7,4,5,6]],
+ ['anao-guarda','Guarda anão mercenário','thargrid',4,'tanque','Anão',[10,5,12,5,7,4]],
+ ['elfo-feiticeiro','Feiticeiro élfico da Corte','cauda',5,'arcano','Elfo',[5,8,6,13,10,9]],
+ ['hobbit-ladrao','Ladrão hobbit de celeiro','grama',1,'agil','Hobbit',[3,5,4,3,3,4]],
+ ['humano-lanceiro','Lanceiro humano da patrulha','vandar',2,'bruto','Humano',[7,4,6,2,3,3]],
+ ['anao-cavador','Escavador anão renegado','ossos',2,'tanque','Anão',[6,3,8,3,4,3]],
+ ['elfo-cacador','Caçador élfico rival','eldroth',2,'agil','Elfo',[5,8,5,4,6,4]],
+ ['humano-batedor','Batedor humano de Ironwood','ironwood',2,'agil','Humano',[5,7,5,4,5,3]],
+ ['goblin-rastreador','Rastreador goblin mercenário','caatinga',2,'agil','Goblin',[4,7,4,4,6,3]],
+ ['elfo-remador','Remador élfico corsário','rio',3,'bruto','Elfo',[8,7,6,4,5,4]],
+ ['anao-ferreiro','Ferreiro anão da milícia','oficinas',3,'tanque','Anão',[9,4,9,5,4,3]],
+ ['orc-estivador','Estivador orc corsário','costa',3,'bruto','Orc',[10,5,8,3,4,3]],
+ ['humano-barqueiro','Barqueiro humano contrabandista','foz',3,'agil','Humano',[7,8,6,4,5,4]],
+ ['goblin-contrabandista','Contrabandista goblin de Drakport','drakport',3,'agil','Goblin',[6,9,5,6,5,5]],
+ ['orc-navegante','Navegante orc corsário','ilhas',3,'bruto','Orc',[9,7,8,3,5,4]],
+ ['elfo-sentinela','Sentinela élfica renegada','shadar',4,'tanque','Elfo',[7,8,8,5,6,5]],
+ ['humano-acolito','Acólito humano dissidente','lua',4,'arcano','Humano',[5,6,6,10,9,7]],
+ ['anao-vigia','Vigia anão da garganta','garganta',4,'tanque','Anão',[10,5,11,5,6,4]],
+ ['humano-mergulhador','Mergulhador humano corsário','aguas',4,'agil','Humano',[7,9,9,5,6,4]],
+ ['orc-escudeiro','Escudeiro orc de Thargrid','thargrid',4,'tanque','Orc',[11,6,11,4,5,4]],
+ ['humano-marujorubro','Marujo humano da frota rubra','mar',4,'bruto','Humano',[10,7,10,4,6,5]],
+ ['elfo-vigia-crepuscular','Vigia élfico crepuscular','cauda',5,'arcano','Elfo',[7,9,8,11,9,7]],
+ ['goblin-errante','Errante goblin do abismo','abismo',5,'agil','Goblin',[8,11,8,6,7,5]]
+];
+const humanoids=humanoidRows.map(([id,name,region,threat,profile,race,a])=>({...adapt(id,name,region,'humanoide',threat,profile,'Patrulha ou adversário de campo; a espécie não determina sua lealdade.',null,'Proposta original de jogo'),race,stats:Object.fromEntries(ATTR.map((k,i)=>[k,a[i]])),simple:true}));
+const rawCreatures=[...legacy,...imported,...originals,...humanoids];
+const habitat=id=>regionRows.find(row=>row[7].includes(id))?.[0];
+const bosses=Object.fromEntries(regionRows.map(row=>[row[0],rawCreatures.filter(c=>row[7].includes(c.id)||c.region===row[0]&&!c.simple).sort((a,b)=>a.threat-b.threat).at(-1).id]));
+export const creatures=rawCreatures.map(c=>{
+ const region=c.region||habitat(c.id),rank=regionRank[region],boss=bosses[region]===c.id,t=c.threat;
+ return {...c,region,rank,boss,
+ hp:Math.round((boss?34+2.35*t:8+t*6)*1.48**rank),
+ attack:Math.max(2,Math.round((boss?5+t*.25:1+t*.9)*1.39**rank)),
+ gold:Math.round((12+t*9)*1.30**rank*(boss?1.4:1)),
+ stats:Object.fromEntries(ATTR.map(k=>[k,c.simple?c.stats[k]:Math.max(1,Math.round(c.stats[k]*.45*(1+rank*.07)))]))
+ };
+});
+export const regions=campaign.map(([rid,rank,requires],index)=>{
+ const [id,name,desc,icon,palette,legacyRequires,threshold,enemies,orders]=regionRows.find(r=>r[0]===rid);
+ const local=creatures.filter(c=>c.region===id).sort((a,b)=>a.threat-b.threat).map(c=>c.id);
+ return {id,name,desc,icon,palette,requires,requirements:prerequisites[id]||[requires].filter(Boolean),legacyRequires,threshold,enemies:local,boss:bosses[id],orders,rank,index};
 });
 const basicMissions=[
-{id:'ronda',name:'Ronda das criptas',duration:60,attr:'SAB',secondary:'DES',difficulty:12,gold:25,xp:12},
-{id:'ossos',name:'Escavar ossos de Golzdov',duration:900,attr:'FOR',secondary:'CON',difficulty:17,gold:80,xp:25},
-{id:'rastro',name:'Rastrear criatura',duration:1800,attr:'DES',secondary:'SAB',difficulty:20,gold:130,xp:35},
-{id:'ruinas',name:'Investigar ruínas',duration:7200,attr:'INT',secondary:'SAB',difficulty:25,gold:260,xp:65},
-{id:'posto',name:'Sabotar posto feérico',duration:14400,attr:'CAR',secondary:'DES',difficulty:32,gold:420,xp:100},
-{id:'rio',name:'Expedição ao Rio Ancestral',duration:28800,attr:'CON',secondary:'FOR',difficulty:40,gold:700,xp:150}
+{id:'ronda',name:'Ronda das criptas',duration:60,attr:'SAB',secondary:'DES',difficulty:3,gold:9,xp:4},
+{id:'ossos',name:'Escavar ossos de Golzdov',duration:900,attr:'FOR',secondary:'CON',difficulty:6,gold:48,xp:18},
+{id:'rastro',name:'Rastrear criatura',duration:1800,attr:'DES',secondary:'SAB',difficulty:9,gold:85,xp:28},
+{id:'ruinas',name:'Investigar ruínas',duration:7200,attr:'INT',secondary:'SAB',difficulty:14,gold:140,xp:42},
+{id:'posto',name:'Sabotar posto feérico',duration:14400,attr:'CAR',secondary:'DES',difficulty:22,gold:250,xp:70},
+{id:'rio',name:'Expedição ao Rio Ancestral',duration:28800,attr:'CON',secondary:'FOR',difficulty:32,gold:390,xp:100},
+{id:'carregar',name:'Carregar caixas',duration:300,attr:'FOR',secondary:'CON',difficulty:3,gold:22,xp:5},
+{id:'horta',name:'Colher ervas',duration:600,attr:'SAB',secondary:'DES',difficulty:4,gold:32,xp:8,material:'herbs'},
+{id:'lenha',name:'Separar lenha',duration:600,attr:'FOR',secondary:'CON',difficulty:4,gold:32,xp:8,material:'wood'},
+{id:'pedras',name:'Recolher pedregulho',duration:900,attr:'CON',secondary:'FOR',difficulty:5,gold:42,xp:10,material:'stone'}
 ].map(m=>({...m,region:null,kind:'Geral',description:'Expedição geral da necrópole.'}));
 const missionKinds=[['Reconhecimento','DES','SAB',120,11,28,12],['Coleta','FOR','CON',600,15,60,24],['Apoio','CAR','DES',1800,19,115,38],['Investigação','INT','SAB',3600,23,180,55],['Incursão','CON','FOR',14400,31,360,95]];
-const regional=regions.flatMap(r=>r.orders.map((name,i)=>{const [kind,attr,secondary,duration,difficulty,gold,xp]=missionKinds[i];return {id:r.id+'-ordem-'+i,name,region:r.id,kind,attr,secondary,duration:duration*(i===0?1:1+Math.floor(r.rank/3)),difficulty:difficulty+r.rank*4,gold:gold+Math.round(gold*r.rank*.22),xp:xp+r.rank*5,description:r.desc};}));
-export const huntMissions=regions.flatMap(r=>r.enemies.map(id=>{const c=creatures.find(x=>x.id===id);return {id:'hunt:'+r.id+':'+id,name:'Caçar: '+c.name,region:r.id,kind:'Caçada',attr:'FOR',secondary:'DES',duration:(c.threat<=2?300:c.threat<=4?900:c.threat<=6?3600:7200),difficulty:10+c.threat*5,gold:Math.round(c.gold*.65),xp:15+c.threat*10,quarry:c.id,description:'Uma expedição de caça. Sucesso ou êxito excepcional recupera um cadáver para reanimação.'};}));
+const regional=regions.flatMap(r=>r.orders.map((name,i)=>{const [kind,attr,secondary,duration,difficulty,gold,xp]=missionKinds[i];return {id:r.id+'-ordem-'+i,name,region:r.id,kind,attr,secondary,duration:duration*(i===0?1:1+Math.floor(r.rank/3)),difficulty:Math.round(difficulty*.55*1.46**r.rank),gold:Math.round(gold*.7*1.27**r.rank),xp:Math.round(xp*.7*1.2**r.rank),description:r.desc};}));
+export const huntMissions=regions.flatMap(r=>r.enemies.map(id=>{const c=creatures.find(x=>x.id===id);return {id:'hunt:'+r.id+':'+id,name:'Caçar: '+c.name,region:r.id,kind:'Caçada',attr:'FOR',secondary:'DES',duration:(c.threat<=2?300:c.threat<=4?900:c.threat<=6?3600:7200),difficulty:Math.round((5+c.threat*2.8)*1.48**r.rank),gold:Math.round(c.gold*.5),xp:8+c.threat*5,quarry:c.id,description:'Uma expedição de caça. Sucesso ou êxito excepcional recupera um cadáver para reanimação.'};}));
 // Ordens de manutenção pós-conquista. São propostas de gameplay, não novos fatos da lore.
 const domainRows={
  vandar:['Vigiar as criptas libertadas','SAB','DES','Mapear os sepulcros instáveis e sinalizar passagens seguras.'],
@@ -154,12 +217,12 @@ const domainRows={
 };
 export const domainMissions=regions.map(r=>{
  const [name,attr,secondary,description]=domainRows[r.id];
- return {id:'domain:'+r.id,name,region:r.id,kind:'Domínio',domain:true,attr,secondary,description,duration:1800+r.rank*600,difficulty:17+r.rank*4,gold:80+r.rank*30,xp:30+r.rank*8};
+ return {id:'domain:'+r.id,name,region:r.id,kind:'Domínio',domain:true,attr,secondary,description,duration:1800+r.rank*600,difficulty:Math.round(9*1.46**r.rank),gold:Math.round(65*1.27**r.rank),xp:Math.round(20*1.2**r.rank)};
 });
-export const missions=[...basicMissions,...regional,...huntMissions,...contractMissions,...domainMissions];
+export const missions=[...basicMissions,...regional,...huntMissions,...contractMissions.map(m=>({...m,difficulty:Math.round(m.difficulty*.55*1.35**regionRank[m.region])})),...domainMissions];
 export const upgrades=[
-{id:'altar',name:'Altar de Vínculo',icon:'🔮',description:'+2 comando por nível.',max:5,gold:200,bone:8},
-{id:'torre',name:'Torre de Vigília',icon:'🏰',description:'+1 espaço de expedição por nível.',max:3,gold:300,bone:12},
+{id:'altar',name:'Altar de Vínculo',icon:'🔮',description:'Fortalece o vínculo dos servos no combate, +3% por nível.',max:5,gold:200,bone:8},
+{id:'torre',name:'Torre de Vigília',icon:'🏰',description:'Aumenta a capacidade dos cofres territoriais e a resistência das guarnições.',max:3,gold:300,bone:12},
 {id:'cripta',name:'Cripta de Servos',icon:'⚰',description:'+1 membro por esquadrão a cada 2 níveis.',max:4,gold:250,bone:10},
 {id:'biblioteca',name:'Arquivo de Grimórios',icon:'📚',description:'+1 essência máxima de combate por nível.',max:3,gold:280,bone:10},
 {id:'forja',name:'Forja de Vértebras',icon:'⚒',description:'+1 ataque de servos por nível.',max:4,gold:220,bone:10}
@@ -194,4 +257,4 @@ export const quests=[
  ['train30','Mestre de armas dos mortos','Conclua 30 treinamentos de servos.','trained',30,350,2,120],
  ['all','A Carcaça se inclina','Domine todas as regiões.','domains',regions.length,3000,8,800]
 ].map(([id,name,desc,metric,target,gold,diamonds,xp])=>({id,name,desc,metric,target,gold,diamonds,xp}));
-export const CONFIG={diamondPrice:100,syncMinutes:60,missionSlots:2,partyLimit:3,maxUnits:200,maxCorpses:200};
+export const CONFIG={diamondPrice:100,syncMinutes:60,partyLimit:3,maxUnits:1000,maxCorpses:200};
