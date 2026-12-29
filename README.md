@@ -1,4 +1,4 @@
-# Mestre da Carcaça v0.2.5
+# Mestre da Carcaça v0.2.6
 RPG incremental de necromancia offline-first. O frontend público roda no GitHub Pages via Actions; os saves em nuvem são restritos a Pedro e Cacau.
 ## Instalação
 Leia [o guia atualizado](docs/INSTALACAO.md). Testes: `npm test` (Node 22).
@@ -10,7 +10,7 @@ Leia [o guia atualizado](docs/INSTALACAO.md). Testes: `npm test` (Node 22).
 - Não publique .clasp.json, .clasprc.json, e-mails privados, credenciais de sessão ou saves.
 - Missões cooperativas ainda não estão disponíveis; consulte docs/COOPERACAO.md.
 
-As duas URLs de implantação permanecem preenchidas. A expansão v0.2.5 usa o backend existente, sem reimplantação.
+As duas URLs de implantação permanecem preenchidas. A expansão v0.2.6 usa o backend existente, sem reimplantação.
 
 ## Expansão — A Carcaça Desperta
 18 regiões, 113 espécies, 239 expedições, 25 objetivos, 5 construções, 3 especializações territoriais e 12 minigames. [Notas e roteiro de teste](docs/EXPANSAO_V02.md).

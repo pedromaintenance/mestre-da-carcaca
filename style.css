@@ -218,3 +218,122 @@ nav button{font-size:10.5px;min-height:39px}nav span{font-size:16px;margin-botto
 @keyframes turn-recoil{0%,100%{transform:translateX(0)}30%{transform:translateX(-5px);filter:brightness(1.7)}60%{transform:translateX(3px)}}
 @media(max-width:620px){.combat-moves{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}.combat-move{padding:4px;min-height:48px;gap:4px}.move-icon{width:28px;height:29px;font-size:18px}.move-copy strong{font-size:10.5px}.move-copy small,.move-copy>span{font-size:8.5px}.combat-power-sprite{width:31px;height:31px}}
 @media(prefers-reduced-motion:reduce){.fighter-react .sprite{animation:none}.combat-delta{animation:none;opacity:1}}
+
+/* v0.2.6 — a interface reage à área útil, não ao tamanho nominal do dispositivo. */
+#app{max-width:1680px;padding:6px;padding-bottom:max(6px,env(safe-area-inset-bottom));gap:5px}
+header{min-width:0;padding:0;align-items:center;justify-content:space-between}
+.identity{min-width:0;display:flex;flex-direction:column;gap:2px}.title-line{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}.title-line h1{font-size:19px;line-height:1.15}
+.title-line small{white-space:nowrap;color:#b9bcaa}.header-links{display:flex;gap:5px;align-items:center;flex-wrap:wrap;line-height:1.2}
+#status{max-width:42%;min-height:40px;white-space:normal;overflow-wrap:anywhere;line-height:1.1}
+#hud{align-items:center;padding:5px 3px;min-width:0}#hud span{font-variant-numeric:tabular-nums;min-width:0}
+#view{min-width:0;padding:7px;overflow-anchor:none}
+#view .encounter-grid,#view .region-grid,#view .collection-grid,#view .mission-board,#view .mission-active,#view .domain-grid,#view .quest-list,#view .history-grid{grid-template-columns:repeat(var(--cols,2),minmax(0,1fr));gap:6px}
+#view .grid,#view .region-grid,#view .mission-board,#view .collection-grid,#view .domain-grid,#view .mission-active,#view .quest-list,#view .history-grid{margin:5px 0}
+.section-head{margin:2px 0 5px}.section-head h2{line-height:1.13}
+.pager{gap:8px;margin:4px 0 0}.pager button{min-width:49px;min-height:38px;line-height:1}
+nav{gap:4px}nav button{min-height:44px;padding:4px 1px}
+.subnav{margin:4px 0}.subnav button{min-height:36px;line-height:1.12}
+#view .tile{margin:0}.world-overview,.mission-layout,.battle-layout,.settings-grid,.market-grid{display:grid;gap:6px;align-items:start;min-width:0;margin:5px 0}
+.world-overview>*,.mission-layout>*,.battle-layout>*,.settings-grid>*,.market-grid>*{min-width:0;margin:0}
+.world-overview .squad-panel,.world-overview .world-banner{margin:0}
+.world-banner p{display:block;margin:3px 0;line-height:1.25}
+.team-slots{margin-top:4px;gap:4px}.team-slot{min-height:57px;gap:2px;padding:3px 2px}.team-slot .slot-sprite{width:35px;height:35px}.team-slot strong{line-height:1.13}.team-slot.vacant>span{font-size:23px}
+.artbox{min-height:97px}.artbox .sprite{width:94px;height:94px}
+.monster-card,.ritual-card,.region-tile{padding:6px;gap:4px}.monster-card .card-actions button,.corpse-card .card-actions button,.ritual-card button,.region-tile button{min-height:40px}
+.region-tile p,.ritual-card p{max-height:none;overflow:visible;line-height:1.24}
+.ritual-card>.region-icon{font-size:22px;align-self:start}
+.mission-card{min-height:92px;padding:6px;gap:4px}
+.mission-toolbar{margin:4px 0;gap:5px}.region-filter{min-height:38px;flex:1 1 auto}
+.kind-filters{margin:4px 0 5px;gap:3px}.kind-filters button{min-height:33px;line-height:1.1}
+.mission-title button{min-height:36px}.mission-detail p{margin:5px 0}
+.mission-deploy{margin:5px 0 0}.mission-deploy button,.active-order button{min-height:42px}
+.mission-layout .squad-panel{margin:0}
+.collection-summary{margin:4px 0;gap:4px}.collection-summary>div{padding:5px}
+.collection-filters{margin:4px 0}.collection-filters button{min-height:36px}
+.collection-toolbar{margin:4px 0}.collection-toolbar input{min-height:38px}
+.collection-art{min-height:82px}.collection-sprite{width:78px;height:78px}
+.collection-card .servant-statline span{font-size:10px;padding:2px}
+.domain-grid,.domain-paths{margin:5px 0}.domain-card,.domain-path{padding:6px;gap:4px}
+.domain-income,.domain-order,.domain-unlock{margin:5px 0}.domain-order button,.domain-income button,.domain-unlock button{min-height:40px}
+.market-grid{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+.market-tile{max-width:none;text-align:left}.market-tile .big-symbol{font-size:31px;line-height:1.05}.market-tile button{margin-top:auto;min-height:44px}
+.market-grid .tile:nth-child(2)::before{content:"🦴";font-size:28px;line-height:1.15}
+.quest{grid-template-columns:minmax(0,1fr);padding:6px;gap:4px;align-content:start}.quest h3{font-size:13px}.quest button{min-height:38px;width:100%;margin-top:auto}
+.history-grid{display:grid}.history-grid .log{border:1px solid var(--line);background:#202920;padding:7px;min-width:0;overflow-wrap:anywhere}
+.settings-grid{grid-template-columns:1fr}.settings-grid .tile{padding:8px}.settings-grid input{min-height:40px}.settings-grid button,.settings-grid .link-button{min-height:42px}
+.attrs{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.attrs div{padding:6px;min-width:0}
+.battle-stage{padding:5px 8px}.fighter .sprite{width:clamp(78px,15vw,143px)}.fighter{gap:2px}.fighter .bar{margin:2px 0}
+.battle-actions .combat-moves{margin-top:0}.battle-actions>.danger{min-height:40px;width:100%}
+.battle-overview .intent,.battle-overview .combat-last{margin:5px 0;padding:5px}
+.combat-move{min-height:49px}.combat-moves{gap:4px}
+.puzzle-area{padding:7px;gap:5px;margin:5px auto;max-width:560px}.puzzle-area p{margin:3px 0}.puzzle{max-width:min(320px,calc(100dvh - 265px));min-width:min(210px,100%)}.puzzle button{min-height:41px}.puzzle-area .moves button{min-height:44px}
+.selection-dialog .choice-head button,.collection-dialog .choice-head button{min-height:40px}
+.candidate{min-height:75px}.choose-region{min-height:64px}
+@media(min-width:621px){
+ #app{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto}
+ #view,nav{grid-column:1/-1}
+ header{gap:10px}#hud{height:100%}nav button{display:flex;gap:6px;align-items:center;justify-content:center;min-height:42px;font-size:12px}nav span{margin:0}
+ .world-overview{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:stretch}.squad-panel{display:flex;flex-direction:column;justify-content:center}
+ .mission-layout,.battle-layout{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+ .mission-layout .mission-detail{margin:0}.deploy-panel{min-width:0}
+ .settings-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.settings-grid .tile:nth-child(2){grid-row:span 3}
+ .attrs{grid-template-columns:repeat(6,minmax(0,1fr))}.settings-grid .attrs{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .market-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .quest{min-height:101px;display:flex;flex-direction:column;align-items:stretch}
+ .battle-actions .combat-moves{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .puzzle{max-width:min(350px,calc(100dvh - 200px))}
+ .selection-dialog{width:min(890px,calc(100vw - 18px))}.choice-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(min-width:1000px){
+ .title-line h1{font-size:23px}.identity{flex-direction:row;align-items:center;gap:12px}.header-links{gap:4px}
+ .world-overview{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.world-banner{display:flex;flex-direction:column;justify-content:center}
+ .collection-summary{grid-template-columns:repeat(3,minmax(0,1fr))}.collection-summary>div{flex-direction:row;justify-content:start;align-items:center;gap:8px}
+ .collection-summary .bar{flex:1}.collection-summary strong{font-size:16px}
+ .settings-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.settings-grid .tile:nth-child(2){grid-column:span 2;grid-row:span 2}
+ .battle-layout{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}
+ .battle-stage .fighter .sprite{width:140px}
+}
+@media(max-width:620px){
+ .title-line h1{font-size:17px}.title-line small{font-size:9px!important}
+ #view{padding:5px}#app{padding-left:4px;padding-right:4px;gap:4px}
+ nav button{font-size:10px}.subnav button{font-size:11px}
+ .mission-metrics{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .mission-metrics strong{font-size:10.5px}.mission-metrics>div{padding:4px}.mission-metrics small{font-size:9px}
+ .team-slot small{font-size:9.5px}.team-slot strong{font-size:10px}.team-slot{min-height:58px}
+ .collection-card .servant-statline span{font-size:9.5px;padding:1px}
+ .quest h3{font-size:12px}.quest small{font-size:10px}.quest .reward{font-size:10px}
+ .kind-filters{grid-template-columns:repeat(5,minmax(0,1fr))}.kind-filters button{font-size:9px;min-height:35px}
+ .puzzle{max-width:min(290px,calc(100dvh - 245px))}
+ .choice-grid{grid-template-columns:1fr}.choice-regions{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .candidate{min-height:67px}
+ .combat-moves{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:365px){
+ .mission-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .title-line{gap:3px}.title-line h1{font-size:16px}
+ .kind-filters{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(max-width:620px) and (max-height:700px){
+ .world-banner p{font-size:10px}.artbox{min-height:72px}.artbox .sprite{width:69px;height:69px}
+ .collection-art{min-height:65px}.collection-sprite{width:62px;height:62px}
+ .fighter .sprite{max-width:75px}.battle-actions .combat-move{min-height:44px}
+ .squad-panel{padding:5px}.team-slot{min-height:53px}.team-slot .slot-sprite{width:28px;height:28px}
+ .candidate{min-height:60px}
+}
+@media(max-height:500px) and (min-width:621px){
+ .fighter .sprite{max-width:80px}.battle-stage .fighter .sprite{width:80px}
+ .puzzle{max-width:210px}.puzzle-area{margin:2px auto}
+}
+.crypt-status button{margin-top:auto;min-height:44px}
+.market-grid .crypt-status{grid-column:1/-1}
+.market-grid .crypt-status{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center}
+.market-grid .crypt-status p{grid-column:2}.market-grid .crypt-status button{grid-column:3;grid-row:1/4}
+.domain-dashboard{display:grid;gap:6px;align-items:start;margin:5px 0}.domain-dashboard>*{margin:0;min-width:0}
+@media(min-width:621px){
+ .market-grid .crypt-status{display:flex;grid-column:auto}
+ .domain-dashboard{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ .domain-dashboard>.domain-hero,.domain-dashboard>.domain-paths,.domain-dashboard>.section-head,.domain-dashboard>small{grid-column:1/-1}
+ .domain-dashboard>.domain-income:first-of-type{grid-column:1/-1}
+ .domain-dashboard>.domain-unlock{grid-column:1/-1}
+}
+@media(max-width:365px){.market-grid .crypt-status{grid-template-columns:auto minmax(0,1fr)}.market-grid .crypt-status button{grid-column:1/-1;grid-row:auto}}

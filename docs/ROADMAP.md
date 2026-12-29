@@ -58,3 +58,10 @@
 - Combate com cartões de habilidade, essência, descrição e animações de variação real de PV em turnos não finais. Popups de recompensa mantidos.
 - Cache PWA atualizado, schema 1 preservado, 55 testes. Balanceamento inicial sujeito a experiência real.
 - Próximo: estações interativas na cripta, habilidades individuais por espécie (sem multiplicar bônus indefinidamente), expedições militares com guarnições/defesas, novos minigames vinculados aos territórios e cooperação de dois perfis com salvamento seguro.
+
+## v0.2.6 — Interface de campanha compacta
+- Grades dimensionadas por largura e altura úteis: atlas, encontros, domínios, acervo, missões, rituais, construções, objetivos e histórico. Caso a grade ultrapasse a área útil, recalcula a paginação retirando uma linha completa; sempre conserva pelo menos uma linha.
+- PC: cabeçalho/HUD na mesma faixa, maior largura útil, grupo regional e equipe lado a lado, expedição e preparação em colunas, batalha e ações em painéis, configurações e cripta compactas.
+- Celular: dois cartões por linha na maioria dos catálogos, cronômetros em largura integral, alvos de toque preservados, métricas compactas e sem cortar descrições. Telas excepcionais (paisagem baixa, ficha extensa, configurações) mantêm rolagem interna em vez de esconder ações.
+- Mantidos os cantos de 2px, o equilíbrio, contratos, progressão, o save e o backend. Cache PWA com o novo módulo de layout.
+- Próximo: estações interativas da cripta, catálogo de habilidades por espécie, guarnições e rituais territoriais, com cooperação em fase posterior.

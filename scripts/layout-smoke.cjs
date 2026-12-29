@@ -1,0 +1,23 @@
+const {chromium}=require('playwright');
+(async()=>{let failures=0;const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
+for(const [w,h] of [[360,640],[390,844],[412,915],[768,1024],[1366,768],[1920,1080],[844,390]]){
+ const ctx=await browser.newContext({viewport:{width:w,height:h},isMobile:w<621,hasTouch:w<621,deviceScaleFactor:1});const p=await ctx.newPage();let errors=[];
+ p.on('pageerror', e=>errors.push(e.message));await p.goto('http://127.0.0.1:8080/oficina/jogar.html?teste=1');await p.locator('[data-nav="world"]').waitFor();
+ const out={};
+ const nav=async(id)=>{await p.locator('[data-nav="'+id+'"]').click()};
+ const action=async(a,id)=>{let l=p.locator('[data-action="'+a+'"]'+(id===undefined?'':'[data-id="'+id+'"]')+':enabled').first();await l.click({timeout:2500});};
+ const measure=async(name)=>{out[name]=await p.evaluate(()=>{const v=document.querySelector('#view'),grid=v.querySelector('.encounter-grid,.region-grid,.domain-grid,.collection-grid,.mission-board,.quest-list,.history-grid,.mission-active');return [Math.max(0,v.scrollHeight-v.clientHeight),Math.max(0,v.scrollWidth-v.clientWidth),grid?.children.length||0,grid?getComputedStyle(grid).gridTemplateColumns.split(' ').length:0]});};
+ try{
+ await measure('atlas');await action('worldMode','domains');await measure('domains');await action('domainDetail');await measure('domain-detail');await action('domainBack');await action('worldMode','encounters');await measure('encounters');
+ await nav('army');await measure('servants');await action('armyMode','collection');await measure('bestiary');await action('armyMode','corpses');await measure('corpses');
+ await nav('missions');await measure('missions');await action('selectMission');await measure('mission-detail');await action('partySlot');const dlg=p.locator('dialog[open]');out.choice=await dlg.evaluate(el=>[el.scrollHeight-el.clientHeight,el.scrollWidth-el.clientWidth,el.querySelectorAll('.candidate').length]);await action('chooseActor','hero');await measure('party-selected');await action('missionMode','active');await measure('active');
+ await nav('games');await measure('rituals');await action('ritualChoose');await action('chooseActor','hero');await p.locator('.puzzle-area').waitFor();await measure('ritual-play');await action('gameAbandon');await p.locator('.games-grid').waitFor();if(await p.locator('dialog[open]').count())await p.locator('dialog[open] button').last().click();
+ await nav('base');await measure('market');await action('baseMode','build');await measure('build');
+ await nav('log');await measure('quests');await action('logMode','history');await measure('history');await action('logMode','avatar');await measure('avatar');await nav('settings');await measure('settings');
+ await nav('world');await action('battle');await p.locator('.battle-stage').waitFor();await measure('battle');
+ if(w===390||w===1366){await p.screenshot({path:'/tmp/mc-battle-'+w+'.png'});}
+ await action('strike','attack');
+ }catch(e){errors.push(String(e).slice(0,500));}
+ for(const [name,metric] of Object.entries(out))if(metric[1]>2)errors.push(name+': horizontal overflow '+metric[1]);if(errors.length)failures++;console.log(JSON.stringify({w,h,out,errors}));await ctx.close();
+}
+await browser.close();if(failures)process.exitCode=1;})().catch(e=>{console.error(e);process.exit(1)});

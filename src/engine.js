@@ -1,7 +1,7 @@
-import {ATTR,creatures,regions,missions,CONFIG,profiles,quests,upgrades,servantPowers} from './data.js?v=0.2.5';
-import {games,newGame,playGame,dayKey} from './minigames.js?v=0.2.5';
-import {domainPaths,domainState,domainCost,tributeYield,domainChanceBonus,domainDeveloped,DOMAIN_MAX} from './domains.js?v=0.2.5';
-import {migrateCollection,collectionStats} from './collection.js?v=0.2.5';
+import {ATTR,creatures,regions,missions,CONFIG,profiles,quests,upgrades,servantPowers} from './data.js?v=0.2.6';
+import {games,newGame,playGame,dayKey} from './minigames.js?v=0.2.6';
+import {domainPaths,domainState,domainCost,tributeYield,domainChanceBonus,domainDeveloped,DOMAIN_MAX} from './domains.js?v=0.2.6';
+import {migrateCollection,collectionStats} from './collection.js?v=0.2.6';
 export const uid=()=>globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2);
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 const find=(arr,id)=>arr.find(x=>x.id===id);

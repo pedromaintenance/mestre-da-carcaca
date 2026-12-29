@@ -1,6 +1,6 @@
 // Desenvolvimento regional: um investimento permanente por região, com teto fixo.
 // O ganho só existe nas regiões conquistadas e não altera atributos do Avatar.
-import {regions} from './data.js?v=0.2.5';
+import {regions} from './data.js?v=0.2.6';
 export const DOMAIN_MAX=3;
 export const domainPaths=[
  {id:'coffer',icon:'🪙',name:'Cofre tributário',description:'Aumenta o ouro recebido no tributo diário.',effect:n=>'+'+(n*20)+'% ouro de tributo'},
