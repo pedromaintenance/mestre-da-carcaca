@@ -20,3 +20,5 @@
 - Backend 0.1.5: escopo de identidade explícito e página de concessão de consentimento Google; sessão só criada com identidade ativa e efetiva verificadas. Teste real pendente.
 
 - Oficina v0.1: editor procedural, PNG LPC importável, 15 fichas de referência, arena isolada e exportação local. Próximo: curadoria visual e combate de esquadrão no jogo principal.
+
+- Oficina v0.2: 81 referências, anatomias raster originais (32 + legado), 20 paletas, 6 camadas, galeria, ficha de jogo, variantes e biblioteca persistente IndexedDB. Arena com testes de atributos, resistências e habilidades. Próximo: catalogar animações, importação de pacote no motor principal e combate de esquadrão.

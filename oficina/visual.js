@@ -18,7 +18,7 @@ export function makeMask(family,horns){
  return arr;
 }
 export function renderMonster(canvas,opts){
- const ctx=canvas.getContext('2d'),rng=randomSeed(opts.seed),palette=palettes[opts.palette]||palettes.osso;
+ const ctx=canvas.getContext('2d'),rng=randomSeed(opts.seed),palette=palettes[opts.palette]||opts.colors||palettes.osso;
  canvas.width=24;canvas.height=24;ctx.imageSmoothingEnabled=false;
  const m=new window.psg.Mask(makeMask(opts.family,opts.horns),12,24,true,false);
  const s=new window.psg.Sprite(m,{colored:true,random:rng,edgeBrightness:.24,brightnessNoise:.3});ctx.drawImage(s.canvas,0,0);

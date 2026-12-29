@@ -1,0 +1,24 @@
+import {visualConfig} from './anatomia.js';
+export const ATTR=['FOR','DES','CON','INT','SAB','CAR'];
+export const DMG=['físico','cortante','perfurante','fogo','gelo','relâmpago','veneno','necrótico','radiante','psíquico','ácido'];
+export const EFFECTS=['dano','dano e fraqueza','dreno','proteção','controle','cura','sangramento','veneno','atordoamento','medo','escudo','provocação'];
+export const ROLES=['atacante','defensor','controlador','suporte','explorador','chefe','não combatente'];
+const n=(x,lo,hi,def)=>Number.isFinite(Number(x))&&x!==''?Math.max(lo,Math.min(hi,Math.round(Number(x)))):def;
+const str=(x,limit=300)=>typeof x==='string'?x.slice(0,limit):'';
+const png=x=>typeof x==='string'&&x.length<=1500000&&/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(x)?x:null;
+export function normalizeDraft(d={},newId){
+ const old=d.schema===1||!d.visual, id=str(d.id||newId||d.sourceId,200);
+ if(!id)throw Error('Rascunho sem identificador.');
+ const visual=visualConfig(old?{...d,anatomy:'abstrato',legacyFamily:d.family,crest:d.horns?'horns':'none',eyes:d.eyes===false?'none':'pair'}:d.visual);
+ const sourceId=str(d.sourceId||id,200);
+ const attributes=Object.fromEntries(ATTR.map(k=>[k,n(d.attributes?.[k],1,60,10)]));
+ const abilities=(Array.isArray(d.abilities)?d.abilities:[]).slice(0,12).map(a=>({name:str(a.name,100),description:str(a.description,600),effect:EFFECTS.includes(a.effect)?a.effect:'dano',element:DMG.includes(a.element)?a.element:'físico',power:n(a.power,0,100,8),cost:n(a.cost,0,10,0),cooldown:n(a.cooldown,0,9,0)}));
+ if(!abilities.length)abilities.push({name:str(d.move||'Investida',100),description:'',effect:'dano',element:'físico',power:8,cost:0,cooldown:0});
+ return {schema:2,id,sourceId,name:str(d.name,120)||'Criatura sem nome',visual,attributes,abilities,hp:n(d.hp,1,9999,45),defense:n(d.defense,5,35,12),tier:n(d.tier,1,5,2),role:ROLES.includes(d.role)?d.role:'atacante',rarity:['comum','incomum','raro','épico','lendário'].includes(d.rarity)?d.rarity:'comum',reanimation:['cadáver','ritual especial','não reanimável'].includes(d.reanimation)?d.reanimation:'cadáver',habitat:str(d.habitat,200),resistances:Array.isArray(d.resistances)?[...new Set(d.resistances.filter(x=>DMG.includes(x)))]:[],weaknesses:Array.isArray(d.weaknesses)?[...new Set(d.weaknesses.filter(x=>DMG.includes(x)))]:[],description:str(d.description,1500),power:str(d.power,40)||'hex',move:str(d.move,300)||abilities[0].name,frame:n(d.frame,8,256,64),column:n(d.column,0,1000,0),row:n(d.row,0,1000,0),credits:str(d.credits,12000),importData:png(d.importData),sprite:png(d.sprite),reference:str(d.reference,250)||null,status:d.status==='ready'?'ready':'draft'};
+}
+export function readyErrors(d){const errors=[];if(!d.name.trim()||d.name==='Criatura sem nome')errors.push('nome');if(!d.abilities.some(x=>x.name.trim())&&d.role!=='não combatente')errors.push('habilidade');if(d.importData&&!d.credits.trim())errors.push('créditos');if(!d.sprite)errors.push('sprite');if(d.resistances.some(x=>d.weaknesses.includes(x)))errors.push('resistência e fraqueza repetidas');return errors}
+export function makeBundle(records){const entries=records.map(x=>normalizeDraft(x));if(entries.some(x=>x.importData&&!x.credits.trim()))throw Error('Há sprites importados sem créditos. Complete esses registros antes de exportar.');return {schema:2,kind:'mestre-carcaca-monster-library',exportedAt:new Date().toISOString(),creatures:entries}}
+export function parseBundle(raw){const data=typeof raw==='string'?JSON.parse(raw):raw;const arr=Array.isArray(data)?data:Array.isArray(data?.creatures)?data.creatures:[data];if(!arr.length||arr.length>2000||arr.some(d=>!d||![1,2].includes(d.schema)||typeof d.name!=='string'||!d.name.trim()||typeof(d.id||d.sourceId)!=='string'))throw Error('Arquivo de biblioteca inválido.');const result=arr.map(x=>normalizeDraft(x)).map(x=>x.status==='ready'&&readyErrors(x).length?{...x,status:'draft'}:x);if(new Set(result.map(x=>x.id)).size!==result.length)throw Error('Identificadores duplicados no arquivo.');return result}
+export function openLibrary(){
+ return new Promise((resolve,reject)=>{const req=indexedDB.open('mc-workshop-library',1);req.onupgradeneeded=()=>{req.result.createObjectStore('drafts',{keyPath:'id'})};req.onerror=()=>reject(req.error);req.onsuccess=()=>{const db=req.result;const op=(mode,run)=>new Promise((yes,no)=>{const tx=db.transaction('drafts',mode),store=tx.objectStore('drafts');let result;tx.oncomplete=()=>yes(result);tx.onerror=()=>no(tx.error);tx.onabort=()=>no(tx.error||Error('Transação cancelada.'));run(store,x=>{result=x})});resolve({all:()=>op('readonly',(s,set)=>{const r=s.getAll();r.onsuccess=()=>set(r.result)}),put:d=>op('readwrite',s=>s.put(d)),putAll:ds=>op('readwrite',s=>ds.forEach(d=>s.put(d))),remove:id=>op('readwrite',s=>s.delete(id))})}})
+}

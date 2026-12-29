@@ -1,0 +1,12 @@
+import data137 from './bestiario/ciclo137.js';
+import data139 from './bestiario/ciclo139.js';
+import data136 from './bestiario/ciclo136.js';
+import data133 from './bestiario/ciclo133.js';
+import data135 from './bestiario/ciclo135.js';
+import data138 from './bestiario/ciclo138.js';
+import data132 from './bestiario/ciclo132.js';
+import data141 from './bestiario/ciclo141.js';
+import data134 from './bestiario/ciclo134.js';
+import data140 from './bestiario/ciclo140.js';
+import data131 from './bestiario/ciclo131.js';
+export const expandedCatalog=[...data137,...data139,...data136,...data133,...data135,...data138,...data132,...data141,...data134,...data140,...data131];
