@@ -1,3 +1,4 @@
+import {contractMissions} from './contracts.js?v=0.2.4';
 import {expandedCatalog} from '../oficina/expanded-catalog.js';
 export const ATTR=['FOR','DES','CON','INT','SAB','CAR'];
 const legacyCreatures=[
@@ -120,7 +121,7 @@ const basicMissions=[
 const missionKinds=[['Reconhecimento','DES','SAB',120,11,28,12],['Coleta','FOR','CON',600,15,60,24],['Apoio','CAR','DES',1800,19,115,38],['Investigação','INT','SAB',3600,23,180,55],['Incursão','CON','FOR',14400,31,360,95]];
 const regional=regions.flatMap(r=>r.orders.map((name,i)=>{const [kind,attr,secondary,duration,difficulty,gold,xp]=missionKinds[i];return {id:r.id+'-ordem-'+i,name,region:r.id,kind,attr,secondary,duration:duration*(i===0?1:1+Math.floor(r.rank/3)),difficulty:difficulty+r.rank*4,gold:gold+Math.round(gold*r.rank*.22),xp:xp+r.rank*5,description:r.desc};}));
 export const huntMissions=regions.flatMap(r=>r.enemies.map(id=>{const c=creatures.find(x=>x.id===id);return {id:'hunt:'+r.id+':'+id,name:'Caçar: '+c.name,region:r.id,kind:'Caçada',attr:'FOR',secondary:'DES',duration:(c.threat<=2?300:c.threat<=4?900:c.threat<=6?3600:7200),difficulty:10+c.threat*5,gold:Math.round(c.gold*.65),xp:15+c.threat*10,quarry:c.id,description:'Uma expedição de caça. Sucesso ou êxito excepcional recupera um cadáver para reanimação.'};}));
-export const missions=[...basicMissions,...regional,...huntMissions];
+export const missions=[...basicMissions,...regional,...huntMissions,...contractMissions];
 export const upgrades=[
 {id:'altar',name:'Altar de Vínculo',icon:'🔮',description:'+2 comando por nível.',max:5,gold:200,bone:8},
 {id:'torre',name:'Torre de Vigília',icon:'🏰',description:'+1 espaço de expedição por nível.',max:3,gold:300,bone:12},

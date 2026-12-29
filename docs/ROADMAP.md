@@ -42,3 +42,10 @@
 - Ícones, revelação escalonada, ganhos efetivos (ouro, diamantes, XP, matéria óssea, cadáveres e XP dos servos) e marcos de nível/região. Diferencia sucesso excepcional, parcial e fracasso; treino sem prêmio não inventa ganhos.
 - Interface responsiva, diálogo nativo com foco, Escape e botão Continuar. Respeita a preferência de movimento reduzido. Exibição somente após persistir o resultado, sem modificar economia, schema ou backend.
 - Próximo: animação de golpes e estados, poderes exclusivos, eventos narrativos e exploração.
+
+## v0.2.4 — Quadro de expedições e esquadrões
+- Interface de jogo: cartões paginados de missão, filtros em botões, seleção de região por cartões e tela de detalhes com vagas +. Necromante, servo recomendado pelo peso dos atributos, último uso e demais recentes; elegibilidade real, capacidade de comando e troca/remoção de cada vaga.
+- Uso recente registrado no início de missão, combate ou ritual, persistente por servo no save. Recupera histórico ainda presente nos saves antigos. Seleção de participante de ritual e servos de combate utiliza a mesma oficina de cartões.
+- Tipografia compacta, cantos de até 2px nos painéis, cartões e controles do jogo, com áreas de toque preservadas.
+- 12 contratos de campo em 3 cadeias, totalizando 221 missões. Adaptações originais dos encontros propostos nos ciclos 139, 140 e 141 do repositório Monstros Carcaça. Êxito desbloqueia a etapa seguinte; parcial/fracasso permite tentar novamente. Nenhuma canonização.
+- Próximo: poderes exclusivos, combate visual, mais contratos dialogados, melhorias de navegação do Atlas e cooperação.

@@ -1,0 +1,7 @@
+# Contratos de campo
+São adaptações jogáveis, não alterações do cânone de Monstros Carcaça. Referências consultadas diretamente no repositório pedromaintenance/monstros-carcaca:
+- [Ciclo 139 — O que vive nas costelas de Golzdov](https://github.com/pedromaintenance/monstros-carcaca/blob/main/docs/BESTIARIO_COSTELAS_GOLZDOV_CICLO139.md) — blob 516a4b5a3370461be73149340868d34e0f748fdc.
+- [Ciclo 140 — Os monstros que trabalham nas ruínas](https://github.com/pedromaintenance/monstros-carcaca/blob/main/docs/BESTIARIO_MONSTROS_TRABALHAM_RUINAS_CICLO140.md) — blob 4049e3717a39ced7a0e38989d524869798fda18f.
+- [Ciclo 141 — As margens que devolvem os mortos](https://github.com/pedromaintenance/monstros-carcaca/blob/main/docs/BESTIARIO_MARGENS_DEVOLVEM_MORTOS_CICLO141.md) — blob 1a676be65665d0ba1db303854657fa8b62b3361c.
+- [Ecologia do Arquivo dos Mortos Afogados](https://github.com/pedromaintenance/monstros-carcaca/blob/main/docs/ECOLOGIA_ARQUIVO_DOS_MORTOS_AFOGADOS.md) — consultado para preservar a separação entre a Foz, Abismo e Mar de Sangue; sem transplantar criaturas.
+Cada cadeia tem quatro ordens temporizadas. A primeira exige somente a região aberta. Cada etapa seguinte exige vitória/sucesso na anterior e região aberta. Um contrato não pode ser duplicado em andamento nem repetido depois de sucesso. Sucesso parcial ou fracasso permite nova tentativa. As três cadeias usam o mesmo motor de chance, atributos, tempo e recompensas; seus números são provisórios para balanceamento do videogame, não estatísticas da mesa.

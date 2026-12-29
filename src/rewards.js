@@ -1,8 +1,8 @@
 // Resultado de uma ação já salva. Somente apresenta diferenças reais do estado;
 // não concede recompensas, não modifica o save e não depende da conexão.
-import {creatures,regions,missions,quests,upgrades} from './data.js?v=0.2.3';
-import {level,conquered,regionOpen} from './engine.js?v=0.2.3';
-import {games} from './minigames.js?v=0.2.3';
+import {creatures,regions,missions,quests,upgrades} from './data.js?v=0.2.4';
+import {level,conquered,regionOpen,missionStatus} from './engine.js?v=0.2.4';
+import {games} from './minigames.js?v=0.2.4';
 const find=(list,id)=>list.find(x=>x.id===id);
 const number=n=>Number(n).toLocaleString('pt-BR');
 
@@ -73,6 +73,7 @@ export function rewardSummary(before,after,action){
  add('corpses','⚰','Cadáver recuperado',corpses.length,corpses.map(c=>find(creatures,c.species)?.name).join(', '));
  add('servants','☠','Novo servo',after.units.length-before.units.length);
  const milestones=[];
+ if(type==='claim'){const m=find(missions,before.missions.find(x=>x.id===id)?.template);if(m?.chain&&after.progress.contracts?.[m.id]&&!before.progress.contracts?.[m.id]){milestones.push(m.step===m.steps?'Contrato concluído: '+m.chainName:'Etapa '+m.step+'/'+m.steps+' concluída: '+m.chainName);const unlocked=missions.find(x=>x.prerequisite===m.id);if(unlocked&&missionStatus(after,unlocked)==='open')milestones.push('Nova missão: '+unlocked.name);}}
  if(level(after)>level(before))milestones.push('Nível '+level(after)+' alcançado!');
  for(const r of regions){
   if(conquered(after,r.id)&&!conquered(before,r.id))milestones.push('Região conquistada: '+r.name);
