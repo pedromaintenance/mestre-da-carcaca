@@ -1,7 +1,7 @@
 import {ATTR,creatures,regions,missions,CONFIG} from './data.js';
 import {fresh,validate,stats,level,capacity,busy,available,nowFor,chance,regionOpen,act,uid,unitStats} from './engine.js';
 import {load,save,loadProfile,loadLegacy,loadEndpoint,setEndpoint,setActive} from './storage.js';
-import {api,startLogin,finishLogin,validEndpoint} from './sync.js';
+import {api,startLogin,finishLogin,validEndpoint,fillEndpoints} from './sync.js';
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const C=id=>creatures.find(c=>c.id===id),M=id=>missions.find(m=>m.id===id),R=id=>regions.find(r=>r.id===id);
 const tabs=[['world','🗺️','Explorar'],['army','💀','Exército'],['missions','📜','Missões'],['market','💎','Mercado'],['log','📖','Crônica'],['settings','⚙️','Ajustes']];
@@ -88,7 +88,7 @@ document.addEventListener('change',async e=>{
  if(e.target.id==='missionChoice'){missionId=e.target.value;render();}
  if(e.target.id==='importFile'&&e.target.files[0]){try{const game=JSON.parse(await e.target.files[0].text());if(!validate(game)||game.playerId!==state().playerId)throw Error('Save inválido ou de outro jogador.');if(!confirm('Substituir o save local?'))return;game.seq=Math.max(game.seq,state().seq)+1;record.game=game;record.pending=null;await persist();notice('Backup importado.');render();}catch(err){notice(err.message);}}
 });
-function localRecord(){const game=fresh();game.playerId='local';game.name='Necromante';return {game,profile:{id:'local',name:'Necromante'},settings:{url:'',loginUrl:'',token:''},rev:0,syncedSeq:-1,lastSync:0,pending:null};}
+function localRecord(){const game=fresh();game.playerId='local';game.name='Necromante';return {game,profile:{id:'local',name:'Necromante'},settings:fillEndpoints({token:''}),rev:0,syncedSeq:-1,lastSync:0,pending:null};}
 async function init(){
  try{
  if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{offlineReady=true;if(tab==='settings')render();}).catch(e=>notice('Cache offline não instalado: '+e.message));
@@ -110,8 +110,8 @@ async function init(){
  record=await load();
  if(!record||!validate(record.game)||!record.profile||record.profile.id!==record.game.playerId||(record.game.playerId!=='local'&&!record.settings.token)){record=await loadProfile('local')||localRecord();await persist();await setActive('local');}
  }
- render();if(!isLocal()&&navigator.onLine)synchronize();
- }catch(e){authError=e.message;notice(e.message);try{record=await loadProfile('local')||localRecord();await persist();await setActive('local');}catch(err){record=null;}render();}
+ record.settings=fillEndpoints(record.settings);await persist();render();if(!isLocal()&&navigator.onLine)synchronize();
+ }catch(e){authError=e.message;notice(e.message);try{record=await loadProfile('local')||localRecord();record.settings=fillEndpoints(record.settings);await persist();await setActive('local');}catch(err){record=null;}render();}
 }
 window.addEventListener('online',()=>{render();if(record&&!isLocal())synchronize(true);});window.addEventListener('offline',render);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!locked){render();if(record&&!isLocal())synchronize();}});
 setInterval(()=>{if(!record||locked)return;if(tab==='missions'){document.querySelectorAll('[data-timer]').forEach(el=>{let remaining=+el.dataset.timer-nowFor(state(),clock());el.textContent=txtTime(remaining);if(remaining<=0){const b=el.parentElement.querySelector('[data-action="claim"]');if(b)b.disabled=false;}});}if(!isLocal()&&navigator.onLine&&Date.now()-record.lastSync>=CONFIG.syncMinutes*60000&&Date.now()-(record.lastAttempt||0)>60000){record.lastAttempt=Date.now();synchronize();}},1000);

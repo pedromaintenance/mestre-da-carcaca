@@ -1,3 +1,11 @@
+// Public deployment addresses; no credentials are stored in the repository.
+export const DEFAULT_ENDPOINTS=Object.freeze({
+ url:'https://script.google.com/macros/s/AKfycbwa-tlvmcTj7nBozQCPsaKhSpTxFNM-5Irb0A6FvuX-AS4eoG3GkAd7NF95oEb0ER3RSw/exec',
+ loginUrl:'https://script.google.com/macros/s/AKfycbyepJDeQAtg68lAE7C0wI0I4s9jPGl1VkAs_eoGOSRcL610ppZMYNziDPnoX-LFUNIV0g/exec'
+});
+export function fillEndpoints(settings={}){
+ return {...settings,url:settings.url||DEFAULT_ENDPOINTS.url,loginUrl:settings.loginUrl||DEFAULT_ENDPOINTS.loginUrl};
+}
 export function validEndpoint(url){return /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(url);}
 export async function api(settings,payload){
  if(!validEndpoint(settings.url))throw Error('Informe o URL /exec do backend.');

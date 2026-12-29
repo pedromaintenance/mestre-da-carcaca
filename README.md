@@ -1,4 +1,4 @@
-# Mestre da Carcaça v0.1.2
+# Mestre da Carcaça v0.1.3
 RPG incremental de necromancia offline-first. O frontend público roda no GitHub Pages via Actions; os saves em nuvem são restritos a Pedro e Cacau.
 ## Instalação
 Leia [o guia atualizado](docs/INSTALACAO.md). Testes: `npm test` (Node 22).
@@ -9,3 +9,5 @@ Leia [o guia atualizado](docs/INSTALACAO.md). Testes: `npm test` (Node 22).
 - IndexedDB por perfil, saves separados, integração de XP individual. Revogação não apaga progresso já baixado em dispositivo offline.
 - Não publique .clasp.json, .clasprc.json, e-mails privados, credenciais de sessão ou saves.
 - Missões cooperativas ainda não estão disponíveis; consulte docs/COOPERACAO.md.
+
+As duas URLs de implantação já vêm preenchidas na v0.1.3. O backend v0.1.2 não precisa ser reimplantado para esta atualização do frontend.
