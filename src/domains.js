@@ -1,6 +1,6 @@
 // Desenvolvimento regional: um investimento permanente por região, com teto fixo.
 // O ganho só existe nas regiões conquistadas e não altera atributos do Avatar.
-import {regions} from './data.js?v=0.4.0';
+import {regions} from './data.js?v=0.4.1';
 export const DOMAIN_MAX=3;
 export const domainPaths=[
  {id:'coffer',icon:'🪙',name:'Cofre tributário',description:'Aumenta o ouro recebido no tributo diário.',effect:n=>'+'+(n*20)+'% ouro de tributo'},
@@ -8,7 +8,7 @@ export const domainPaths=[
  {id:'watch',icon:'⚑',name:'Posto de vigília',description:'Melhora a chance das expedições desta região.',effect:n=>'+'+(n*4)+' p.p. de chance regional'}
 ];
 const region=id=>regions.find(r=>r.id===id);
-import {isConquered} from './balance.js?v=0.4.0';
+import {isConquered} from './balance.js?v=0.4.1';
 export const isDomain=isConquered;
 export function domainState(s,id){
  const d=s.domains?.[id];

@@ -1,4 +1,4 @@
-# Mestre da Carcaça v0.4.0
+# Mestre da Carcaça v0.4.1
 RPG incremental de necromancia offline-first. O frontend público roda no GitHub Pages via Actions; os saves em nuvem são restritos a Pedro e Cacau.
 ## Instalação
 Leia [o guia atualizado](docs/INSTALACAO.md). Testes: `npm test` (Node 22).
@@ -49,3 +49,10 @@ Em Mundo → Locais, use Meus assentamentos e Assaltos para encontrar domínios 
 - Ebulição: +1 atributo, custo de ossos ceil(4 + atributo-base/5 + nível/2 + 3*(n+1)^1,5), essência 1 + floor(n/4), n = ebulições anteriores do atributo.
 - Reconstituição: recupera todos os PV do servo por ceil(PV faltante/6) ossos e 1 + floor((PV faltante-1)/30) essência. Destilação: quatro ossos por ponto de essência restaurado.
 - Saves antigos são compatíveis, sem alteração no backend. Partidas autônomas antigas não concluídas são encerradas, mantendo conquistas e recompensas já obtidas.
+
+### v0.4.1 — A grande Crônica
+- 636 objetivos permanentes (28 antigos preservados + 608 novos) em nove categorias: combate, bestiário, legião, expedições, exploração, assentamentos, alquimia, cripta/domínios e Avatar.
+- Metas escalonadas, checklists das 20 regiões, recompensa única por objetivo, ossos em algumas metas, progresso concreto e novos contadores persistentes.
+- Filtros por categoria/estado, pesquisa, destaque de objetivos prontos, contador na navegação e coleta individual ou coletiva das conquistas visíveis. Rolagem vertical, cartões compactos em desktop/mobile.
+- Saves antigos recuperam somente evidências disponíveis: conquistas anteriores, atributos, exército, eventos, histórico de missões/rituais ainda guardado e último ataque de cada assentamento. Contadores específicos passam a registrar toda atividade futura; não repetem a migração.
+- Recompensas novas moderadas por esforço (608 objetivos somam 24.382 ouro, 30 diamantes, 7.727 XP e 252 ossos ao longo da campanha completa). Os prêmios anteriores não foram alterados.

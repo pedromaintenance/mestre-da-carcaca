@@ -1,7 +1,8 @@
+import {bumpChronicle} from './chronicle.js?v=0.4.1';
 // Assentamentos, produção, assaltos e incursões defensivas. Simulação discreta e idempotente.
-import {localities,localityById} from './exploration-data.js?v=0.4.0';
-import {regions} from './data.js?v=0.4.0';
-import {resourceDefs,actorFor,actorPower,combatOrderPower,oddsCurve,healthy,wear,cap} from './balance.js?v=0.4.0';
+import {localities,localityById} from './exploration-data.js?v=0.4.1';
+import {regions} from './data.js?v=0.4.1';
+import {resourceDefs,actorFor,actorPower,combatOrderPower,oddsCurve,healthy,wear,cap} from './balance.js?v=0.4.1';
 const H=3600000,raidInterval=12*H;
 const keys=['gold',...resourceDefs.map(r=>r.id)];
 const nat=n=>Number.isSafeInteger(n)&&n>=0;
@@ -50,7 +51,7 @@ export function updateTerritory(s,now,log){
    const strength=raidStrength(id),defense=defenseStrength(s,d),won=defense>=strength,lost=blank();
    if(!won)for(const k of keys){lost[k]=Math.floor(d.stock[k]*.45);d.stock[k]-=lost[k];}
    for(const x of d.guards.filter(x=>healthy(s,x)))wear(s,x,Math.max(1,Math.ceil(strength/Math.max(1,d.guards.length)*(won?.20:.55))),0);
-   d.lastRaid={at:now,won,defense,strength,lost};d.nextRaid=now+raidInterval;
+   if(won)bumpChronicle(s,'raidsWon');d.lastRaid={at:now,won,defense,strength,lost};d.nextRaid=now+raidInterval;
    log('Incursão em '+localityById(id).name+': '+(won?'repelida.':'cofre saqueado em 45%.'));
   }
  }
@@ -89,7 +90,7 @@ export function applyTerritory(s,a,now,{busy,regionOpen,partyLimit,markUsed,rng,
   const c=defenseCost(d);if(s.gold<c.gold||s.resources.wood<c.wood||s.resources.stone<c.stone)throw Error('Recursos insuficientes.');
   s.gold-=c.gold;s.resources.wood-=c.wood;s.resources.stone-=c.stone;d.defense++;break;}
  case 'settlementCollect':{
-  own();if(!keys.some(k=>d.stock[k]>0))throw Error('Cofre vazio.');
+  own();if(!keys.some(k=>d.stock[k]>0))throw Error('Cofre vazio.');bumpChronicle(s,'vaultCollections');bumpChronicle(s,'vaultGold',d.stock.gold);bumpChronicle(s,'vaultMaterials',keys.filter(k=>k!=='gold').reduce((n,k)=>n+d.stock[k],0));
   for(const k of keys){if(k==='gold')s.gold+=d.stock[k];else s.resources[k]+=d.stock[k];d.stock[k]=0;}log('Cofre recolhido: '+site.name);break;}
  default:throw Error('Ação territorial inválida.');
  }

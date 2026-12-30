@@ -114,3 +114,9 @@
 - Integrar minigames às abordagens dos 100 microeventos, com 12 mecânicas, atributos de campo, margens de erro, escalonamento de etapas, persistência offline e resultado único por encontro.
 - Substituir o salão de arcade por cinco rituais: fusão, sacrifício, ebulição, reconstituição e destilação. Previsão de custos, participantes elegíveis, preservação de equipamentos e validação transacional.
 - Próximo ciclo: medir economia de ossos e essência por patamar; personalizar desafios pela narrativa e testar rotas alternativas de progressão e especialização dos servos.
+
+## v0.4.1 — A grande Crônica
+- Expor 636 objetivos permanentes, nove categorias, marcos locais nas 20 regiões e desafios longos da legião, da alquimia e de evolução no Avatar Upgrade.
+- Manter as recompensas originais e registrar recordes, vitórias, missões, incursões, coletas e rituais de modo persistente.
+- Interface compacta com pesquisa, filtros, contador de prontos e recolha individual/coletiva de recompensas, sem paginação.
+- Próximo ciclo: objetivos de campanha encadeados por região, recompensas cosméticas e especializações; ajustar economia conforme feedback real.

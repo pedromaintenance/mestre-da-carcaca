@@ -1,4 +1,5 @@
-import {contractMissions} from './contracts.js?v=0.4.0';
+import {expandObjectives} from './objective-catalog.js?v=0.4.1';
+import {contractMissions} from './contracts.js?v=0.4.1';
 import {expandedCatalog} from '../oficina/expanded-catalog.js';
 export const ATTR=['FOR','DES','CON','INT','SAB','CAR'];
 const legacyCreatures=[
@@ -227,7 +228,7 @@ export const upgrades=[
 {id:'biblioteca',name:'Arquivo de Grimórios',icon:'📚',description:'+1 essência máxima de combate por nível.',max:3,gold:280,bone:10},
 {id:'forja',name:'Forja de Vértebras',icon:'⚒',description:'+1 ataque de servos por nível.',max:4,gold:220,bone:10}
 ];
-export const quests=[
+const legacyQuests=[
  ['first','A primeira morte','Vença seu primeiro confronto.','wins',1,40,0,15],
  ['raise','Uma voz no ossuário','Reanime seu primeiro servo.','raised',1,75,0,20],
  ['patrol','O trabalho dos mortos','Conclua 1 expedição.','missions',1,50,0,20],
@@ -257,4 +258,5 @@ export const quests=[
  ['train30','Mestre de armas dos mortos','Conclua 30 treinamentos de servos.','trained',30,350,2,120],
  ['all','A Carcaça se inclina','Domine todas as regiões.','domains',regions.length,3000,8,800]
 ].map(([id,name,desc,metric,target,gold,diamonds,xp])=>({id,name,desc,metric,target,gold,diamonds,xp}));
+export const quests=expandObjectives(legacyQuests,{regions,creatures,missions,upgrades,attrs:ATTR});
 export const CONFIG={diamondPrice:100,syncMinutes:60,partyLimit:3,maxUnits:1000,maxCorpses:200};

@@ -1,13 +1,13 @@
 // Resultado de uma ação já salva. Somente apresenta diferenças reais do estado;
 // não concede recompensas, não modifica o save e não depende da conexão.
-import {eventById,localityById} from './exploration-data.js?v=0.4.0';
-import {creatures,regions,missions,quests,upgrades} from './data.js?v=0.4.0';
-import {level,conquered,regionOpen,missionStatus} from './engine.js?v=0.4.0';
-import {resourceDefs} from './balance.js?v=0.4.0';
-import {rituals,ritualQuote} from './rituals.js?v=0.4.0';
-import {games} from './minigames.js?v=0.4.0';
-import {domainState,domainPaths} from './domains.js?v=0.4.0';
-import {speciesState} from './collection.js?v=0.4.0';
+import {eventById,localityById} from './exploration-data.js?v=0.4.1';
+import {creatures,regions,missions,quests,upgrades} from './data.js?v=0.4.1';
+import {level,conquered,regionOpen,missionStatus} from './engine.js?v=0.4.1';
+import {resourceDefs} from './balance.js?v=0.4.1';
+import {rituals,ritualQuote} from './rituals.js?v=0.4.1';
+import {games} from './minigames.js?v=0.4.1';
+import {domainState,domainPaths} from './domains.js?v=0.4.1';
+import {speciesState} from './collection.js?v=0.4.1';
 const find=(list,id)=>list.find(x=>x.id===id);
 const number=n=>Number(n).toLocaleString('pt-BR');
 
@@ -59,9 +59,12 @@ export function rewardSummary(before,after,action){
   if(!r||(after.progress.rituals||0)<=(before.progress.rituals||0))return null;
   title=r.name+' · ritual concluído!';subtitle=r.name;icon=r.icon;note=q.note;
   if(q.bones||q.essence)note+=' Custo: '+q.bones+' ossos · '+q.essence+' essência.';
- }else if(type==='quest'){
-  if(before.progress.questClaims[id]||!after.progress.questClaims[id])return null;
-  title='Objetivo concluído!';subtitle=find(quests,id).name;icon='🏆';
+ }else if(type==='quest'||type==='questBatch'){
+  const ids=type==='quest'?[id]:action.ids,completed=ids.filter(x=>!before.progress.questClaims[x]&&after.progress.questClaims[x]);
+  if(!completed.length)return null;
+  title=completed.length===1?'Objetivo concluído!':completed.length+' objetivos concluídos!';subtitle=completed.length===1?find(quests,completed[0]).name:'Recompensas da Crônica';icon='🏆';
+  if(completed.length>1)note='Todas as '+completed.length+' conquistas selecionadas foram registradas.';
+
  }else if(type==='tribute'){
   if(before.tribute[id]===after.tribute[id])return null;
   title='Tributo recebido!';subtitle=find(regions,id).name;icon='⚑';
