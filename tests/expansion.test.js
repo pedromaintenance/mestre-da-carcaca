@@ -8,7 +8,7 @@ const uniq=a=>new Set(a).size===a.length;
 function fixture(t){const s=fresh(t);s.region='vandar';s.legacyAccess=['vandar'];for(const k of ATTR)s.avatar.xp[k]=2000;return s;}
 const fight=(s,id='rato')=>{s=act(s,{type:'startBattle',id,ids:[]},time,zero);for(let i=0;i<40&&s.battle;i++)s=act(s,{type:'strike',move:'attack'},time,zero);return s;};
 test('world content: 20 distinct connected regions, 154 unique species, 296 mission templates',()=>{
- assert.equal(regions.length,20);assert.equal(creatures.length,154);assert.equal(missions.length,296);assert.equal(quests.length,636);assert.equal(games.length,12);
+ assert.equal(regions.length,20);assert.equal(creatures.length,154);assert.equal(missions.length,296);assert.equal(quests.length,693);assert.equal(games.length,12);
  for(const a of [regions,creatures,missions,quests,games,upgrades])assert.ok(uniq(a.map(x=>x.id)));
  assert.ok(uniq(creatures.map(x=>x.name)));
  for(const r of regions){assert.ok(r.enemies.length>=3);assert.ok(r.enemies.includes(r.boss));assert.ok(r.enemies.every(id=>creatures.some(c=>c.id===id)));let node=r,seen=new Set();while(node.requires){assert.ok(!seen.has(node.id));seen.add(node.id);node=regions.find(x=>x.id===node.requires);assert.ok(node);}assert.equal(node.id,'grama');assert.equal(missions.filter(m=>m.region===r.id&&!m.quarry&&!m.chain&&!m.domain).length,5);}

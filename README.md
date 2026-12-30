@@ -1,4 +1,4 @@
-# Mestre da Carcaça v0.5.1
+# Mestre da Carcaça v0.6.0
 RPG incremental de necromancia offline-first. O frontend público roda no GitHub Pages via Actions; os saves em nuvem são restritos a Pedro e Cacau.
 ## Instalação
 Leia [o guia atualizado](docs/INSTALACAO.md). Testes: `npm test` (Node 22).
@@ -62,3 +62,6 @@ Em Mundo → Locais, use Meus assentamentos e Assaltos para encontrar domínios 
 
 ### v0.5.1 — Trabalho permanente no mundo
 Além das 20 rotativas, a aba **Missões > Mundo** mostra um catálogo crescente de tarefas permanentes. Reconhecimentos repetíveis abrem localidades; exploração, eventos resolvidos, assentamentos próprios e domínios liberam novas expedições. Cada contrato permanente reabre ao recolher e não utiliza uma vaga rotativa. As expedições antigas, o save e o backend permanecem compatíveis.
+
+## v0.6.0 — Ofícios da legião
+Servos acumulam XP profissional em sete ofícios independentes do nível de combate. A aba Servos > Profissões permite encontrar especialistas; a ficha individual mostra as sete barras. Expedições, produção, guarnições e assaltos concedem XP no trabalho real. O primeiro nível custa 50 XP e a contribuição específica ganha +7%; os bônus crescem com retornos decrescentes, abaixo de 35%. As fundições conservam o XP de ambos. A Crônica ganha 57 objetivos (693 ao todo). Saves antigos preservam todos os dados e recuperam apenas a experiência das expedições ainda registradas. Sem alteração no backend.

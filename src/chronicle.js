@@ -1,13 +1,14 @@
+import {careerMetrics,professions} from './professions.js?v=0.6.0';
 // Permanent counters and high-water marks. Old snapshots are migrated once from
 // evidence that still exists; no fabricated historical events or repeated backfill.
-import {ATTR,regions,creatures,missions} from './data.js?v=0.5.1';
-import {localities,regionSites} from './exploration-data.js?v=0.5.1';
-import {avatarStats,isConquered} from './balance.js?v=0.5.1';
-import {domainState} from './domains.js?v=0.5.1';
-import {servantLevel} from './collection.js?v=0.5.1';
+import {ATTR,regions,creatures,missions} from './data.js?v=0.6.0';
+import {localities,regionSites} from './exploration-data.js?v=0.6.0';
+import {avatarStats,isConquered} from './balance.js?v=0.6.0';
+import {domainState} from './domains.js?v=0.6.0';
+import {servantLevel} from './collection.js?v=0.6.0';
 const missionDefs=new Map(missions.map(m=>[m.id,m]));
 const countKeys=new Set(['missionSuccess','missionExceptional','missionLong','fieldWins','raidsWon','vaultCollections','vaultGold','vaultMaterials','sacrificeBones',...missions.filter(m=>m.kind).map(m=>'missionKind:'+m.kind),...['fusion','sacrifice','boil','restore','distill'].map(id=>'ritual:'+id)]);
-const peakKeys=new Set(['legionSize','servantLevel','servants5','servants10','activeMissions','workers','guards','productiveSites','alchemyMax','gearKinds','equippedServants','fullGearServants','heroGear','heroLevel','avatarMin',...ATTR.map(k=>'avatar:'+k)]);
+const peakKeys=new Set([...professions.map(p=>'profession:'+p.id),'careerSpecialists','careerVersatile','careerVariety','careerXP','careerLevel','legionSize','servantLevel','servants5','servants10','activeMissions','workers','guards','productiveSites','alchemyMax','gearKinds','equippedServants','fullGearServants','heroGear','heroLevel','avatarMin',...ATTR.map(k=>'avatar:'+k)]);
 const nat=n=>Number.isSafeInteger(n)&&n>=0;
 const nn=n=>nat(n)?n:0;
 const sum=values=>values.reduce((n,v)=>n+nn(v),0);
@@ -27,7 +28,7 @@ const gearOf=a=>Object.values(a?.equipment||{}).filter(Boolean);
 function currentPeaks(s){
  const units=s.units||[],levels=units.map(servantLevel),owned=Object.values(s.settlements||{}).filter(d=>d.owned),avatar=avatarStats(s),gear=new Set(Object.entries(s.inventory||{}).filter(([,n])=>n>0).map(([id])=>id));
  for(const a of [s.hero,...units])for(const id of gearOf(a))gear.add(id);
- return {legionSize:units.length,servantLevel:Math.max(0,...levels),servants5:levels.filter(n=>n>=5).length,servants10:levels.filter(n=>n>=10).length,activeMissions:(s.missions||[]).filter(m=>!m.claimed).length,
+ return {...careerMetrics(s),legionSize:units.length,servantLevel:Math.max(0,...levels),servants5:levels.filter(n=>n>=5).length,servants10:levels.filter(n=>n>=10).length,activeMissions:(s.missions||[]).filter(m=>!m.claimed).length,
  workers:sum(owned.map(d=>d.workers.length)),guards:sum(owned.map(d=>d.guards.length)),productiveSites:owned.filter(d=>d.workers.length>0).length,
  alchemyMax:Math.max(0,...units.map(u=>Math.max(0,...Object.values(u.alchemy||{})))),gearKinds:gear.size,equippedServants:units.filter(u=>gearOf(u).length>0).length,fullGearServants:units.filter(u=>gearOf(u).length===3).length,heroGear:gearOf(s.hero).length,
  heroLevel:1+Math.floor(Math.sqrt(s.xp/40)),avatarMin:Math.min(...Object.values(avatar)),...Object.fromEntries(ATTR.map(k=>['avatar:'+k,avatar[k]]))};

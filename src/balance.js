@@ -1,5 +1,6 @@
+import {professionMultiplier} from './professions.js?v=0.6.0';
 // Equilíbrio e economia persistente. As seis características vêm do Avatar Upgrade, sem XP local artificial.
-import {ATTR,creatures,regions} from './data.js?v=0.5.1';
+import {ATTR,creatures,regions} from './data.js?v=0.6.0';
 export const cap=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
 const nat=(n,def=0)=>Number.isFinite(n)&&n>=0?Math.floor(n):def;
 export const resourceDefs=[
@@ -62,8 +63,8 @@ export function servantHit(s,u){
 }
 export function oddsCurve(power,target){const ratio=Math.max(0,power)/Math.max(1,target);return cap(ratio**2/(ratio**2+1),.005,.98);}
 export function actorPower(s,id,a,b){const p=actorStats(s,id),v=vitals(s,id);return (p[a]*.75+p[b]*.25)*(.4+.6*v.hp/v.hpMax);}
-export function combatOrderPower(s,ids,a,b,{authority=false}={}){
- const contributions=ids.filter(id=>id!=='hero').map(id=>actorPower(s,id,a,b)*(authority?bond(s,actorFor(s,id)):1)).sort((a,b)=>b-a);
+export function combatOrderPower(s,ids,a,b,{authority=false,profession=null}={}){
+ const contributions=ids.filter(id=>id!=='hero').map(id=>actorPower(s,id,a,b)*(authority?bond(s,actorFor(s,id)):1)*professionMultiplier(actorFor(s,id),profession)).sort((a,b)=>b-a);
  const hero=ids.includes('hero')?actorPower(s,'hero',a,b):0;
  return hero+contributions.reduce((n,x,i)=>n+x/(1+i*.65),0);
 }

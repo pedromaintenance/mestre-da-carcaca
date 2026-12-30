@@ -1,8 +1,9 @@
+import {professions} from './professions.js?v=0.6.0';
 // Stable, authored achievement families. Pure factory to avoid circular content imports.
 export const chronicleCategories=[
  ['combat','⚔','Combate'],['bestiary','📖','Bestiário'],['legion','☠','Legião'],
  ['missions','📜','Expedições'],['explore','🧭','Exploração'],['territory','🏰','Assentamentos'],
- ['alchemy','⚗','Alquimia'],['crypt','🔨','Cripta e domínios'],['avatar','✦','Avatar']
+ ['alchemy','⚗','Alquimia'],['crypt','🔨','Cripta e domínios'],['avatar','✦','Avatar'],['professions','⚒','Profissões']
 ].map(([id,icon,name])=>({id,icon,name}));
 const legacyCategory=metric=>({wins:'combat',bosses:'combat',species:'bestiary',discovered:'bestiary',raisedSpecies:'bestiary',raised:'legion',trained:'legion',missions:'missions',games:'explore',gameTypes:'explore',domains:'crypt',developed:'crypt',domainOrders:'crypt',upgrades:'crypt'})[metric]||'crypt';
 export function expandObjectives(old,{regions,creatures,missions,upgrades,attrs}){
@@ -18,6 +19,12 @@ export function expandObjectives(old,{regions,creatures,missions,upgrades,attrs}
   });
  };
  const l=ladder;
+ for(const p of professions)l('career:'+p.id,'professions',p.name,'profession:'+p.id,[1,3,5,10,20],n=>'Tenha um servo com profissão '+p.name+' no nível '+n+'.',18,{bone:1});
+ l('career-specialists','professions','Mestres do ofício','careerSpecialists',[1,5,10,25,50,100],n=>'Tenha '+n+' servos com pelo menos uma profissão no nível 1.',22);
+ l('career-versatile','professions','Múltiplos ofícios','careerVersatile',[1,5,10,25],n=>'Tenha '+n+' servos com duas ou mais profissões no nível 1.',22);
+ l('career-variety','professions','Guilda dos mortos','careerVariety',[2,4,7],n=>'Tenha especialistas em '+n+' profissões diferentes.',25);
+ l('career-xp','professions','Experiência de serviço','careerXP',[50,500,2500,10000,50000],n=>'Some '+n.toLocaleString('pt-BR')+' XP profissional na horda.',24);
+ l('career-level','professions','Mestria profissional','careerLevel',[2,5,10,20],n=>'Alcance nível '+n+' em qualquer profissão.',25,{bone:1});
  l('wins','combat','Ecos da batalha','wins',[2,5,10,30,50,100,250,500,1000],n=>'Vença '+n+' combates.',18,{diamond:true});
  l('bosses','combat','Coroas quebradas','bosses',[2,3,4,8,10,15,20],n=>'Derrote '+n+' guardiões regionais distintos.',35,{diamond:true,bone:1});
  l('species','bestiary','Caçada enciclopédica','species',[1,10,30,50,75,100,125,creatures.length],n=>'Derrote '+n+' espécies diferentes.',20,{diamond:true});

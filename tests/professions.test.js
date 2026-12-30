@@ -1,0 +1,60 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {fresh,act,migrate,validate,chance,unitStats,stats} from '../src/engine.js';
+import {missions,quests} from '../src/data.js';
+import {professions,professionXP,professionProgress,professionMultiplier,missionProfession,missionCareerXP,careerMetrics} from '../src/professions.js';
+import {productionRate,settlement,siteResource,stockLimit,defenseStrength} from '../src/territory.js';
+import {rankCandidates} from '../src/party.js';
+import {localities} from '../src/exploration-data.js';
+import {rewardSummary} from '../src/rewards.js';
+import {chronicleMetrics} from '../src/chronicle.js';
+const t=Date.UTC(2026,11,30),H=3600000,zero=()=>0;
+const unit=id=>({id,species:'humano-salteador',xp:0});
+const site=localities.find(x=>x.region==='grama').id;
+test('seven professions, quadratic XP thresholds and diminishing returns, no combat or Avatar stats changes',()=>{
+ const s=fresh(t),u=unit('a');s.units=[u];const initial=unitStats(u),hero=stats(s);
+ assert.equal(professions.length,7);assert.equal(professionProgress(u,'gather').level,0);
+ u.professions={gather:50,guard:1250,producer:50000000};
+ assert.equal(professionProgress(u,'gather').level,1);assert.equal(professionProgress(u,'guard').level,5);
+ assert.equal(professionMultiplier(u,'gather'),1.07);assert.ok(professionMultiplier(u,'producer')<1.35);assert.equal(professionMultiplier(u,'scout'),1);
+ assert.deepEqual(unitStats(u),initial);assert.deepEqual(stats(s),hero);assert.ok(validate(migrate(s)));
+});
+test('mission experience belongs only to participants, granted once on claim, and appears in rewards and chronicle',()=>{
+ let s=fresh(t);s.units=[unit('a'),unit('b')];const m=missions.find(m=>m.id==='carregar'),p=missionProfession(m);
+ s.units[0].professions={[p]:49};
+ s=act(s,{type:'mission',id:m.id,ids:['hero','a']},t,zero);const x=s.missions[0];
+ assert.equal(x.profession,p);assert.equal(professionXP(s.units[0],p),49);
+ const before=s;s=act(s,{type:'claim',id:x.id},x.end,zero);const xp=missionCareerXP(m,x.result);
+ assert.equal(professionXP(s.units[0],p),49+xp);assert.equal(professionXP(s.units[1],p),0);assert.equal(s.hero.professions,undefined);
+ assert.throws(()=>act(s,{type:'claim',id:x.id},x.end,zero));const summary=rewardSummary(before,s,{type:'claim',id:x.id});
+ assert.ok(summary.items.some(i=>i.key==='profession:'+p&&i.amount===xp));assert.ok(summary.milestones.some(m=>m.includes('Nv. 1')));
+ assert.equal(chronicleMetrics(s)['profession:'+p],1);assert.ok(quests.some(q=>q.metric==='profession:'+p));
+ assert.equal(professionXP(migrate(s).units[0],p),49+xp);
+});
+test('mission fit uses the relevant career only, strongest match is recommended after hero',()=>{
+ const s=fresh(t),m=missions.find(m=>m.id==='carregar'),p=missionProfession(m),other=professions.find(x=>x.id!==p).id;
+ s.units=[unit('a'),unit('b')];s.units[1].professions={[other]:5000};const base=chance(s,m,['b']);assert.equal(base,chance(s,m,['a']));
+ s.units[1].professions[p]=1250;assert.ok(chance(s,m,['b'])>base);
+ const list=rankCandidates(s,{mission:m});assert.equal(list[0].id,'hero');assert.equal(list[1].id,'b');assert.equal(list[1].careerLevel,5);
+});
+test('migration recovers claimed history once; fusion adds experience without increasing permanent attributes via profession',()=>{
+ let s=fresh(t);s.units=[unit('a'),unit('b')];const m=missions.find(m=>m.id==='carregar'),p=missionProfession(m);
+ s=act(s,{type:'mission',id:m.id,ids:['a']},t,zero);s=act(s,{type:'claim',id:s.missions[0].id},s.missions[0].end,zero);
+ const xp=professionXP(s.units[0],p);delete s.units[0].professions;delete s.progress.professionVersion;
+ s=migrate(s);assert.equal(professionXP(s.units[0],p),xp);s=migrate(s);assert.equal(professionXP(s.units[0],p),xp);
+ s.units[1].professions={[p]:100,guard:50};s.bones=100;
+ s=act(s,{type:'ritual',ritual:'fusion',target:'a',donor:'b'},s.lastNow,zero);
+ assert.equal(s.units.length,1);assert.equal(professionXP(s.units[0],p),xp+100);assert.equal(professionXP(s.units[0],'guard'),50);assert.ok(validate(s));
+});
+test('production has deterministic fractional carry, XP only during productive hours; guardians train, assaults grant XP',()=>{
+ let s=fresh(t);s.units=[unit('a'),unit('b'),unit('c')];s=act(s,{type:'settlementAttack',id:site,ids:['c']},t,zero);
+ s=act(s,{type:'settlementClaim',id:site},s.settlements[site].assault.end,zero);
+ assert.equal(professionXP(s.units[2],'raider'),8);const at=s.lastNow;
+ s=act(s,{type:'settlementAssign',id:site,actor:'a',role:'worker'},at,zero);s=act(s,{type:'settlementAssign',id:site,actor:'b',role:'guard'},at,zero);
+ s.units[0].professions={producer:50};const rate=productionRate(s,site,s.settlements[site]);assert.ok(rate%1>0);
+ let hourly=structuredClone(s);for(let i=1;i<=10;i++)hourly=act(hourly,{type:'worldTick'},at+i*H);
+ let offline=act(s,{type:'worldTick'},at+10*H);assert.deepEqual(offline.settlements[site],hourly.settlements[site]);assert.equal(professionXP(offline.units[0],'producer'),80);assert.equal(professionXP(offline.units[1],'guard'),20);
+ let d=offline.settlements[site],limit=stockLimit(offline,d);d.stock[siteResource(site)]=Math.round(limit);d.stock.gold=Math.round(limit*5);
+ offline=act(offline,{type:'worldTick'},at+11*H);assert.equal(professionXP(offline.units[0],'producer'),80);assert.equal(professionXP(offline.units[1],'guard'),22);
+ offline=act(offline,{type:'worldTick'},at+12*H);assert.ok(professionXP(offline.units[1],'guard')>=28);assert.ok(validate(offline));
+});

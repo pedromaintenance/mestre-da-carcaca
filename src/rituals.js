@@ -1,7 +1,8 @@
+import {mergeProfessions} from './professions.js?v=0.6.0';
 // Alquimia permanente. A previsão e a execução compartilham exatamente os mesmos custos.
-import {ATTR,creatures} from './data.js?v=0.5.1';
-import {actorFor,vitals,setVitals,wear} from './balance.js?v=0.5.1';
-import {servantLevel,servantProgress} from './collection.js?v=0.5.1';
+import {ATTR,creatures} from './data.js?v=0.6.0';
+import {actorFor,vitals,setVitals,wear} from './balance.js?v=0.6.0';
+import {servantLevel,servantProgress} from './collection.js?v=0.6.0';
 export const rituals=[
  {id:'fusion',icon:'☍',name:'Fusão',desc:'Dois servos da mesma espécie tornam-se um. Seus níveis são somados.',target:'unit'},
  {id:'sacrifice',icon:'⚰',name:'Sacrifício',desc:'Desfaça um cadáver em matéria óssea, consumindo essência.',target:'corpse'},
@@ -36,7 +37,7 @@ export function ritualQuote(s,a,busy=()=>false){
    const l=servantLevel(u),d=servantLevel(donor);q.level=l+d;q.bones=Math.ceil(q.level/2);
    q.xp=(q.level-1)**2*180+Math.min((2*q.level-1)*180-1,servantProgress(u).earned+servantProgress(donor).earned);
    if(!safe(q.xp))return no('Nível excede a capacidade técnica do save.');
-   q.note='Nv. '+l+' + '+d+' → Nv. '+q.level+' · doador consumido; itens devolvidos; maior bônus por atributo preservado.';
+   q.note='Nv. '+l+' + '+d+' → Nv. '+q.level+' · doador consumido; itens devolvidos; maior bônus por atributo preservado; XP profissional somado.';
   }else if(r.id==='boil'){
    if(!ATTR.includes(a.attr))return no('Escolha um atributo.');
    if(!v.hp)return no('Recupere o servo antes da ebulição.');
@@ -66,7 +67,7 @@ export function applyRitual(s,a,busy){
   const hpFraction=Math.min(v.hp/v.hpMax,d.hp/d.hpMax),essFraction=Math.min(v.essence/v.essenceMax,d.essence/d.essenceMax);
   for(const item of Object.values(donor.equipment||{}))s.inventory[item]=(s.inventory[item]||0)+1;
   u.xp=q.xp;u.alchemy=Object.fromEntries(ATTR.map(k=>[k,Math.max(u.alchemy?.[k]||0,donor.alchemy?.[k]||0)]).filter(([,n])=>n>0));
-  s.units=s.units.filter(x=>x.id!==a.donor);s.combatParty=s.combatParty.filter(id=>id!==a.donor);
+  mergeProfessions(u,donor);s.units=s.units.filter(x=>x.id!==a.donor);s.combatParty=s.combatParty.filter(id=>id!==a.donor);
   const next=vitals(s,u.id);setVitals(s,u.id,Math.max(1,Math.floor(next.hpMax*hpFraction)),Math.floor(next.essenceMax*essFraction));
  }
  if(a.ritual==='boil'){const before=vitals(s,u.id);u.alchemy??={};u.alchemy[a.attr]=(u.alchemy[a.attr]||0)+1;setVitals(s,u.id,before.hp,before.essence);}
