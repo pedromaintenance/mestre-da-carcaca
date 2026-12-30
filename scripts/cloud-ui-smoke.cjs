@@ -21,7 +21,7 @@ const endpoint='https://script.google.com/macros/s/mock/exec';
   const page=await ctx.newPage();page.on('pageerror',err=>console.error(err));
   await page.goto(base);await page.locator('[data-nav="world"]').waitFor();
   const fixture=await page.evaluate(async ({old,endpoint})=>{
-   const {fresh}=await import('/src/engine.js?v=0.6.0');const {save,setActive}=await import('/src/storage.js?v=0.6.0');
+   const {fresh}=await import('/src/engine.js?v=0.6.1');const {save,setActive}=await import('/src/storage.js?v=0.6.1');
    const game=old||fresh();game.playerId='pedro';game.gold=500;if(!old){game.region='vandar';game.legacyAccess=['vandar'];}if(!old)game.units=[{id:'rat',species:'rato',xp:0}];
    const record={game,profile:{id:'pedro',name:'Teste de nuvem'},settings:{url:endpoint,loginUrl:endpoint,token:'x'.repeat(64)},rev:1,syncedSeq:game.seq,lastSync:Date.now(),pending:null,clockOffset:0};
    await save(record);await setActive('pedro');return game;

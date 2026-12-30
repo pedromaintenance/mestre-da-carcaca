@@ -1,15 +1,15 @@
-import {professions,professionXP,professionLevel} from './professions.js?v=0.6.0';
+import {professions,professionXP,professionLevel} from './professions.js?v=0.6.1';
 // Resultado de uma ação já salva. Somente apresenta diferenças reais do estado;
 // não concede recompensas, não modifica o save e não depende da conexão.
-import {eventById,localityById} from './exploration-data.js?v=0.6.0';
-import {creatures,regions,missions,quests,upgrades} from './data.js?v=0.6.0';
-import {level,conquered,regionOpen,missionStatus} from './engine.js?v=0.6.0';
-import {resourceDefs,gear} from './balance.js?v=0.6.0';
-import {rituals,ritualQuote} from './rituals.js?v=0.6.0';
-import {games} from './minigames.js?v=0.6.0';
-import {domainState,domainPaths} from './domains.js?v=0.6.0';
-import {siteDiscovered,permanentMissions} from './mission-generator.js?v=0.6.0';
-import {speciesState} from './collection.js?v=0.6.0';
+import {eventById,localityById} from './exploration-data.js?v=0.6.1';
+import {creatures,regions,missions,quests,upgrades} from './data.js?v=0.6.1';
+import {level,conquered,regionOpen,missionStatus} from './engine.js?v=0.6.1';
+import {resourceDefs,gear,vitals} from './balance.js?v=0.6.1';
+import {rituals,ritualQuote} from './rituals.js?v=0.6.1';
+import {games} from './minigames.js?v=0.6.1';
+import {domainState,domainPaths} from './domains.js?v=0.6.1';
+import {siteDiscovered,permanentMissions} from './mission-generator.js?v=0.6.1';
+import {speciesState} from './collection.js?v=0.6.1';
 const find=(list,id)=>list.find(x=>x.id===id);
 const number=n=>Number(n).toLocaleString('pt-BR');
 
@@ -30,6 +30,15 @@ export function rewardSummary(before,after,action){
  }else if(type==='settlementClaim'){
   const d=after.settlements?.[id];if(!before.settlements?.[id]?.assault||!d?.lastAssault)return null;
   title=d.lastAssault.won?'Assentamento conquistado!':'Assalto repelido';subtitle=localityById(id).name;icon='🏰';tone=d.lastAssault.won?'victory':'neutral';note=d.lastAssault.won?'Cofre parcialmente recuperado. Prepare as defesas: a primeira incursão acontece em 12 horas.':'A equipe sofreu desgaste. Tente novamente após o intervalo de recuperação.';
+ }else if(type==='healBatch'){
+  title='Legião recuperada!';subtitle=action.ids.length+' personagens tratados';icon='♥';note='Custo: '+number(before.gold-after.gold)+' ouro.';
+ }else if(type==='buyGearBatch'){
+  title='Lote de equipamentos pronto!';subtitle=find(gear,id).name;icon='⚒';note='Custo: '+number(before.gold-after.gold)+' ouro e os materiais previstos.';
+ }else if(type==='settlementCollectAll'){
+  title='Cofres recolhidos!';subtitle=(after.progress.chronicle.counts.vaultCollections-(before.progress.chronicle.counts.vaultCollections||0))+' assentamentos';icon='🪙';
+ }else if(type==='claimBatch'){
+  const completed=before.missions.filter(m=>!m.claimed&&m.end<=after.lastNow),counts=Object.fromEntries(['excepcional','sucesso','parcial','fracasso'].map(k=>[k,completed.filter(m=>m.result===k).length]));
+  title=completed.length+' expedições recolhidas!';subtitle='Resultados da legião';icon='📜';note=counts.excepcional+' excepcionais · '+counts.sucesso+' sucessos · '+counts.parcial+' parciais · '+counts.fracasso+' fracassos.';
  }else if(type==='settlementCollect'){
   title='Cofre recolhido!';subtitle=localityById(id).name;icon='🪙';
  }else if(type==='settlementUpgrade'){
@@ -93,6 +102,10 @@ export function rewardSummary(before,after,action){
 
  const items=[];
  const add=(key,icon,label,amount,detail='')=>{if(amount>0)items.push({key,icon,label,amount,detail});};
+ if(type==='healBatch'){
+  add('healed','♥','PV restaurados',action.ids.reduce((n,id)=>n+Math.max(0,vitals(after,id).hp-vitals(before,id).hp),0));
+  add('essence','✦','Essência restaurada',action.ids.reduce((n,id)=>n+Math.max(0,vitals(after,id).essence-vitals(before,id).essence),0));
+ }
  add('gold','🪙','Ouro',after.gold-before.gold);
  add('diamonds','💎','Diamantes',after.diamonds-before.diamonds);
  add('xp','✧','XP do necromante',after.xp-before.xp);
@@ -109,7 +122,7 @@ export function rewardSummary(before,after,action){
  add('corpses','⚰','Cadáver recuperado',corpses.length,corpses.map(c=>find(creatures,c.species)?.name).join(', '));
  add('servants','☠','Novo servo',after.units.length-before.units.length);
  const milestones=[];
- if(['claim','settlementClaim','settlementCollect'].includes(type)){
+ if(['claim','claimBatch','settlementClaim','settlementCollect','settlementCollectAll'].includes(type)){
   const prior=new Map(before.units.map(u=>[u.id,u]));let promotions=0;
   for(const p of professions){let gained=0;
    for(const u of after.units){const old=prior.get(u.id);if(!old)continue;gained+=Math.max(0,professionXP(u,p.id)-professionXP(old,p.id));const rank=professionLevel(u,p.id);if(rank>professionLevel(old,p.id)){promotions++;if(promotions<=6)milestones.push((u.nickname||find(creatures,u.species)?.name||'Servo')+' · '+p.name+' Nv. '+rank);}}

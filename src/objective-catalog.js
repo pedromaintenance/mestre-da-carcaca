@@ -1,4 +1,4 @@
-import {professions} from './professions.js?v=0.6.0';
+import {professions} from './professions.js?v=0.6.1';
 // Stable, authored achievement families. Pure factory to avoid circular content imports.
 export const chronicleCategories=[
  ['combat','⚔','Combate'],['bestiary','📖','Bestiário'],['legion','☠','Legião'],

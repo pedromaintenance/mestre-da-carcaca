@@ -143,3 +143,10 @@
 - Experiência por duração nominal e resultado de expedições, inclusive aprendizado reduzido em fracassos. Envio congela ofício e resultado; coleta única credita participantes. Assaltos treinam Caçador; sentinelas saudáveis treinam durante a lotação e incursões; artífices treinam somente em horas produtivas, com bônus fracionário preservado no cofre. Mantém limite de 72 horas de produção offline e resolução de uma incursão por janela perdida.
 - Cartões de profissão, filtro de especialistas, ficha detalhada, recomendação por atividade, pop-up de desempenho e 57 novos objetivos (693 no total). Fusão soma XP profissional. Migração uma única vez, recuperação do histórico de missões recolhidas ainda disponível.
 - Próximo ciclo: opções de gestão em massa, lotações recomendadas por função e prioridades de cura/produção; depois, cadeias de produção e equipamentos profissionais com recursos, mantendo a exigência de atributos do Avatar Upgrade.
+
+## v0.6.1 — Comando da legião
+- Recolha de todas as missões prontas em transação única, inclusive mais de 30; resultado e premiação agregados, renovações rotativas e desbloqueios permanentes preservados.
+- Cura coletiva de PV, essência ou ambos. Previsão exata do ouro, tratamento de todos ou no orçamento (necromante e gravidade primeiro, pulando tratamentos que não cabem); guardas e trabalhadores elegíveis. Impede gasto acima da cotação e tratamentos de servos em atividade incompatível.
+- Administração territorial: resumo de cofres, produção por recurso/h, risco de incursões, depósitos cheios; recolha de todos os cofres; lotação coletiva por aptidão profissional com seleção manual e prioridade baixa para equipe fixa; retirada coletiva por função. Corrige validação antiga de servo ocupado.
+- Arsenal: lotes de 1, 5, 10, 25 ou máximo até 1000, com orçamento total e receitas existentes, sem desconto ou duplicação.
+- Próximo ciclo: cadeias de fabricação temporizadas, oficinas territoriais, insumos refinados, especialização de produção e rotas logísticas; depois, delegação de rotinas recorrentes com limites de recursos.

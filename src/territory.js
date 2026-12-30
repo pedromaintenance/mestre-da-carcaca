@@ -1,9 +1,9 @@
-import {professionMultiplier,awardProfession} from './professions.js?v=0.6.0';
-import {bumpChronicle} from './chronicle.js?v=0.6.0';
+import {professionMultiplier,awardProfession} from './professions.js?v=0.6.1';
+import {bumpChronicle} from './chronicle.js?v=0.6.1';
 // Assentamentos, produção, assaltos e incursões defensivas. Simulação discreta e idempotente.
-import {localities,localityById} from './exploration-data.js?v=0.6.0';
-import {regions} from './data.js?v=0.6.0';
-import {resourceDefs,actorFor,actorPower,combatOrderPower,oddsCurve,healthy,wear,cap} from './balance.js?v=0.6.0';
+import {localities,localityById} from './exploration-data.js?v=0.6.1';
+import {regions} from './data.js?v=0.6.1';
+import {resourceDefs,actorFor,actorPower,combatOrderPower,oddsCurve,healthy,wear,cap} from './balance.js?v=0.6.1';
 const H=3600000,raidInterval=12*H;
 const keys=['gold',...resourceDefs.map(r=>r.id)];
 const nat=n=>Number.isSafeInteger(n)&&n>=0;
@@ -70,7 +70,7 @@ export function updateTerritory(s,now,log){
 export function applyTerritory(s,a,now,{busy,regionOpen,partyLimit,markUsed,rng,log}){
  const site=localityById(a.id);if(!site||!regionOpen(s,site.region))throw Error('Assentamento fora da rota acessível.');
  const d=s.settlements[a.id]??(s.settlements[a.id]=settlement(s,a.id));
- const free=id=>!!actorFor(s,id)&&healthy(s,id)&&!busy(s,id);
+ const free=id=>!!actorFor(s,id)&&healthy(s,id)&&!busy(id);
  const own=()=>{if(!d.owned)throw Error('Conquiste o assentamento primeiro.');};
  switch(a.type){
  case 'settlementAttack':{
@@ -87,6 +87,16 @@ export function applyTerritory(s,a,now,{busy,regionOpen,partyLimit,markUsed,rng,
    for(const k of keys){const amount=Math.floor(d.stock[k]*.5);d.stock[k]-=amount;if(k==='gold')s.gold+=amount;else s.resources[k]+=amount;}
   }else d.cooldown=now+30*60000;
   d.lastAssault={at:now,won:x.success};d.assault=null;log(site.name+': '+(x.success?'assentamento conquistado.':'assalto repelido.'));break;}
+ case 'settlementAssignBatch':{
+  own();const ids=a.ids,role=a.role;
+  if(!['guard','worker'].includes(role)||!Array.isArray(ids)||!ids.length||new Set(ids).size!==ids.length||ids.some(id=>id==='hero'||!free(id)))throw Error('Selecione servos livres e saudáveis.');
+  if(role==='guard'&&d.guards.length+ids.length>guardLimit(d))throw Error('Fortificações sem vagas.');
+  if(role==='guard')d.guards.push(...ids);else{d.workers.push(...ids);d.lastProduction=now;}
+  markUsed(ids);log(ids.length+' servos lotados em '+site.name+'.');break;}
+ case 'settlementReleaseBatch':{
+  own();const role=a.role;if(!['guard','worker'].includes(role))throw Error('Tarefa inválida.');
+  const key=role==='guard'?'guards':'workers';if(!d[key].length)throw Error('Nenhum servo lotado.');
+  d[key]=[];if(role==='worker')d.lastProduction=now;break;}
  case 'settlementAssign':{
   own();if(a.actor==='hero'||!free(a.actor))throw Error('Escolha um servo livre e saudável.');
   if(a.role==='guard'){if(d.guards.length>=guardLimit(d))throw Error('Fortificações sem vagas.');d.guards.push(a.actor);}
