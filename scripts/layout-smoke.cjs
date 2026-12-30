@@ -56,8 +56,8 @@ for(const [w,h] of [[360,640],[390,844],[412,915],[768,1024],[1366,768],[1920,10
  await p.locator('.team-slot.filled[data-id="'+chosen+'"]').waitFor();await measure('saved-party');
  await nav('army');await measure('servants');assert.equal(out.servants[2],37);await assertScroll('.collection-card');await action('armyMode','collection');await measure('bestiary');assert.equal(out.bestiary[2],154);await assertScroll('.collection-card');await action('armyMode','corpses');await measure('corpses');
  await nav('missions');await measure('missions');
- const expected=Number((await p.locator('.mission-toolbar small').textContent()).match(/\d+/)[0]);
- assert.equal(out.missions[2],expected);await assertScroll('.mission-card');
+ const expected=Number((await p.locator('.mission-toolbar small').first().textContent()).match(/\d+/)[0]);
+ assert.equal(out.missions[2],20);assert.equal(expected,20);await action('missionTier','5');assert.equal(await p.locator('.mission-card').count(),4);await action('missionTier','all');await assertScroll('.mission-card');
  // Return from mission detail to the previous scroll position.
  await p.locator('#view').evaluate(el=>el.scrollTop=Math.floor(el.scrollHeight/3));
  const target=p.locator('.mission-card:enabled').filter({hasText:/./}).first();
