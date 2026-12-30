@@ -1,15 +1,15 @@
-import {migrateMissionBoard,validMissionBoard,validOffer,missionById,missionTeamLimit,calibratedMission,rotateMission} from './mission-generator.js?v=0.5.0';
-import {migrateChronicle,validChronicle,recordChronicle,chronicleMetrics,bumpChronicle,countMission} from './chronicle.js?v=0.5.0';
-import {localityById,eventById} from './exploration-data.js?v=0.5.0';
-import {currentSite,migrateExploration,validExploration,drawExploration,eventOdds,eventPayout,eventChallenge} from './exploration.js?v=0.5.0';
-import {ATTR,creatures,regions,missions,CONFIG,profiles,quests,upgrades,servantPowers} from './data.js?v=0.5.0';
-import {applyRitual,migrateRituals,validRituals} from './rituals.js?v=0.5.0';
-import {games,newGame,playGame,dayKey} from './minigames.js?v=0.5.0';
-import {domainPaths,domainState,domainCost,tributeYield,domainChanceBonus,domainDeveloped,DOMAIN_MAX} from './domains.js?v=0.5.0';
-import {migrateCollection,collectionStats} from './collection.js?v=0.5.0';
-import {programs,trainingSlots,trainingFor,trainingXP,validTraining} from './training.js?v=0.5.0';
-import {avatarStats,heroStats,servantStats,actorFor,vitals,setVitals,wear,healthy,healCost,healActor,bond,servantHit,oddsCurve,actorPower,combatOrderPower,migrateBalance,validBalance,isConquered,buyGear,equipGear,unequipGear,itemById} from './balance.js?v=0.5.0';
-import {assignment,migrateTerritory,validTerritory,updateTerritory,applyTerritory} from './territory.js?v=0.5.0';
+import {migrateMissionBoard,validMissionBoard,validOffer,missionById,missionTeamLimit,calibratedMission,rotateMission,permanentAvailable,completePermanentMission} from './mission-generator.js?v=0.5.1';
+import {migrateChronicle,validChronicle,recordChronicle,chronicleMetrics,bumpChronicle,countMission} from './chronicle.js?v=0.5.1';
+import {localityById,eventById} from './exploration-data.js?v=0.5.1';
+import {currentSite,migrateExploration,validExploration,drawExploration,eventOdds,eventPayout,eventChallenge} from './exploration.js?v=0.5.1';
+import {ATTR,creatures,regions,missions,CONFIG,profiles,quests,upgrades,servantPowers} from './data.js?v=0.5.1';
+import {applyRitual,migrateRituals,validRituals} from './rituals.js?v=0.5.1';
+import {games,newGame,playGame,dayKey} from './minigames.js?v=0.5.1';
+import {domainPaths,domainState,domainCost,tributeYield,domainChanceBonus,domainDeveloped,DOMAIN_MAX} from './domains.js?v=0.5.1';
+import {migrateCollection,collectionStats} from './collection.js?v=0.5.1';
+import {programs,trainingSlots,trainingFor,trainingXP,validTraining} from './training.js?v=0.5.1';
+import {avatarStats,heroStats,servantStats,actorFor,vitals,setVitals,wear,healthy,healCost,healActor,bond,servantHit,oddsCurve,actorPower,combatOrderPower,migrateBalance,validBalance,isConquered,buyGear,equipGear,unequipGear,itemById} from './balance.js?v=0.5.1';
+import {assignment,migrateTerritory,validTerritory,updateTerritory,applyTerritory} from './territory.js?v=0.5.1';
 export const uid=()=>globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2);
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 const find=(arr,id)=>arr.find(x=>x.id===id);
@@ -55,7 +55,7 @@ export function chance(s,m,ids){
  return clamp(base+bonus,.005,.95);
 }
 export const regionOpen=(s,id)=>{const r=find(regions,id);if(!r)return false;return s.playerId==='sandbox'||(s.legacyAccess||[]).includes(id)||r.requirements.every(req=>isConquered(s,req));};
-export function missionStatus(s,m,at=nowFor(s)){if(!m)return 'locked';if(m.generated){if(s.missions.some(x=>!x.claimed&&x.template===m.id))return 'active';return s.missionBoard?.offers.some(o=>o.id===m.id)?'open':'done';}if(m.region&&!regionOpen(s,m.region))return 'region';if(m.quarry&&find(regions,m.region)?.boss===m.quarry&&!s.progress.bosses?.[m.region])return 'guardian';if(m.domain){if(!conquered(s,m.region))return 'conquest';if(s.missions.some(x=>!x.claimed&&x.template===m.id))return 'active';if(s.progress?.domainDays?.[m.id]===dayKey(at))return 'daily';}if(m.chain){if(s.progress?.contracts?.[m.id])return 'done';if(s.missions.some(x=>!x.claimed&&x.template===m.id))return 'active';if(m.prerequisite&&!s.progress?.contracts?.[m.prerequisite])return 'locked';}return 'open';}
+export function missionStatus(s,m,at=nowFor(s)){if(!m)return 'locked';if(m.generated){if(s.missions.some(x=>!x.claimed&&x.template===m.id))return 'active';return m.permanent?(permanentAvailable(s,m)?'open':'locked'):s.missionBoard?.offers.some(o=>o.id===m.id)?'open':'done';}if(m.region&&!regionOpen(s,m.region))return 'region';if(m.quarry&&find(regions,m.region)?.boss===m.quarry&&!s.progress.bosses?.[m.region])return 'guardian';if(m.domain){if(!conquered(s,m.region))return 'conquest';if(s.missions.some(x=>!x.claimed&&x.template===m.id))return 'active';if(s.progress?.domainDays?.[m.id]===dayKey(at))return 'daily';}if(m.chain){if(s.progress?.contracts?.[m.id])return 'done';if(s.missions.some(x=>!x.claimed&&x.template===m.id))return 'active';if(m.prerequisite&&!s.progress?.contracts?.[m.prerequisite])return 'locked';}return 'open';}
 export const conquered=isConquered;
 export function questValue(s,q,metrics=null){return (metrics||chronicleMetrics(s))[q.metric]||0;}
 
@@ -211,7 +211,7 @@ export function act(previous,a,at=Date.now(),rng=Math.random){
  const strain=risky?Math.max(2,Math.round(m.difficulty*.16*(factor>=1?.6:1.4))):factor>=1?0:1;
  for(const id of x.unitIds)if(strain)wear(s,id,strain,risky&&m.attr==='INT'?1:0);
  if(m.material&&factor>=1)s.resources[m.material]=(s.resources[m.material]||0)+Math.max(1,Math.round(factor*2));
- const gold=Math.round(m.gold*factor);s.gold+=gold;s.xp+=Math.round(m.xp*Math.max(.2,factor));s.bones+=Math.floor((m.xp/15)*factor);for(const id of x.unitIds.filter(id=>id!=='hero')){const u=s.units.find(u=>u.id===id);if(u)u.xp+=Math.round(m.xp*Math.max(.2,factor));}x.claimed=true;s.progress.missions++;countMission(s,m,x.result);let note='';if(m.chain&&factor>=1){s.progress.contracts[m.id]=true;note=' Etapa do contrato concluída.';}if((m.domain||m.generated&&m.kind==='Domínio')&&factor>=1)s.progress.domainOrders++;if(m.generated&&factor>=1){s.diamonds+=m.diamonds;if(m.gearReward)s.inventory[m.gearReward]=(s.inventory[m.gearReward]||0)+1;}if(m.quarry&&factor>=1){const c=find(creatures,m.quarry);if(addCorpse(s,c,x.id,now))note=' Cadáver recuperado.';s.progress.seenSpecies[c.id]=true;s.progress.defeated[c.id]=(s.progress.defeated[c.id]||0)+1;}if(m.generated)rotateMission(s,m.id);log(s,m.name+': '+x.result+' (+ '+gold+' ouro).'+note,now);s.missions=s.missions.filter(m=>!m.claimed).concat(s.missions.filter(m=>m.claimed).slice(-30));break;}
+ const gold=Math.round(m.gold*factor);s.gold+=gold;s.xp+=Math.round(m.xp*Math.max(.2,factor));s.bones+=Math.floor((m.xp/15)*factor);for(const id of x.unitIds.filter(id=>id!=='hero')){const u=s.units.find(u=>u.id===id);if(u)u.xp+=Math.round(m.xp*Math.max(.2,factor));}x.claimed=true;s.progress.missions++;countMission(s,m,x.result);let note='';if(m.chain&&factor>=1){s.progress.contracts[m.id]=true;note=' Etapa do contrato concluída.';}if((m.domain||m.generated&&m.kind==='Domínio')&&factor>=1)s.progress.domainOrders++;if(m.generated&&factor>=1){s.diamonds+=m.diamonds;if(m.gearReward)s.inventory[m.gearReward]=(s.inventory[m.gearReward]||0)+1;}if(m.quarry&&factor>=1){const c=find(creatures,m.quarry);if(addCorpse(s,c,x.id,now))note=' Cadáver recuperado.';s.progress.seenSpecies[c.id]=true;s.progress.defeated[c.id]=(s.progress.defeated[c.id]||0)+1;}if(m.generated&&!m.permanent)rotateMission(s,m.id);if(m.permanent&&factor>=1&&completePermanentMission(s,m))note+=' Local mapeado; novas missões desbloqueadas.';log(s,m.name+': '+x.result+' (+ '+gold+' ouro).'+note,now);s.missions=s.missions.filter(m=>!m.claimed).concat(s.missions.filter(m=>m.claimed).slice(-30));break;}
  case 'quest':
  case 'questBatch':{
   // Eligibility is frozen before any rewards, so batch rewards cannot unlock additional claims.

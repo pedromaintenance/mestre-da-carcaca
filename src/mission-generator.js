@@ -1,7 +1,7 @@
 // Quadro persistente, offline e determinístico. A oferta muda somente ao ser resolvida.
-import {ATTR,creatures,regions,missions} from './data.js?v=0.5.0';
-import {localities,localityById,eventById} from './exploration-data.js?v=0.5.0';
-import {servantStats,isConquered,gear,itemById,resourceDefs} from './balance.js?v=0.5.0';
+import {ATTR,creatures,regions,missions} from './data.js?v=0.5.1';
+import {localities,localityById,eventById} from './exploration-data.js?v=0.5.1';
+import {servantStats,isConquered,gear,itemById,resourceDefs} from './balance.js?v=0.5.1';
 export const BOARD_SIZE=20, TEAM_SIZE=5;
 export const TIERS=[
  {id:1,name:'Recrutas',target:.70,durations:[60,180,300,600],reference:'Cinco recém-reanimados fracos'},
@@ -32,12 +32,16 @@ const hash=str=>{let h=2166136261;for(const c of str){h=Math.imul(h^c.charCodeAt
 function random(seed){let n=seed>>>0;return ()=>{n=(n+0x6D2B79F5)>>>0;let t=Math.imul(n^(n>>>15),1|n);t^=t+Math.imul(t^(t>>>7),61|t);return ((t^(t>>>14))>>>0)/4294967296;};}
 const pick=(a,r)=>a[Math.floor(r()*a.length)];
 const regionAllowed=(s,id)=>{const r=regions.find(r=>r.id===id);return !!r&&(s.playerId==='sandbox'||(s.legacyAccess||[]).includes(id)||r.requirements.every(p=>isConquered(s,p)));};
+export function siteDiscovered(s,id){
+ const site=localityById(id);
+ return !!site&&!!(s.exploration?.visits?.[id]>0||s.progress?.scoutedSites?.[id]||s.settlements?.[id]?.owned||site.events.some(e=>s.exploration?.results?.[e]));
+}
 export function missionSources(s){
  const result=[{type:'crypt',id:'crypt',name:'Cripta',region:null}];
  for(const place of localities){
   if(!regionAllowed(s,place.region))continue;
   const base={id:place.id,name:place.name,region:place.region,site:place.id};
-  if(s.exploration?.visits?.[place.id]>0)result.push({...base,type:'explore'});
+  if(siteDiscovered(s,place.id))result.push({...base,type:'explore'});
   if(s.settlements?.[place.id]?.owned)result.push({...base,type:'settlement'});
   for(const id of place.events)if(s.exploration?.results?.[id]?.outcome==='success'){
    const e=eventById(id);result.push({...base,type:'event',id,event:e.title});
@@ -48,6 +52,9 @@ export function missionSources(s){
 }
 // Catálogo de ações e combinações de atributos; nomes/contexto variam sem inventar localidades.
 const jobs={
+ scout:[
+ ['Reconhecimento','Mapear o terreno','DES','SAB',null,'Reconhecer rotas, perigos e oportunidades do local. Um sucesso abre missões permanentes de campo sem resolver os eventos narrativos.']
+ ],
  crypt:[
  ['Coleta','Recolher fragmentos de osso','FOR','CON','wood','Recuperar materiais nos arredores seguros.'],
  ['Coleta','Separar minério e cascalho','FOR','DES','stone','Classificar os materiais trazidos à cripta.'],
@@ -102,6 +109,62 @@ const jobs={
  ['Incursão','Expulsar uma força invasora','FOR','DES','stone','Responder a uma ameaça contra o domínio.']
  ]
 };
+// Catálogo permanente reconstruído do estado do mundo, não das 20 vagas.
+// IDs determinísticos preservam a identidade das atividades para saves e especializações futuras.
+const rankFor=id=>regions.find(r=>r.id===id)?.rank||0;
+const permanentId=(type,id,jobIndex)=>'perm:'+type+':'+id+':'+jobIndex;
+function permanentDefinition(source,jobIndex,tier){
+ const [kind,job,attr,secondary,material,desc]=jobs[source.type][jobIndex],id=permanentId(source.type,source.id,jobIndex),rank=rankFor(source.region);
+ const t=TIERS[tier-1],duration=t.durations[1+hash(id)%(t.durations.length-1)];
+ const gold=Math.round((5+Math.sqrt(duration/60)*5)*(1+.65*(tier-1))*(1+.04*rank));
+ const offer={id,generated:true,permanent:true,tier,job,name:source.event?job+' — '+source.event:job,kind,attr,secondary,region:source.region,site:source.site||null,sourceKind:source.type,sourceId:source.id,sourceName:source.name,description:desc+(source.event?' Evento: '+source.event+'.':''),duration,gold,xp:Math.max(3,Math.round(gold*.28)),material,diamonds:0,gearReward:null,special:false,difficulty:1};
+ offer.difficulty=targetFor({units:[]},offer);
+ return offer;
+}
+const permanentDefinitions=[];
+for(const site of localities){
+ const source={id:site.id,name:site.name,region:site.region,site:site.id},rank=rankFor(site.region),base=1+Math.min(2,Math.floor(rank/3));
+ permanentDefinitions.push(permanentDefinition({...source,type:'scout'},0,rank===0?1:rank<=2?2:rank<=6?3:4));
+ for(const [i,extra] of [[1,0],[2,1],[3,1],[4,2],[5,1]])permanentDefinitions.push(permanentDefinition({...source,type:'explore'},i,Math.min(5,base+extra)));
+ for(const [i,extra] of [[0,0],[1,1],[2,1],[3,2],[4,0]])permanentDefinitions.push(permanentDefinition({...source,type:'settlement'},i,Math.min(5,base+extra)));
+ for(const id of site.events){
+  const ev=eventById(id),i=hash(id)%jobs.event.length;
+  permanentDefinitions.push(permanentDefinition({...source,id,type:'event',event:ev.title},i,Math.min(5,base+2)));
+ }
+}
+for(const r of regions)for(const [i,extra] of [[0,1],[1,0],[2,1],[3,2]])permanentDefinitions.push(permanentDefinition({id:r.id,name:r.name,region:r.id,type:'domain'},i,Math.min(5,2+Math.floor(r.rank/4)+extra)));
+const permanentIndex=new Map(permanentDefinitions.map(m=>[m.id,m]));
+export function permanentAvailable(s,m){
+ if(!m?.permanent||!permanentIndex.has(m.id)||!regionAllowed(s,m.region))return false;
+ switch(m.sourceKind){
+  case 'scout':return true;
+  case 'explore':return siteDiscovered(s,m.site);
+  case 'event':return s.exploration?.results?.[m.sourceId]?.outcome==='success';
+  case 'settlement':return s.settlements?.[m.site]?.owned===true;
+  case 'domain':return isConquered(s,m.region);
+  default:return false;
+ }
+}
+export function permanentMissions(s){
+ // Reutiliza o cálculo para ofertas do mesmo nível/atributos dentro de uma leitura.
+ const targets=new Map();
+ return permanentDefinitions.filter(m=>permanentAvailable(s,m)).map(m=>{
+  if(m.tier<=2)return {...m};
+  const key=[m.tier,m.attr,m.secondary].join(':');
+  if(!targets.has(key))targets.set(key,targetFor(s,m));
+  return {...m,difficulty:targets.get(key)};
+ });
+}
+export function scoutMissionId(site){return permanentId('scout',site,0);}
+export function completePermanentMission(s,m){
+ if(m.permanent&&m.sourceKind==='scout'&&localityById(m.site)){
+  s.progress.scoutedSites??={};
+  const wasKnown=siteDiscovered(s,m.site);
+  s.progress.scoutedSites[m.site]=true;
+  return !wasKnown;
+ }
+ return false;
+}
 function makeOffer(s,board,tier){
  const serial=++board.serial,r=random(hash(board.seed+':'+serial)),t=TIERS[tier-1],sources=missionSources(s),outside=sources.filter(x=>x.type!=='crypt');
  const specialSources=outside.filter(x=>['event','settlement','domain'].includes(x.type));
@@ -121,6 +184,7 @@ function makeOffer(s,board,tier){
  return offer;
 }
 export function migrateMissionBoard(s){
+ s.progress.scoutedSites??={};
  if(s.missionBoard!==undefined)return;
  const board={version:1,seed:hash(s.playerId+':'+s.lastNow).toString(36),serial:0,offers:[]};
  for(const t of TIERS)for(let i=0;i<4;i++)board.offers.push(makeOffer(s,board,t.id));
@@ -129,6 +193,8 @@ export function migrateMissionBoard(s){
 export function missionById(s,id){
  const active=s.missions.find(x=>x.template===id&&!x.claimed&&x.offer);
  if(active)return active.offer;
+ const p=permanentIndex.get(id);
+ if(p)return permanentAvailable(s,p)?calibratedMission(s,p):null;
  const o=s.missionBoard?.offers.find(x=>x.id===id);
  return o?calibratedMission(s,o):s.missions.find(x=>x.template===id&&x.offer)?.offer||missions.find(x=>x.id===id);
 }
@@ -148,14 +214,19 @@ export function specialAvailable(s,m){
 }
 const validNum=n=>Number.isFinite(n)&&n>=0;
 export function validOffer(o){
- if(!o?.generated||typeof o.id!=='string'||!/^gen:[a-z0-9]+:[1-9]\d*$/.test(o.id)||!TIERS.some(t=>t.id===o.tier)||!ATTR.includes(o.attr)||!ATTR.includes(o.secondary)||!o.name||!o.description||!jobs[o.sourceKind]||!jobs[o.sourceKind].some(j=>j[1]===o.job&&j[0]===o.kind&&j[2]===o.attr&&j[3]===o.secondary&&j[4]===o.material)||typeof o.sourceName!=='string'||typeof o.special!=='boolean')return false;
+ if(!o?.generated||typeof o.id!=='string'||!(o.permanent?permanentIndex.has(o.id):/^gen:[a-z0-9]+:[1-9]\d*$/.test(o.id))||!TIERS.some(t=>t.id===o.tier)||!ATTR.includes(o.attr)||!ATTR.includes(o.secondary)||!o.name||!o.description||!jobs[o.sourceKind]||!jobs[o.sourceKind].some(j=>j[1]===o.job&&j[0]===o.kind&&j[2]===o.attr&&j[3]===o.secondary&&j[4]===o.material)||typeof o.sourceName!=='string'||typeof o.special!=='boolean')return false;
+ if(o.permanent){
+  const m=permanentIndex.get(o.id);
+  if(!m||['tier','job','kind','attr','secondary','region','site','sourceKind','sourceId','material','duration','gold','xp','diamonds','gearReward','special'].some(k=>o[k]!==m[k]))return false;
+ }
  if(o.region!==null&&!regions.some(r=>r.id===o.region)||o.site!==null&&localityById(o.site)?.region!==o.region)return false;
  if(o.sourceKind==='crypt'?(o.region!==null||o.site!==null||o.sourceId!=='crypt'):o.sourceKind==='domain'?(o.sourceId!==o.region||o.site!==null):o.sourceKind==='event'?(eventById(o.sourceId)?.site!==o.site):o.sourceId!==o.site||!localityById(o.site))return false;
  return [o.duration,o.gold,o.xp,o.difficulty,o.diamonds].every(validNum)&&o.duration>=60&&o.duration<=43200&&o.difficulty>=1&&Number.isSafeInteger(o.gold)&&Number.isSafeInteger(o.xp)&&[0,1].includes(o.diamonds)&&(!o.gearReward||!!itemById(o.gearReward))&&(!o.material||resourceDefs.some(r=>r.id===o.material))&&(!o.diamonds&&!o.gearReward||o.special&&o.tier>=4);
 }
 export function validMissionBoard(s){
+ const scouted=s.progress?.scoutedSites;if(scouted!==undefined&&(!scouted||typeof scouted!=='object'||Array.isArray(scouted)||Object.entries(scouted).some(([id,v])=>!localityById(id)||v!==true)))return false;
  const b=s.missionBoard;if(b===undefined)return true;
  if(!(b?.version===1&&typeof b.seed==='string'&&/^[a-z0-9]+$/.test(b.seed)&&Number.isSafeInteger(b.serial)&&b.serial>=BOARD_SIZE&&Array.isArray(b.offers)&&b.offers.length===BOARD_SIZE&&new Set(b.offers.map(o=>o?.id)).size===BOARD_SIZE&&b.offers.every(o=>validOffer(o)&&o.id.startsWith('gen:'+b.seed+':')&&Number(o.id.split(':')[2])<=b.serial)&&TIERS.every(t=>b.offers.filter(o=>o.tier===t.id).length===4)))return false;
  const active=s.missions.filter(x=>!x.claimed&&x.offer);
- return new Set(active.map(x=>x.template)).size===active.length&&active.every(x=>b.offers.some(o=>o.id===x.template&&o.tier===x.offer.tier));
+ return new Set(active.map(x=>x.template)).size===active.length&&active.every(x=>(x.offer.permanent?validOffer(x.offer):b.offers.some(o=>o.id===x.template&&o.tier===x.offer.tier)));
 }

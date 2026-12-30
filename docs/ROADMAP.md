@@ -129,3 +129,11 @@
 - Recompensas de recursos e ofertas raras de N4/N5 com diamante ou equipamento regional, concedidas apenas no sucesso completo. Duração, economia e recompensa visíveis antes de enviar; pop-up de conclusão e aviso da nova oferta.
 - Snapshot schema 1 preservado; módulo pré-cacheado para PWA. As expedições antigas em curso seguem até recolhimento normal.
 - Próximo ciclo: telemetria local da taxa de sucesso por tier, taxa de ouro líquido por hora, saúde/essência, especialização das equipes, cadeias procedurais de eventos e contratos de cooperação. Ajustar frequência de prêmios raros após playtest.
+
+## v0.5.1 — Trabalho permanente no mundo
+- Mantém as 20 ofertas rotativas (4 por nível) como catálogo independente. Nenhum limite global de expedições: missões permanentes desbloqueadas coexistem com as rotativas e reabrem após recolher o resultado.
+- Cada localidade de uma região acessível tem reconhecimento repetível. Sucesso mapeia o local e abre cinco tarefas de campo; não simula vitória de evento, visita pessoal ou conquista. Explorar pessoalmente também libera o local.
+- Cada evento resolvido com sucesso abre um contrato contextual, cada assentamento próprio cinco tarefas de coleta, produção e defesa, cada região dominada quatro tarefas administrativas, investigação e incursão. Contratos de história e ordens diárias continuam separados.
+- Graças aos IDs determinísticos, o catálogo permanente é reconstruído ao ler o mundo em vez de armazenar centenas de ofertas no save. Expedições ativas preservam seus snapshots e dificuldade/resultado. A calibração segue os 5 patamares da v0.5.0; diamantes e equipamento raro são reservados ao quadro rotativo, sem farm garantido de uma recompensa rara.
+- A aba Mundo filtra por região, local e origem; atalhos em Exploração, Assentamentos e Domínios. Reconhecimento pode ser enviado sem deslocar o necromante.
+- Próximo ciclo: especializações profissionais cumulativas dos servos (coleta, reconhecimento, administração, defesa e investigação) usando o histórico das tarefas permanentes.

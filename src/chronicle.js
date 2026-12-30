@@ -1,10 +1,10 @@
 // Permanent counters and high-water marks. Old snapshots are migrated once from
 // evidence that still exists; no fabricated historical events or repeated backfill.
-import {ATTR,regions,creatures,missions} from './data.js?v=0.5.0';
-import {localities,regionSites} from './exploration-data.js?v=0.5.0';
-import {avatarStats,isConquered} from './balance.js?v=0.5.0';
-import {domainState} from './domains.js?v=0.5.0';
-import {servantLevel} from './collection.js?v=0.5.0';
+import {ATTR,regions,creatures,missions} from './data.js?v=0.5.1';
+import {localities,regionSites} from './exploration-data.js?v=0.5.1';
+import {avatarStats,isConquered} from './balance.js?v=0.5.1';
+import {domainState} from './domains.js?v=0.5.1';
+import {servantLevel} from './collection.js?v=0.5.1';
 const missionDefs=new Map(missions.map(m=>[m.id,m]));
 const countKeys=new Set(['missionSuccess','missionExceptional','missionLong','fieldWins','raidsWon','vaultCollections','vaultGold','vaultMaterials','sacrificeBones',...missions.filter(m=>m.kind).map(m=>'missionKind:'+m.kind),...['fusion','sacrifice','boil','restore','distill'].map(id=>'ritual:'+id)]);
 const peakKeys=new Set(['legionSize','servantLevel','servants5','servants10','activeMissions','workers','guards','productiveSites','alchemyMax','gearKinds','equippedServants','fullGearServants','heroGear','heroLevel','avatarMin',...ATTR.map(k=>'avatar:'+k)]);

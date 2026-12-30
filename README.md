@@ -1,4 +1,4 @@
-# Mestre da Carcaça v0.5.0
+# Mestre da Carcaça v0.5.1
 RPG incremental de necromancia offline-first. O frontend público roda no GitHub Pages via Actions; os saves em nuvem são restritos a Pedro e Cacau.
 ## Instalação
 Leia [o guia atualizado](docs/INSTALACAO.md). Testes: `npm test` (Node 22).
@@ -59,3 +59,6 @@ Em Mundo → Locais, use Meus assentamentos e Assaltos para encontrar domínios 
 
 ### v0.5.0 — O quadro vivo de expedições
 20 ofertas persistentes, quatro de cada dificuldade, substituídas ao recolher o resultado. Níveis 1/2 têm referência fixa; 3/4 usam a média dos servos, e 5 os cinco mais aptos aos atributos da oferta. Chance real depende da equipe e dos ferimentos. A expedição congela suas condições ao ser enviada. Exploração, eventos e conquistas desbloqueiam novas fontes; contratos raros concedem material, diamante ou equipamento. O quadro funciona offline sem mudanças no Apps Script.
+
+### v0.5.1 — Trabalho permanente no mundo
+Além das 20 rotativas, a aba **Missões > Mundo** mostra um catálogo crescente de tarefas permanentes. Reconhecimentos repetíveis abrem localidades; exploração, eventos resolvidos, assentamentos próprios e domínios liberam novas expedições. Cada contrato permanente reabre ao recolher e não utiliza uma vaga rotativa. As expedições antigas, o save e o backend permanecem compatíveis.
