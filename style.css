@@ -498,3 +498,15 @@ nav{gap:4px}nav button{min-height:44px;padding:4px 1px}
 nav button[data-nav="log"]{position:relative}
 nav .chronicle-nav-count{color:#e3d19d;font-size:10px}
 @media(max-width:620px){nav .chronicle-nav-count{position:absolute;top:2px;right:2px;padding:1px 3px;background:#41543b;border:1px solid #687e57;font-size:8px;line-height:1.1;border-radius:2px}}
+
+/* Quadro procedural: vinte cartões, filtro de dificuldade compacto, sem paginação. */
+.mission-tier-filters{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;margin:4px 0 6px}
+.mission-tier-filters button{padding:5px 2px;min-height:30px;font-size:10px;line-height:1.12;white-space:normal}
+.mission-tier{font-size:9px;font-weight:700;padding:2px 4px;border:1px solid #82947590;border-radius:2px;color:#b8d4a1;background:#1c2b1d;white-space:nowrap}
+.mission-tier.tier-2{color:#c6d9a5}.mission-tier.tier-3{color:#e3cb8c;border-color:#aa985f;background:#30291a}.mission-tier.tier-4{color:#f5b87e;border-color:#bc854e;background:#39281b}.mission-tier.tier-5{color:#f4adbc;border-color:#ba6575;background:#3b202a}
+.mission-card.mission-rare{border-color:#bf9b5c;background:linear-gradient(135deg,#49362155,#202d22)}
+.mission-extra{display:block;font-size:10px;color:#b9c5a0;overflow-wrap:anywhere}
+.mission-extra.rare{color:#f2d494;font-weight:700}
+.mission-reference{display:block;color:#b9c5a0;font-size:10px;line-height:1.25;margin:4px 0}
+.mission-card .mission-region{overflow-wrap:anywhere}.mission-type{min-width:0}
+@media(max-width:620px){.mission-tier-filters{grid-template-columns:repeat(3,minmax(0,1fr))}.mission-tier-filters button{min-height:26px;font-size:9px}.mission-card-top{gap:3px}.mission-card .mission-type{font-size:9px}.mission-tier{padding:1px 3px}.mission-extra{font-size:9px}}

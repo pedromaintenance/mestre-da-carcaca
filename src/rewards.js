@@ -1,13 +1,13 @@
 // Resultado de uma ação já salva. Somente apresenta diferenças reais do estado;
 // não concede recompensas, não modifica o save e não depende da conexão.
-import {eventById,localityById} from './exploration-data.js?v=0.4.1';
-import {creatures,regions,missions,quests,upgrades} from './data.js?v=0.4.1';
-import {level,conquered,regionOpen,missionStatus} from './engine.js?v=0.4.1';
-import {resourceDefs} from './balance.js?v=0.4.1';
-import {rituals,ritualQuote} from './rituals.js?v=0.4.1';
-import {games} from './minigames.js?v=0.4.1';
-import {domainState,domainPaths} from './domains.js?v=0.4.1';
-import {speciesState} from './collection.js?v=0.4.1';
+import {eventById,localityById} from './exploration-data.js?v=0.5.0';
+import {creatures,regions,missions,quests,upgrades} from './data.js?v=0.5.0';
+import {level,conquered,regionOpen,missionStatus} from './engine.js?v=0.5.0';
+import {resourceDefs,gear} from './balance.js?v=0.5.0';
+import {rituals,ritualQuote} from './rituals.js?v=0.5.0';
+import {games} from './minigames.js?v=0.5.0';
+import {domainState,domainPaths} from './domains.js?v=0.5.0';
+import {speciesState} from './collection.js?v=0.5.0';
 const find=(list,id)=>list.find(x=>x.id===id);
 const number=n=>Number(n).toLocaleString('pt-BR');
 
@@ -41,7 +41,7 @@ export function rewardSummary(before,after,action){
  }else if(type==='claim'){
   const m=before.missions.find(x=>x.id===id&&!x.claimed);
   if(!m||!after.missions.some(x=>x.id===id&&x.claimed))return null;
-  const def=find(missions,m.template);
+  const def=m.offer||find(missions,m.template);
   subtitle=def.name;icon='📜';
   const result={
    excepcional:['Sucesso excepcional!','victory','A expedição superou as expectativas.'],
@@ -95,6 +95,7 @@ export function rewardSummary(before,after,action){
  add('diamonds','💎','Diamantes',after.diamonds-before.diamonds);
  add('xp','✧','XP do necromante',after.xp-before.xp);
  add('bones','🦴','Matéria óssea',after.bones-before.bones);
+ for(const i of gear)add('gear:'+i.id,i.icon,i.name,(after.inventory?.[i.id]||0)-(before.inventory?.[i.id]||0));
  for(const r of resourceDefs)add(r.id,r.icon,r.name,(after.resources?.[r.id]||0)-(before.resources?.[r.id]||0));
  if(['gamePlay','gameAbandon'].includes(type)&&before.arcade.active?.field){const e=eventById(before.exploration?.active?.eventId);if(!before.exploration.active.revisit)add('trust','♥','Confiança local',after.exploration.results[e.id].trust);}
  const oldUnits=new Map(before.units.map(u=>[u.id,u.xp]));
@@ -107,7 +108,7 @@ export function rewardSummary(before,after,action){
  add('servants','☠','Novo servo',after.units.length-before.units.length);
  const milestones=[];
  for(const c of creatures){const old=speciesState(before,c.id),next=speciesState(after,c.id);if(next==='raised'&&old!=='raised')milestones.push('Nova espécie reanimada: '+c.name);else if(next==='defeated'&&old!=='defeated'&&old!=='raised')milestones.push('Espécie registrada: '+c.name);}
- if(type==='claim'){const m=find(missions,before.missions.find(x=>x.id===id)?.template);if(m?.domain&&after.progress.domainOrders>before.progress.domainOrders)milestones.push('Ordem de domínio concluída');}
+ if(type==='claim'){const previous=before.missions.find(x=>x.id===id),m=previous?.offer||find(missions,previous?.template);if(m?.generated){const oldIds=new Set(before.missionBoard.offers.map(x=>x.id)),next=after.missionBoard.offers.find(x=>!oldIds.has(x.id));if(next)milestones.push('Nova missão N'+next.tier+': '+next.name);}if((m?.domain||m?.generated&&m.kind==='Domínio')&&after.progress.domainOrders>before.progress.domainOrders)milestones.push('Ordem de domínio concluída');}
  if(type==='claim'){const m=find(missions,before.missions.find(x=>x.id===id)?.template);if(m?.chain&&after.progress.contracts?.[m.id]&&!before.progress.contracts?.[m.id]){milestones.push(m.step===m.steps?'Contrato concluído: '+m.chainName:'Etapa '+m.step+'/'+m.steps+' concluída: '+m.chainName);const unlocked=missions.find(x=>x.prerequisite===m.id);if(unlocked&&missionStatus(after,unlocked)==='open')milestones.push('Nova missão: '+unlocked.name);}}
  if(level(after)>level(before))milestones.push('Nível '+level(after)+' alcançado!');
  for(const r of regions){

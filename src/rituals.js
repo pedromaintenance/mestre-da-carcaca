@@ -1,7 +1,7 @@
 // Alquimia permanente. A previsão e a execução compartilham exatamente os mesmos custos.
-import {ATTR,creatures} from './data.js?v=0.4.1';
-import {actorFor,vitals,setVitals,wear} from './balance.js?v=0.4.1';
-import {servantLevel,servantProgress} from './collection.js?v=0.4.1';
+import {ATTR,creatures} from './data.js?v=0.5.0';
+import {actorFor,vitals,setVitals,wear} from './balance.js?v=0.5.0';
+import {servantLevel,servantProgress} from './collection.js?v=0.5.0';
 export const rituals=[
  {id:'fusion',icon:'☍',name:'Fusão',desc:'Dois servos da mesma espécie tornam-se um. Seus níveis são somados.',target:'unit'},
  {id:'sacrifice',icon:'⚰',name:'Sacrifício',desc:'Desfaça um cadáver em matéria óssea, consumindo essência.',target:'corpse'},

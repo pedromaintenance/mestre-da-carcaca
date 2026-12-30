@@ -1,28 +1,29 @@
-import {chronicleCategories} from './objective-catalog.js?v=0.4.1';
-import {chronicleMetrics} from './chronicle.js?v=0.4.1';
-import {localities,microEvents,localityById,eventById,regionSites} from './exploration-data.js?v=0.4.1';
-import {currentSite,siteProgress,eventPayout,eventChallenge} from './exploration.js?v=0.4.1';
-import {ATTR,creatures,regions,missions,CONFIG,profiles,quests,upgrades,servantPowers} from './data.js?v=0.4.1';
-import {fresh,migrate,validate,stats,level,capacity,busy,available,nowFor,chance,regionOpen,act,uid,unitStats,partyLimit,missionSlots,conquered,questValue,upgradeCost,intent,missionStatus,combatReadyParty} from './engine.js?v=0.4.1';
-import {games,glyphs,dayKey,adjacentTraps,pipeGlyphs,neighbors,guardConflict} from './minigames.js?v=0.4.1';
+import {TIERS,boardMissions,missionById,missionTeamLimit,specialAvailable,missionSources} from './mission-generator.js?v=0.5.0';
+import {chronicleCategories} from './objective-catalog.js?v=0.5.0';
+import {chronicleMetrics} from './chronicle.js?v=0.5.0';
+import {localities,microEvents,localityById,eventById,regionSites} from './exploration-data.js?v=0.5.0';
+import {currentSite,siteProgress,eventPayout,eventChallenge} from './exploration.js?v=0.5.0';
+import {ATTR,creatures,regions,missions,CONFIG,profiles,quests,upgrades,servantPowers} from './data.js?v=0.5.0';
+import {fresh,migrate,validate,stats,level,capacity,busy,available,nowFor,chance,regionOpen,act,uid,unitStats,partyLimit,missionSlots,conquered,questValue,upgradeCost,intent,missionStatus,combatReadyParty} from './engine.js?v=0.5.0';
+import {games,glyphs,dayKey,adjacentTraps,pipeGlyphs,neighbors,guardConflict} from './minigames.js?v=0.5.0';
 import {anatomyDefaults,renderAnatomy} from '../oficina/anatomia.js';
-import {load,save,loadProfile,loadLegacy,loadEndpoint,setEndpoint,setActive} from './storage.js?v=0.4.1';
-import {api,startLogin,finishLogin,validEndpoint,fillEndpoints} from './sync.js?v=0.4.1';
-import {rewardSummary} from './rewards.js?v=0.4.1';
-import {rankCandidates,partyCost,eligibleParty,weakestParty,servantPower} from './party.js?v=0.4.1';
-import {domainPaths,domainState,domainCost,tributeYield,domainDeveloped,DOMAIN_MAX} from './domains.js?v=0.4.1';
-import {collectionStates,collectionLabels,speciesState,collectionStats,habitatOf,servantProgress} from './collection.js?v=0.4.1';
-import {gridLayout} from './layout.js?v=0.4.1';
-import {syncProfile,syncPresentation,cloudDirty} from './cloud-save.js?v=0.4.1';
-import {programs,trainingSlots,trainingFor,trainingXP} from './training.js?v=0.4.1';
-import {avatarStats,vitals,healthy,healCost,bond,resourceDefs,gear,gearSlots,itemById,actorFor} from './balance.js?v=0.4.1';
-import {rituals,ritualQuote} from './rituals.js?v=0.4.1';
-import {settlement,assignment,guardLimit,stockLimit,defenseStrength,raidStrength,defenseCost,productionRate,siteResource,assaultChance,territoryDue} from './territory.js?v=0.4.1';
+import {load,save,loadProfile,loadLegacy,loadEndpoint,setEndpoint,setActive} from './storage.js?v=0.5.0';
+import {api,startLogin,finishLogin,validEndpoint,fillEndpoints} from './sync.js?v=0.5.0';
+import {rewardSummary} from './rewards.js?v=0.5.0';
+import {rankCandidates,partyCost,eligibleParty,weakestParty,servantPower} from './party.js?v=0.5.0';
+import {domainPaths,domainState,domainCost,tributeYield,domainDeveloped,DOMAIN_MAX} from './domains.js?v=0.5.0';
+import {collectionStates,collectionLabels,speciesState,collectionStats,habitatOf,servantProgress} from './collection.js?v=0.5.0';
+import {gridLayout} from './layout.js?v=0.5.0';
+import {syncProfile,syncPresentation,cloudDirty} from './cloud-save.js?v=0.5.0';
+import {programs,trainingSlots,trainingFor,trainingXP} from './training.js?v=0.5.0';
+import {avatarStats,vitals,healthy,healCost,bond,resourceDefs,gear,gearSlots,itemById,actorFor} from './balance.js?v=0.5.0';
+import {rituals,ritualQuote} from './rituals.js?v=0.5.0';
+import {settlement,assignment,guardLimit,stockLimit,defenseStrength,raidStrength,defenseCost,productionRate,siteResource,assaultChance,territoryDue} from './territory.js?v=0.5.0';
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const C=id=>creatures.find(c=>c.id===id),M=id=>missions.find(m=>m.id===id),R=id=>regions.find(r=>r.id===id);
+const C=id=>creatures.find(c=>c.id===id),M=id=>missionById(state(),id),R=id=>regions.find(r=>r.id===id);
 const tabs=[['world','🗺','Mundo'],['army','☠','Servos'],['missions','📜','Missões'],['games','✦','Rituais'],['base','🏰','Cripta'],['log','📖','Crônica']];
 let record,tab='world',selected=new Set(),missionId='',locked=false,noticeTimer,syncError='',offlineReady=false,endpoint='',authError='';
-let worldMode='encounters',armyMode='units',logMode='quests',baseMode='hub',missionRegion='all',missionKind='all',armySearch='',missionMode='board',choice=null;
+let worldMode='encounters',armyMode='units',logMode='quests',baseMode='hub',missionRegion='all',missionKind='all',missionTier='all',armySearch='',missionMode='board',choice=null;
 let settlementId='',assaultTeam=new Set(),settlementFilter='all';
 let ritualId='',ritualTarget='',ritualDonor='',ritualAttr='FOR';
 let questCategory='all',questStatus='pending',questSearch='';
@@ -31,7 +32,8 @@ const state=()=>record.game;
 const sandbox=new URLSearchParams(location.search).get('teste')==='1';
 const isLocal=()=>['local','sandbox'].includes(record?.game.playerId);
 const clock=()=>Date.now()+(record?.clockOffset||0);
-const statusOf=(s,m)=>missionStatus(s,m,nowFor(s,clock()));
+const statusOf=(s,m)=>{const status=missionStatus(s,m,nowFor(s,clock()));return status==='open'&&!m.generated&&(m.chain||m.quarry||m.domain)&&!specialAvailable(s,m)?'locked':status;};
+const teamLimit=(s,m)=>missionTeamLimit(s,m,partyLimit(s));
 const txtTime=ms=>{let s=Math.max(0,Math.ceil(ms/1000));return [Math.floor(s/3600),Math.floor(s/60)%60,s%60].map(x=>String(x).padStart(2,'0')).join(':')};
 function notice(text){const n=$('#notice');n.textContent=text;n.style.display='block';clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>n.style.display='none',4000);}
 const button=(label,action,id='',clazz='',disabled=false)=>'<button class="'+clazz+'" data-action="'+action+'" data-id="'+esc(id)+'" '+(disabled?'disabled':'')+'>'+esc(label)+'</button>';
@@ -52,7 +54,7 @@ let renderedScreen='';
 const screenKey=s=>JSON.stringify([tab,
  tab==='world'?[worldMode,domainId,settlementId,s.region,s.battle?'battle':s.arcade.active?.field&&s.arcade.active.status==='playing'?'challenge-'+s.arcade.active.field.stage:'field']:
  tab==='army'?[armyMode,armyFilter,armySearch]:
- tab==='missions'?[missionMode,missionMode==='detail'?missionId:missionRegion,missionKind]:
+ tab==='missions'?[missionMode,missionMode==='detail'?missionId:missionRegion,missionTier]:
  tab==='base'?baseMode:tab==='log'?[logMode,fieldRegion,questCategory,questStatus,questSearch]:tab==='games'?ritualId:'']);
 const subnav=(action,choices,current)=>'<div class="subnav">'+choices.map(([id,label])=>button(label,action,id,id===current?'primary':'')).join('')+'</div>';
 const empty=t=>'<div class="empty">'+esc(t)+'</div>';
@@ -100,7 +102,7 @@ function settlementView(s,nav){
  return head+title+'<div class="territory-layout">'+vault+guards+workers+'</div>';
 }
 function picker(hero=false,m=null){
- const s=state(),ids=hero?eligibleParty(s,[...selected],true):s.combatParty,count=partyLimit(s),cost=partyCost(s,ids),ready=hero?ids:combatReadyParty(s);
+ const s=state(),ids=hero?eligibleParty(s,[...selected],true,teamLimit(s,m)):s.combatParty,count=hero?teamLimit(s,m):partyLimit(s),cost=partyCost(s,ids),ready=hero?ids:combatReadyParty(s);
  const slots=Array.from({length:count},(_,i)=>{const id=ids[i],unavailable=id&&!ready.includes(id);return id?
  '<button class="team-slot filled '+(unavailable?'unavailable':'')+'" data-action="partySlot" data-id="'+esc(id)+'" aria-label="Alterar '+esc(displayName(s,id))+'">'+unitArt(s,id,'slot-sprite')+'<strong>'+esc(displayName(s,id))+'</strong><small>'+ (unavailable?(busy(s,id)?'Ocupado · mantido':'Incapacitado'):esc(unitAttrs(s,id,m)))+'</small><span class="slot-edit" aria-hidden="true">↺</span></button>':
  '<button class="team-slot vacant" data-action="partySlot" data-id="" aria-label="Adicionar participante '+(i+1)+'"><span aria-hidden="true">+</span><small>'+ (hero?'Adiciona':'Servo')+'</small></button>';}).join('');
@@ -110,7 +112,7 @@ function picker(hero=false,m=null){
 const weakestLabel=mode=>mode==='battle'?'Selecionar os mais fracos':'Enviar os mais fracos';
 const weakestButton=(s,mode,disabled=false)=>button(weakestLabel(mode),'weakestReview',mode,'weakest-button',disabled||!s.units.some(u=>!busy(s,u.id)&&healthy(s,u.id)));
 function reviewWeakest(mode){
- const s=state(),ids=weakestParty(s),m=mode==='mission'?M(missionId):null,site=mode==='assault'?localityById(settlementId):null;
+ const s=state(),m=mode==='mission'?M(missionId):null,ids=weakestParty(s,teamLimit(s,m)),site=mode==='assault'?localityById(settlementId):null;
  if(!ids.length){notice('Nenhum servo livre e saudável.');return;}
  if(mode==='mission'&&(!m||statusOf(s,m)!=='open')){notice('Missão indisponível.');return;}
  if(mode==='assault'&&(!site||settlement(s,site.id).owned||settlement(s,site.id).assault||nowFor(s,clock())<settlement(s,site.id).cooldown)){notice('Assalto indisponível.');return;}
@@ -123,7 +125,7 @@ function reviewWeakest(mode){
  dlg.dataset.mode=mode;dlg.dataset.target=target;dlg.dataset.ids=JSON.stringify(ids);
  document.body.append(dlg);dlg.addEventListener('close',()=>dlg.remove(),{once:true});renderSprites();dlg.showModal();
 }
-const choiceIds=(s,mode)=>mode==='battle'?s.combatParty:mode==='mission'?eligibleParty(s,[...selected],true):mode==='assault'?eligibleParty(s,[...assaultTeam],true):[];
+const choiceIds=(s,mode)=>mode==='battle'?s.combatParty:mode==='mission'?eligibleParty(s,[...selected],true,teamLimit(s,M(missionId))):mode==='assault'?eligibleParty(s,[...assaultTeam],true):[];
 function openChoice(context){
  const dlg=document.createElement('dialog');
  dlg.className='selection-dialog';dlg.setAttribute('aria-labelledby','choice-title');
@@ -296,30 +298,37 @@ function openUnit(s,id){
  detailDialog(displayName(s,id),'<div class="species-sheet"><div class="collection-art">'+sprite(c.id,'collection-sprite',true)+'<span class="collection-badge">Nv. '+v.level+'</span></div><div><strong>'+esc(role.name)+' · Vínculo '+Math.round(100*bond(s,u))+'%'+'</strong><p>'+esc(activity)+'</p><small>XP '+fmt(u.xp)+' / '+fmt(v.next)+'</small>'+bar(v.earned,v.needed)+'<small>'+fmt(v.next-u.xp)+' XP até o nível '+(v.level+1)+'</small></div></div><div class="attrs">'+ATTR.map(k=>'<div><small>'+attrLabels[k]+'</small><strong>'+attrs[k]+'</strong><small>Base '+c.stats[k]+'</small></div>').join('')+'</div><div class="power-panel"><small>Poder ativo · '+p.cost+' essência</small><strong>'+esc(p.name)+'</strong><p>'+esc(p.effect)+'</p></div><div class="card-actions">'+button(u.favorite?'★ Remover favorito':'☆ Marcar favorito','favorite',u.id,'primary')+button('Ver espécie','unitSpecies',c.id)+'</div>'+healPanel(s,id)+equipmentPanel(s,id));
 }
 const activeMissions=s=>s.missions.filter(x=>!x.claimed);
+function missionExtra(m,compact=false){
+ const item=itemById(m.gearReward),resource=resourceLabel(m.material),rewards=[];
+ if(m.diamonds)rewards.push('💎 '+m.diamonds+' diamante');
+ if(item)rewards.push(item.icon+' '+esc(item.name));
+ if(resource)rewards.push(resource.icon+' '+(compact?'2':'2 '+resource.name));
+ if(!rewards.length)return '';
+ return '<span class="mission-extra'+(m.special?' rare':'')+'">'+rewards.join(' · ')+(compact?'':' · sucesso completo')+'</span>';
+}
 function missionView(s){
  const active=activeMissions(s);
  const ready=active.filter(x=>nowFor(s,clock())>=x.end).length;
- const nav=subnav('missionMode',[['board','Quadro de missões'],['active','Em curso '+active.length+(ready?' · '+ready+' prontas':'')]],missionMode==='detail'?'board':missionMode);
- const head='<div class="section-head"><div><h2>Expedições</h2><small>'+active.length+' expedições em curso · '+missions.length+' missões no mundo</small></div></div>'+nav;
+ const offers=boardMissions(s),running=offers.filter(m=>statusOf(s,m)==='active').length;
+ const specials=missions.filter(m=>(m.chain||m.domain)&&specialAvailable(s,m)&&statusOf(s,m)==='open');
+ const nav=subnav('missionMode',[['board','Quadro '+offers.length],['active','Em curso '+active.length+(ready?' · '+ready+' ✓':'')],['special','Contratos '+specials.length]],missionMode==='detail'?'board':missionMode);
+ const head='<div class="section-head"><div><h2>Expedições</h2><small>'+ (offers.length-running)+' disponíveis · '+running+' em curso no quadro · '+missionSources(s).length+' fontes</small></div></div>'+nav;
  if(missionMode==='active'){
   const p=catalog(active.sort((a,b)=>a.end-b.end),'activeMissions');
-  return head+'<div class="mission-active">'+(p.map(x=>{const m=M(x.template),r=R(m.region),done=nowFor(s,clock())>=x.end;return '<article class="active-mission"><div class="active-banner theme-'+(r?.palette||'osso')+'"><span>'+ (m.chain?m.chainIcon:missionIcons[m.kind])+'</span><div><h3>'+esc(m.name)+'</h3><small>'+esc(r?.name||'Geral')+' · '+Math.round(x.chance*100)+'%</small></div></div><div class="active-unit-row">'+x.unitIds.map(id=>'<span title="'+esc(displayName(s,id))+'">'+unitArt(s,id,'active-sprite')+'<small>'+esc(displayName(s,id))+'</small></span>').join('')+'</div><div class="active-order"><small>'+(done?'Recompensa disponível':'Tempo restante')+'</small><strong data-timer="'+x.end+'">'+txtTime(x.end-nowFor(s,clock()))+'</strong>'+button('Recolher','claim',x.id,'primary',!done)+'</div></article>';}).join('')||empty('Nenhuma expedição em andamento. Escolha uma missão no quadro.'))+'</div>';
+  return head+'<div class="mission-active">'+(p.map(x=>{const m=M(x.template),r=R(m.region),done=nowFor(s,clock())>=x.end;return '<article class="active-mission"><div class="active-banner theme-'+(r?.palette||'osso')+'"><span>'+ (m.chain?m.chainIcon:missionIcons[m.kind])+'</span><div><h3>'+esc(m.name)+'</h3><small>'+esc(m.sourceName||r?.name||'Geral')+(m.tier?' · N'+m.tier:'')+' · '+Math.round(x.chance*100)+'%</small></div></div><div class="active-unit-row">'+x.unitIds.map(id=>'<span title="'+esc(displayName(s,id))+'">'+unitArt(s,id,'active-sprite')+'<small>'+esc(displayName(s,id))+'</small></span>').join('')+'</div><div class="active-order"><small>'+(done?'Recompensa disponível':'Tempo restante')+'</small><strong data-timer="'+x.end+'">'+txtTime(x.end-nowFor(s,clock()))+'</strong>'+button('Recolher','claim',x.id,'primary',!done)+'</div></article>';}).join('')||empty('Nenhuma expedição em andamento. Escolha uma missão no quadro.'))+'</div>';
  }
  if(missionMode==='detail'){
   const m=M(missionId);if(!m||statusOf(s,m)!=='open'){missionMode='board';return missionView(s);}
-  const ids=eligibleParty(s,[...selected],true),cost=partyCost(s,ids),pct=ids.length?Math.round(chance(s,m,ids)*100):0,r=R(m.region);
-  return head+'<div class="mission-layout"><div class="mission-detail theme-'+(r?.palette||'osso')+'"><div class="mission-title"><span class="region-icon">'+(m.chain?m.chainIcon:missionIcons[m.kind])+'</span><div><small>'+esc(r?.name||'Geral')+' · '+esc(m.kind)+(m.chain?' · Etapa '+m.step+'/'+m.steps:m.domain?' · Ordem diária':'')+'</small><h2>'+esc(m.name)+'</h2></div>'+button('Voltar','missionMode','board')+'</div>'+(m.chain?'<small class="contract-name">'+esc(m.chainName)+'</small>':'')+'<p>'+esc(m.description)+'</p><div class="mission-metrics"><div><small>Tempo</small><strong>◷ '+dur(m)+'</strong></div><div><small>Atributos</small><strong>'+m.attr+' / '+m.secondary+'</strong></div><div><small>Dificuldade</small><strong>'+m.difficulty+'</strong></div><div><small>Recompensa base</small><strong>🪙 '+m.gold+' · ✧ '+m.xp+'</strong></div></div>'+(m.quarry?'<div class="hunt-prize">'+sprite(m.quarry,'hunt-sprite')+'<small>Caçada bem-sucedida recupera um cadáver.</small></div>':'')+'</div><div class="deployment-panel">'+picker(true,m)+'<div class="mission-deploy"><div><small>Chance estimada</small><strong>'+pct+'%</strong>'+bar(pct,100)+'</div>'+button('Enviar expedição','mission',m.id,'primary',!ids.length)+'</div>'+'</div></div>';
+  const ids=eligibleParty(s,[...selected],true,teamLimit(s,m)),cost=partyCost(s,ids),pct=ids.length?Math.round(chance(s,m,ids)*100):0,r=R(m.region);
+  return head+'<div class="mission-layout"><div class="mission-detail theme-'+(r?.palette||'osso')+'"><div class="mission-title"><span class="region-icon">'+(m.chain?m.chainIcon:missionIcons[m.kind])+'</span><div><small>'+esc(m.sourceName||r?.name||'Geral')+' · '+esc(m.kind)+(m.generated?' · Nível '+m.tier:'')+(m.chain?' · Etapa '+m.step+'/'+m.steps:m.domain?' · Ordem diária':'')+'</small><h2>'+esc(m.name)+'</h2></div>'+button('Voltar','missionMode','board')+'</div>'+(m.chain?'<small class="contract-name">'+esc(m.chainName)+'</small>':'')+'<p>'+esc(m.description)+'</p><div class="mission-metrics"><div><small>Tempo</small><strong>◷ '+dur(m)+'</strong></div><div><small>Atributos</small><strong>'+m.attr+' / '+m.secondary+'</strong></div><div><small>Dificuldade</small><strong>'+Math.round(m.difficulty)+'</strong></div><div><small>Recompensa base</small><strong>🪙 '+m.gold+' · ✧ '+m.xp+'</strong></div></div>'+missionExtra(m)+(m.generated?'<small class="mission-reference">'+esc(TIERS[m.tier-1].reference)+' · referência '+Math.round(TIERS[m.tier-1].target*100)+'%</small>':'')+(m.quarry?'<div class="hunt-prize">'+sprite(m.quarry,'hunt-sprite')+'<small>Caçada bem-sucedida recupera um cadáver.</small></div>':'')+'</div><div class="deployment-panel">'+picker(true,m)+'<div class="mission-deploy"><div><small>Chance estimada</small><strong>'+pct+'%</strong>'+bar(pct,100)+'</div>'+button('Enviar expedição','mission',m.id,'primary',!ids.length)+'</div>'+'</div></div>';
  }
- const pool=missions.filter(m=>(!m.region||regionOpen(s,m.region))&&(missionRegion==='all'||(missionRegion==='general'?!m.region:m.region===missionRegion))&&(missionKind==='all'||m.kind===missionKind));
- // Abertas primeiro, sem esconder etapas futuras do contrato. Ordenação mantém a sequência original.
- const sortStatus={open:0,active:1,locked:2,conquest:2,guardian:2,daily:3,done:3,region:4};
- pool.sort((a,b)=>sortStatus[statusOf(s,a)]-sortStatus[statusOf(s,b)]);
- const p=catalog(pool,'missionBoard');
- const regionLabel=missionRegion==='all'?'Todas as regiões':missionRegion==='general'?'Gerais':R(missionRegion)?.name;
- return head+'<div class="mission-toolbar"><button class="region-filter" data-action="regionPicker"><span>🗺 '+esc(regionLabel)+'</span><span>›</span></button><small>'+pool.length+' nesta seleção</small></div><div class="kind-filters">'+missionKindsUI.map(k=>button(k==='all'?'Todas':(missionIcons[k]||'')+' '+k,'missionKind',k,k===missionKind?'primary':'')).join('')+'</div><div class="mission-board">'+(p.map(m=>{
-  const r=R(m.region),status=statusOf(s,m),label=status==='done'?'Concluída':status==='active'?'Em curso':status==='locked'?'Etapa bloqueada':status==='conquest'?'Conquiste a região':status==='guardian'?'Vença o guardião primeiro':status==='daily'?'Retorna amanhã':'';
-  return '<button class="mission-card theme-'+(r?.palette||'osso')+' '+(status!=='open'?'mission-locked':'')+'" data-action="selectMission" data-id="'+esc(m.id)+'" '+(status!=='open'?'disabled':'')+'><span class="mission-card-top"><span class="mission-type">'+(m.chain?m.chainIcon:missionIcons[m.kind])+' '+esc(m.kind)+'</span><small>◷ '+dur(m)+'</small></span><strong>'+esc(m.name)+'</strong><span class="mission-region">'+esc(r?.name||'Geral')+(m.chain?' · '+m.step+'/'+m.steps:'')+'</span><span class="mission-card-meta"><span>'+m.attr+' / '+m.secondary+'</span><span>🪙 '+m.gold+' · ✧ '+m.xp+'</span></span>'+(label?'<span class="mission-label">'+esc(label)+'</span>':'')+'</button>';
- }).join('')||empty('Nenhuma missão nesta seleção.'))+'</div>';
+ const pool=missionMode==='special'?specials:offers.filter(m=>missionTier==='all'||m.tier===Number(missionTier));
+ const filters=missionMode==='special'?'<small class="mission-reference">Contratos de história e ordens diárias surgem ao resolver eventos e conquistar territórios. Caçadas específicas ficam no Bestiário.</small>':'<div class="mission-toolbar"><small>'+pool.length+' contratos nesta seleção</small><small>Nova oferta ao recolher o resultado</small></div><div class="mission-tier-filters">'+[['all','Todas'],...TIERS.map(t=>[String(t.id),'N'+t.id+' · '+t.name])].map(([id,label])=>button(label,'missionTier',id,id===missionTier?'primary':'')).join('')+'</div>';
+ return head+filters+'<div class="mission-board">'+(pool.map(m=>{
+  const r=R(m.region),status=statusOf(s,m),label=status==='active'?'Em curso':status==='open'?'':'Indisponível';
+  const badge=m.generated?'<span class="mission-tier tier-'+m.tier+'">N'+m.tier+(m.special?' ★':'')+'</span>':'<span class="mission-tier tier-4">★</span>';
+  return '<button class="mission-card theme-'+(r?.palette||'osso')+' '+(m.special?'mission-rare ':'')+(status!=='open'?'mission-locked':'')+'" data-action="selectMission" data-id="'+esc(m.id)+'" '+(status!=='open'?'disabled':'')+'><span class="mission-card-top"><span class="mission-type">'+badge+' '+(m.chain?m.chainIcon:missionIcons[m.kind])+' '+esc(m.kind)+'</span><small>◷ '+dur(m)+'</small></span><strong>'+esc(m.name)+'</strong><span class="mission-region">'+esc(m.sourceName||r?.name||'Geral')+(m.chain?' · '+m.step+'/'+m.steps:'')+'</span><span class="mission-card-meta"><span>'+m.attr+' / '+m.secondary+'</span><span>🪙 '+m.gold+' · ✧ '+m.xp+'</span></span>'+missionExtra(m,true)+(label?'<span class="mission-label">'+esc(label)+'</span>':'')+'</button>';
+ }).join('')||empty(missionMode==='special'?'Explore, resolva eventos e conquiste assentamentos para desbloquear contratos.':'Nenhuma missão nesta seleção.'))+'</div>';
 }
 const board=(n,items)=>'<div class="puzzle board-'+n+'">'+items.join('')+'</div>';
 const gp=(label,g,action,index='',cls='',disabled=false)=>'<button class="'+cls+'" data-action="gamePlay" data-id="'+esc(g.id)+'" data-move="'+esc(action)+'" data-index="'+esc(index)+'" '+(disabled?'disabled':'')+'>'+esc(label)+'</button>';
@@ -453,7 +462,7 @@ function renderSave(){
 function render(){
  gridCols=2;renderSave();
  if(!record){$('#hud').innerHTML='';$('#nav').innerHTML='';$('#view').textContent=authError||'Carregando o save local…';return;}
- const s=state(),p=stats(s),r=R(s.region),readyQuests=questRows(s).filter(x=>x.ready).length;if(tab==='missions')selected=new Set(eligibleParty(s,[...selected],true));
+ const s=state(),p=stats(s),r=R(s.region),readyQuests=questRows(s).filter(x=>x.ready).length;if(tab==='missions')selected=new Set(eligibleParty(s,[...selected],true,teamLimit(s,M(missionId))));
  $('#hud').innerHTML='<span title="Ouro">🪙 <strong>'+fmt(s.gold)+'</strong></span><span title="Diamantes">💎 <strong>'+s.diamonds+'</strong></span><span title="Matéria óssea">🦴 <strong>'+s.bones+'</strong></span><span title="Nível">☠ <strong>Nv. '+level(s)+'</strong></span><span title="Servos">👥 <strong>'+s.units.length+'</strong></span>';
 
  $('#nav').innerHTML=tabs.map(([id,icon,label])=>'<button data-nav="'+id+'" class="'+(tab===id?'active':'')+'"><span>'+icon+'</span>'+label+(id==='missions'&&activeMissions(s).length?' <b>'+activeMissions(s).length+'</b>':id==='world'&&s.arcade.active?.field&&s.arcade.active.status==='playing'?' <b>✦</b>':id==='log'&&readyQuests?' <b class="chronicle-nav-count" title="'+readyQuests+' objetivos prontos">'+(readyQuests>99?'99+':readyQuests)+'</b>':'')+'</button>').join('');
@@ -542,7 +551,7 @@ document.addEventListener('click',async e=>{
  if(a==='weakestConfirm'){
   const dlg=b.closest('.weakest-review');if(!dlg)return;
   const mode=dlg.dataset.mode,target=dlg.dataset.target,ids=JSON.parse(dlg.dataset.ids||'[]');
-  if(!['mission','assault','battle'].includes(mode)||!ids.length||eligibleParty(state(),ids,false).length!==ids.length){dlg.close();notice('A equipe mudou. Revise os servos disponíveis.');render();return;}
+  if(!['mission','assault','battle'].includes(mode)||!ids.length||eligibleParty(state(),ids,false,teamLimit(state(),mode==='mission'?M(target):null)).length!==ids.length){dlg.close();notice('A equipe mudou. Revise os servos disponíveis.');render();return;}
   dlg.close();locked=true;let result;
   try{result=await run(mode==='battle'?{type:'setCombatParty',ids}:mode==='mission'?{type:'mission',id:target,ids}:{type:'settlementAttack',id:target,ids});}finally{locked=false;render();}
   showReward(result);return;
@@ -575,7 +584,7 @@ document.addEventListener('click',async e=>{
  if(a==='questStatus'){questStatus=id;render();return;}
  if(a==='questCategory'){questCategory=id;render();return;}
  if(a==='missionMode'){missionMode=id;selected.clear();if(id==='board')missionId='';render();return;}
- if(a==='missionKind'){missionKind=id;missionMode='board';render();return;}
+ if(a==='missionTier'){missionTier=id;missionMode='board';render();return;}
  if(a==='regionPicker'){openChoice({mode:'region'});return;}
  if(a==='selectMission'){if(statusOf(state(),M(id))!=='open')return;missionId=id;missionMode='detail';selected.clear();render();return;}
  if(a==='partySlot'){openChoice({mode:tab==='missions'?'mission':'battle',replace:id||null});return;}
@@ -597,7 +606,7 @@ document.addEventListener('click',async e=>{
   if(ctx.mode==='guard'||ctx.mode==='worker'){ctx.dlg.close();locked=true;try{await run({type:'settlementAssign',id:ctx.siteId,actor:id,role:ctx.mode});}finally{locked=false;render();}return;}
   if(ctx.mode==='assault'){if(assaultTeam.size<partyLimit(state())&&(id!=='hero'||state().region===localityById(ctx.siteId)?.region))assaultTeam.add(id);ctx.dlg.close();render();return;}
   if(ctx.mode==='training'){trainingActor=id;ctx.dlg.close();render();return;}
-  const ids=[...choiceIds(state(),ctx.mode)];if(ctx.replace){const i=ids.indexOf(ctx.replace);if(i>=0)ids[i]=id;else ids.push(id);}else if(ids.length<partyLimit(state()))ids.push(id);
+  const ids=[...choiceIds(state(),ctx.mode)];if(ctx.replace){const i=ids.indexOf(ctx.replace);if(i>=0)ids[i]=id;else ids.push(id);}else if(ids.length<teamLimit(state(),m))ids.push(id);
   ctx.dlg.close();
   if(ctx.mode==='battle'){locked=true;try{await run({type:'setCombatParty',ids});}finally{locked=false;render();}return;}
   selected=new Set(ids);render();return;

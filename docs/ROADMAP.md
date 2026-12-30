@@ -120,3 +120,12 @@
 - Manter as recompensas originais e registrar recordes, vitórias, missões, incursões, coletas e rituais de modo persistente.
 - Interface compacta com pesquisa, filtros, contador de prontos e recolha individual/coletiva de recompensas, sem paginação.
 - Próximo ciclo: objetivos de campanha encadeados por região, recompensas cosméticas e especializações; ajustar economia conforme feedback real.
+
+## v0.5.0 — O quadro vivo de expedições
+- Vinte vagas procedurais persistentes (quatro por nível), contando ofertas abertas e em curso. Reposição de uma única vaga do mesmo nível ao recolher o resultado, inclusive fracasso.
+- N1/N2: referência fixa de cinco recém-reanimados com a menor combinação relevante de atributos do bestiário, 70%/50%; N3/N4: média ponderada da legião (70%/50%); N5: cinco melhores para os atributos da oferta (60%). Referências de vida plena; ferimentos reduzem a chance real. Menos de cinco servos: média disponível e substitutos fracos para as vagas do N5. Calibração acima de N2 recalculada antes do envio; dificuldade, resultado e prêmio congelados no despacho.
+- Cinco participantes por oferta procedural desde a primeira cripta; seleção manual ou envio dos mais fracos. Combate e expedições de história preservam seus limites.
+- A Cripta é a fonte inicial. Explorações reais, resolução de eventos, assentamentos próprios e regiões conquistadas introduzem novos contratos nas vagas que girarem. Caçadas continuam no Bestiário e contratos narrativos/ordens diárias têm acesso contextual.
+- Recompensas de recursos e ofertas raras de N4/N5 com diamante ou equipamento regional, concedidas apenas no sucesso completo. Duração, economia e recompensa visíveis antes de enviar; pop-up de conclusão e aviso da nova oferta.
+- Snapshot schema 1 preservado; módulo pré-cacheado para PWA. As expedições antigas em curso seguem até recolhimento normal.
+- Próximo ciclo: telemetria local da taxa de sucesso por tier, taxa de ouro líquido por hora, saúde/essência, especialização das equipes, cadeias procedurais de eventos e contratos de cooperação. Ajustar frequência de prêmios raros após playtest.

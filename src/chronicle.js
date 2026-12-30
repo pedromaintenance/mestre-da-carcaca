@@ -1,10 +1,10 @@
 // Permanent counters and high-water marks. Old snapshots are migrated once from
 // evidence that still exists; no fabricated historical events or repeated backfill.
-import {ATTR,regions,creatures,missions} from './data.js?v=0.4.1';
-import {localities,regionSites} from './exploration-data.js?v=0.4.1';
-import {avatarStats,isConquered} from './balance.js?v=0.4.1';
-import {domainState} from './domains.js?v=0.4.1';
-import {servantLevel} from './collection.js?v=0.4.1';
+import {ATTR,regions,creatures,missions} from './data.js?v=0.5.0';
+import {localities,regionSites} from './exploration-data.js?v=0.5.0';
+import {avatarStats,isConquered} from './balance.js?v=0.5.0';
+import {domainState} from './domains.js?v=0.5.0';
+import {servantLevel} from './collection.js?v=0.5.0';
 const missionDefs=new Map(missions.map(m=>[m.id,m]));
 const countKeys=new Set(['missionSuccess','missionExceptional','missionLong','fieldWins','raidsWon','vaultCollections','vaultGold','vaultMaterials','sacrificeBones',...missions.filter(m=>m.kind).map(m=>'missionKind:'+m.kind),...['fusion','sacrifice','boil','restore','distill'].map(id=>'ritual:'+id)]);
 const peakKeys=new Set(['legionSize','servantLevel','servants5','servants10','activeMissions','workers','guards','productiveSites','alchemyMax','gearKinds','equippedServants','fullGearServants','heroGear','heroLevel','avatarMin',...ATTR.map(k=>'avatar:'+k)]);
@@ -40,7 +40,7 @@ export function migrateChronicle(s){
  const p=s.progress;
  if(!object(p.chronicle)||p.chronicle.version!==1){
   p.chronicle={version:1,counts:{},peaks:{}};
-  for(const x of s.missions||[])if(x.claimed)countMission(s,missionDefs.get(x.template),x.result);
+  for(const x of s.missions||[])if(x.claimed)countMission(s,x.offer||missionDefs.get(x.template),x.result);
   const field=Object.values(s.exploration?.results||{}).filter(r=>r.outcome==='success').length+(s.exploration?.lastRevisit?.outcome==='success'?1:0);
   if(field)bumpChronicle(s,'fieldWins',field);
   const wins=Object.values(s.settlements||{}).filter(d=>d.lastRaid?.won===true).length;if(wins)bumpChronicle(s,'raidsWon',wins);

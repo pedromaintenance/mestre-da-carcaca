@@ -1,5 +1,5 @@
 // Equilíbrio e economia persistente. As seis características vêm do Avatar Upgrade, sem XP local artificial.
-import {ATTR,creatures,regions} from './data.js?v=0.4.1';
+import {ATTR,creatures,regions} from './data.js?v=0.5.0';
 export const cap=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
 const nat=(n,def=0)=>Number.isFinite(n)&&n>=0?Math.floor(n):def;
 export const resourceDefs=[
