@@ -5,13 +5,19 @@ import {regions,creatures,ATTR} from '../src/data.js';
 import {localities,microEvents,regionSites,localityById,eventById,eventRewardLabels} from '../src/exploration-data.js';
 import {currentSite,siteProgress,pendingEvents,eventOdds,eventPayout,drawExploration} from '../src/exploration.js';
 import {rewardSummary} from '../src/rewards.js';
+import {winField} from './field-helper.js';
 import {dayKey} from '../src/minigames.js';
 const t=1798500000000,zero=()=>0,high=()=>.99999;
 const copy=s=>JSON.parse(JSON.stringify(s));
 const visit=(s,id)=>act(s,{type:'visitSite',id},t);
 const explore=(s,rng=zero)=>act(s,{type:'explore',id:currentSite(s).id},t,rng);
 const leave=s=>act(s,{type:'exploreLeave',id:s.exploration.active.id},t);
-const choose=(s,id='1',rng=zero)=>act(s,{type:'exploreChoice',id,encounter:s.exploration.active.id},t,rng);
+let finalBefore,finalAction;
+const choose=(s,id='1',rng=zero)=>{
+ s=act(s,{type:'exploreChoice',id,encounter:s.exploration.active.id},t,rng);
+ if(rng===high){finalBefore=s;finalAction={type:'gameAbandon'};return act(s,finalAction,t);}
+ const r=winField(s,act,t,rng);finalBefore=r.before;finalAction=r.action;return r.s;
+};
 test('50 localities and NPCs, exactly 100 authored events, two choices each, all 20 regions and 154 species covered',()=>{
  assert.equal(localities.length,50);assert.equal(microEvents.length,100);assert.equal(new Set(localities.map(s=>s.id)).size,50);assert.equal(new Set(localities.map(s=>s.npc.name)).size,50);assert.equal(new Set(microEvents.map(e=>e.title)).size,100);
  for(const r of regions){const sites=regionSites(r.id);assert.ok(sites.length===2||sites.length===3);assert.deepEqual([...new Set(sites.flatMap(s=>s.pool))].sort(),[...r.enemies].sort());assert.ok(sites.some(s=>s.pool.includes(r.boss)));}
@@ -31,14 +37,14 @@ test('pending scene and visits survive save, stale/double action and arbitrary c
  const delta=eventPayout(e,e.options[1],true);assert.equal(s.xp-old.xp,delta.xp);assert.equal(s.gold-old.gold,delta.gold);assert.equal(s.bones-old.bones,delta.bones);assert.equal(s.exploration.results[e.id].trust,delta.trust);
  assert.equal(siteProgress(s,e.site).done,1);assert.equal(s.exploration.active,null);assert.ok(validate(copy(s)));
  assert.throws(()=>act(s,{type:'exploreChoice',id:'2',encounter:old.exploration.active.id},t,zero));
- const modal=rewardSummary(old,s,{type:'exploreChoice',id:'2'});assert.equal(modal.title,'Evento resolvido!');assert.ok(modal.items.some(x=>x.key==='trust'&&x.amount===delta.trust));assert.ok(modal.note===e.options[1].success);
+ const modal=rewardSummary(finalBefore,s,finalAction);assert.equal(modal.title,'Evento resolvido!');assert.ok(modal.items.some(x=>x.key==='trust'&&x.amount===delta.trust));assert.ok(modal.note===e.options[1].success);
 });
 test('partial decision gives bounded XP, no gold/bones/trust, records scene exactly once',()=>{
- let s=explore(fixture(t)),e=eventById(s.exploration.active.eventId),before=copy(s);s=choose(s,'1',high);assert.equal(s.exploration.results[e.id].outcome,'partial');assert.equal(s.gold,before.gold);assert.equal(s.bones,before.bones);assert.equal(s.xp-before.xp,eventPayout(e,e.options[0],false).xp);assert.equal(siteProgress(s,e.site).trust,0);assert.equal(rewardSummary(before,s,{type:'exploreChoice',id:'1'}).tone,'partial');
+ let s=explore(fixture(t)),e=eventById(s.exploration.active.eventId),before=copy(s);s=choose(s,'1',high);assert.equal(s.exploration.results[e.id].outcome,'partial');assert.equal(s.gold,before.gold);assert.equal(s.bones,before.bones);assert.equal(s.xp-before.xp,eventPayout(e,e.options[0],false).xp);assert.equal(siteProgress(s,e.site).trust,0);assert.equal(rewardSummary(finalBefore,s,finalAction).tone,'partial');
  s=explore(s);assert.notEqual(s.exploration.active.eventId,e.id);s=choose(s);assert.equal(pendingEvents(s,currentSite(s)).length,0);
 
  const originals=copy(s.exploration.results);s=explore(s,zero);assert.equal(s.exploration.active.revisit,true);const beforeRepeat=copy(s),ev=eventById(s.exploration.active.eventId);s=choose(s,'1');const pay=eventPayout(ev,ev.options[0],true,true);
- assert.deepEqual(s.exploration.results,originals);assert.equal(s.xp-beforeRepeat.xp,pay.xp);assert.equal(s.exploration.repeatDays[s.region],dayKey(t));assert.equal(rewardSummary(beforeRepeat,s,{type:'exploreChoice',id:'1'}).title,'Reencontro resolvido!');
+ assert.deepEqual(s.exploration.results,originals);assert.equal(s.xp-beforeRepeat.xp,pay.xp);assert.equal(s.exploration.repeatDays[s.region],dayKey(t));assert.equal(rewardSummary(finalBefore,s,finalAction).title,'Reencontro resolvido!');
  for(let i=0;i<20;i++){s=explore(s,zero);assert.equal(s.exploration.active.kind,'monster');s=leave(s);}assert.equal(Object.keys(s.exploration.results).length,2);s=act(s,{type:'explore',id:currentSite(s).id},t+86400000,zero);assert.equal(s.exploration.active.revisit,true);
 });
 test('monster encounters use local fauna, reveal species, guarantee event after two draws, do not choose an unrelated monster',()=>{

@@ -1,4 +1,4 @@
-# Mestre da Carcaça v0.3.2
+# Mestre da Carcaça v0.4.0
 RPG incremental de necromancia offline-first. O frontend público roda no GitHub Pages via Actions; os saves em nuvem são restritos a Pedro e Cacau.
 ## Instalação
 Leia [o guia atualizado](docs/INSTALACAO.md). Testes: `npm test` (Node 22).
@@ -41,3 +41,11 @@ Em Mundo → Locais, use Meus assentamentos e Assaltos para encontrar domínios 
 
 ### v0.3.2 — Revisão de equipe compacta
 - Retratos isolados em 36 px, barras de vida e essência ao lado, confirmação e chance visíveis sem rolagem para cinco servos nos tamanhos testados.
+
+### v0.4.0 — Alquimia da Carcaça
+- Os 12 minigames agora resolvem as 200 abordagens dos 100 eventos de campo. A dificuldade determina etapas (1–3) e margem de erro, e o desempenho decide o resultado. A sessão é persistida a cada jogada; sem recompensa independente de arcade.
+- Fusão soma os níveis exatos e consome o doador; custo de ossos é a média arredondada para cima. Itens do doador retornam ao inventário, preserva-se o maior bônus alquímico por atributo e as proporções de vida/essência mais baixas.
+- Sacrifício converte o cadáver em ceil(soma dos atributos / 10) ossos; consome ceil(ameaça) de essência do necromante.
+- Ebulição: +1 atributo, custo de ossos ceil(4 + atributo-base/5 + nível/2 + 3*(n+1)^1,5), essência 1 + floor(n/4), n = ebulições anteriores do atributo.
+- Reconstituição: recupera todos os PV do servo por ceil(PV faltante/6) ossos e 1 + floor((PV faltante-1)/30) essência. Destilação: quatro ossos por ponto de essência restaurado.
+- Saves antigos são compatíveis, sem alteração no backend. Partidas autônomas antigas não concluídas são encerradas, mantendo conquistas e recompensas já obtidas.

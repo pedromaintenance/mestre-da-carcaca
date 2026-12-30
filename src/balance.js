@@ -1,5 +1,5 @@
 // Equilíbrio e economia persistente. As seis características vêm do Avatar Upgrade, sem XP local artificial.
-import {ATTR,creatures,regions} from './data.js?v=0.3.2';
+import {ATTR,creatures,regions} from './data.js?v=0.4.0';
 export const cap=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
 const nat=(n,def=0)=>Number.isFinite(n)&&n>=0?Math.floor(n):def;
 export const resourceDefs=[
@@ -34,7 +34,7 @@ const add=(a,b)=>Object.fromEntries(ATTR.map(k=>[k,a[k]+b[k]]));
 export const heroStats=s=>add(avatarStats(s),bonusOf(s.hero));
 export const servantStats=u=>{
  const c=species(u),b=bonusOf(u),growth=Math.floor(Math.sqrt((u?.xp||0)/180));
- return Object.fromEntries(ATTR.map(k=>[k,(c?.stats[k]||1)+growth+b[k]]));
+ return Object.fromEntries(ATTR.map(k=>[k,(c?.stats[k]||1)+growth+b[k]+(u?.alchemy?.[k]||0)]));
 };
 export const actorStats=(s,id)=>id==='hero'?heroStats(s):servantStats(actorFor(s,id));
 export function vitals(s,id){

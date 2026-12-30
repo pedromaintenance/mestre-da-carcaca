@@ -109,3 +109,8 @@
 ## v0.3.2 — Revisão de equipe compacta
 - Corrigir dimensões herdadas dos retratos; condensar confirmação de missões, assaltos e formação em uma janela com cinco servos e controles visíveis.
 - Regressão visual: verificar geometria de retratos, ausência de sobreposição e visibilidade da equipe completa em celular, paisagem e PC.
+
+## v0.4.0 — Alquimia da Carcaça
+- Integrar minigames às abordagens dos 100 microeventos, com 12 mecânicas, atributos de campo, margens de erro, escalonamento de etapas, persistência offline e resultado único por encontro.
+- Substituir o salão de arcade por cinco rituais: fusão, sacrifício, ebulição, reconstituição e destilação. Previsão de custos, participantes elegíveis, preservação de equipamentos e validação transacional.
+- Próximo ciclo: medir economia de ossos e essência por patamar; personalizar desafios pela narrativa e testar rotas alternativas de progressão e especialização dos servos.

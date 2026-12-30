@@ -1,9 +1,9 @@
 // Motor de exploração offline. Não depende de datas externas, não cria fontes de ouro infinitas.
 // Catálogo de 100 cenas de campo; cada cena concede XP/recursos apenas uma vez por save.
-import {localityById,eventById,regionSites} from './exploration-data.js?v=0.3.2';
-import {dayKey} from './minigames.js?v=0.3.2';
-import {regions,creatures} from './data.js?v=0.3.2';
-import {oddsCurve} from './balance.js?v=0.3.2';
+import {localityById,eventById,regionSites} from './exploration-data.js?v=0.4.0';
+import {dayKey,games} from './minigames.js?v=0.4.0';
+import {regions,creatures} from './data.js?v=0.4.0';
+import {oddsCurve} from './balance.js?v=0.4.0';
 const object=x=>x&&typeof x==='object'&&!Array.isArray(x);
 const count=x=>Number.isSafeInteger(x)&&x>=0;
 const cap=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
@@ -86,4 +86,12 @@ export function eventPayout(event,option,success,revisit=false){
  const full={gold:option.reward==='gold'?20+rank*7+risk*12:0,bones:option.reward==='bones'?2+Math.floor(rank/2)+risk:0,
   xp:xp+(option.reward==='xp'?8+risk*3:0),trust:option.reward==='trust'?2:1};
  return revisit?{gold:Math.floor(full.gold*.35),bones:full.bones?Math.max(1,Math.floor(full.bones*.35)):0,xp:Math.max(2,Math.floor(full.xp*.35)),trust:0}:full;
+}
+
+// Map each approach to a skill challenge, varying among appropriate mechanics.
+const challengeKinds={FOR:['dig','duel'],DES:['maze','mosaic','duel'],CON:['fish','maze'],INT:['runes','cipher','seals','pipes'],SAB:['alchemy','pairs'],CAR:['guards']};
+export function eventChallenge(s,event,option,hero,servants=[]){
+ const odds=eventOdds(s,event,option,hero,servants),kinds=challengeKinds[option.attrs[0]],hash=[...(event.id+option.id)].reduce((n,c)=>(n*31+c.charCodeAt(0))>>>0,0),kind=/\b(cabos|amarras|cord[ãa]o|linha|corda|pesca)\b/i.test(option.label)&&['FOR','DES','CON'].includes(option.attrs[0])?'fish':kinds[hash%kinds.length];
+ const chance=odds.chance,bonus=chance>=.85?3:chance>=.65?2:chance>=.40?1:0,stages=chance<.12?3:chance<.40?2:1;
+ return {...odds,kind,game:games.find(g=>g.id===kind),attribute:option.attrs[0],bonus,stages,label:stages===3?'Desafiador':stages===2?'Exigente':bonus>=2?'Favorável':'Equilibrado'};
 }

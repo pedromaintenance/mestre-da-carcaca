@@ -34,12 +34,11 @@ test('first eight minigame solutions, invalid actions and session persistence',(
  g=newGame('duel','hero',10,zero);g=run(g,g.pattern.map(index=>({action:'counter',index})));assert.equal(g.status,'won');
  g=newGame('fish','hero',10,zero);while(g.status==='playing'){const wave=g.pattern[g.moves];g=playGame(g,{action:g.tension+wave+3<9?'reel':'wait'});}assert.equal(g.status,'won');
 });
-test('arcade uses servant, saves every move, rewards maximum twice per game per day',()=>{
- let s=fight(fixture(time));s=act(s,{type:'raise',id:s.corpses[0].id},time);const actor=s.units[0].id;const start=s.gold;
- const play=(s,at)=>{s=act(s,{type:'gameStart',id:'runes',actor},at,zero);assert.ok(busy(s,actor));let id=s.arcade.active.id;assert.throws(()=>act(s,{type:'mission',id:'ronda',ids:[actor]},at));s=act(s,{type:'gamePlay',id,input:{action:'hide'}},at);s=JSON.parse(JSON.stringify(s));for(const index of s.arcade.active.sequence)s=act(s,{type:'gamePlay',id,input:{action:'glyph',index}},at);assert.ok(!busy(s,actor));assert.throws(()=>act(s,{type:'gamePlay',id,input:{action:'glyph',index:0}},at));return s;};
- s=play(s,time);assert.ok(s.gold>start);s=play(s,time);let gold=s.gold;assert.ok(!gameRewardAvailable(s,'runes',time));s=play(s,time);assert.equal(s.gold,gold);assert.equal(s.progress.games,3);assert.ok(s.units[0].xp>0);s=play(s,time+86400000);assert.ok(s.gold>gold);assert.notEqual(dayKey(time),dayKey(time+86400000));
+test('standalone arcade is retired; legacy unfinished challenges do not pay rewards',()=>{
+ let s=fixture(time),gold=s.gold;assert.throws(()=>act(s,{type:'gameStart',id:'runes',actor:'hero'},time,zero),/eventos/);
+ s.arcade.active={...newGame('runes','hero',10,zero),id:'old',started:time,rewardEligible:true};
+ s=migrate(s);assert.equal(s.arcade.active.status,'lost');assert.equal(s.gold,gold);assert.ok(!busy(s,'hero'));assert.throws(()=>act(s,{type:'gamePlay',id:'old',input:{action:'hide'}},time));
 });
-test('global arcade limit is preserved even if each game is below the per-game cap',()=>{const s=fresh(time);s.arcade.day=dayKey(time);s.arcade.total=12;assert.equal(gameRewardAvailable(s,'runes',time),false);assert.equal(gameRewardAvailable(s,'runes',time+86400000),true);});
 test('server snapshot size remains below existing limit for a substantial roster',()=>{const s=fresh(time);s.units=Array.from({length:200},(_,i)=>({id:'u'+i,species:creatures[i%creatures.length].id,xp:100}));s.corpses=Array.from({length:200},(_,i)=>({id:'c'+i,species:creatures[i%creatures.length].id,at:time}));assert.ok(validate(s));assert.ok(JSON.stringify(s).length<390000);});
 
 test('four additional minigames have valid winning paths and enforce action constraints',()=>{

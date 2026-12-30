@@ -1,12 +1,13 @@
 // Resultado de uma ação já salva. Somente apresenta diferenças reais do estado;
 // não concede recompensas, não modifica o save e não depende da conexão.
-import {eventById,localityById} from './exploration-data.js?v=0.3.2';
-import {creatures,regions,missions,quests,upgrades} from './data.js?v=0.3.2';
-import {level,conquered,regionOpen,missionStatus} from './engine.js?v=0.3.2';
-import {resourceDefs} from './balance.js?v=0.3.2';
-import {games} from './minigames.js?v=0.3.2';
-import {domainState,domainPaths} from './domains.js?v=0.3.2';
-import {speciesState} from './collection.js?v=0.3.2';
+import {eventById,localityById} from './exploration-data.js?v=0.4.0';
+import {creatures,regions,missions,quests,upgrades} from './data.js?v=0.4.0';
+import {level,conquered,regionOpen,missionStatus} from './engine.js?v=0.4.0';
+import {resourceDefs} from './balance.js?v=0.4.0';
+import {rituals,ritualQuote} from './rituals.js?v=0.4.0';
+import {games} from './minigames.js?v=0.4.0';
+import {domainState,domainPaths} from './domains.js?v=0.4.0';
+import {speciesState} from './collection.js?v=0.4.0';
 const find=(list,id)=>list.find(x=>x.id===id);
 const number=n=>Number(n).toLocaleString('pt-BR');
 
@@ -31,12 +32,12 @@ export function rewardSummary(before,after,action){
   title='Cofre recolhido!';subtitle=localityById(id).name;icon='🪙';
  }else if(type==='settlementUpgrade'){
   title='Defesas aprimoradas!';subtitle=localityById(id).name;icon='🏰';note='+2 vagas na guarnição.';
- }else if(type==='exploreChoice'){
+ }else if(['gamePlay','gameAbandon'].includes(type)&&before.arcade.active?.field){
   const encounter=before.exploration?.active,e=eventById(encounter?.eventId),revisit=encounter?.revisit===true;
   const result=e&&(revisit?after.exploration?.lastRevisit:after.exploration?.results?.[e.id]);
-  if(!result||(revisit?result.encounter!==encounter.id:before.exploration.results[e.id]))return null;
+  if(!encounter||after.exploration.active||!result||(revisit?result.encounter!==encounter.id:before.exploration.results[e.id]))return null;
   const success=result.outcome==='success',o=e.options.find(x=>x.id===result.choice);
-  title=success?(revisit?'Reencontro resolvido!':'Evento resolvido!'):'Sucesso parcial';subtitle=e.title+' · '+localityById(e.site).name;icon=success?'✦':'📖';tone=success?'victory':'partial';note=(success?o.success:'A tentativa não se completou. Você ganhou experiência.')+(revisit?' · Recompensa reduzida da revisita diária.':'');
+  title=success?(revisit?'Reencontro resolvido!':'Evento resolvido!'):'Desafio fracassado';subtitle=e.title+' · '+localityById(e.site).name;icon=success?'✦':'📖';tone=success?'victory':'partial';note=(success?o.success:'A tentativa não se completou. Você ganhou experiência.')+(revisit?' · Recompensa reduzida da revisita diária.':'');
  }else if(type==='claim'){
   const m=before.missions.find(x=>x.id===id&&!x.claimed);
   if(!m||!after.missions.some(x=>x.id===id&&x.claimed))return null;
@@ -53,11 +54,11 @@ export function rewardSummary(before,after,action){
   if(def.quarry&&['sucesso','excepcional'].includes(m.result)&&!after.corpses.some(c=>c.id===m.id)){
    note+=(note?' ':'')+'O ossuário está cheio. Nenhum cadáver foi recuperado.';
   }
- }else if(type==='gamePlay'){
-  const g=after.arcade.active;
-  if(!g||before.arcade.active?.status!=='playing'||g.status!=='won'||g.id!==id)return null;
-  const def=find(games,g.kind);title='Ritual concluído!';subtitle=def.name;icon=def.icon;
-  if(!g.reward?.gold)note='Vitória de treino. O limite diário de recompensas foi atingido.';
+ }else if(type==='ritual'){
+  const r=rituals.find(x=>x.id===action.ritual),q=ritualQuote(before,action);
+  if(!r||(after.progress.rituals||0)<=(before.progress.rituals||0))return null;
+  title=r.name+' · ritual concluído!';subtitle=r.name;icon=r.icon;note=q.note;
+  if(q.bones||q.essence)note+=' Custo: '+q.bones+' ossos · '+q.essence+' essência.';
  }else if(type==='quest'){
   if(before.progress.questClaims[id]||!after.progress.questClaims[id])return null;
   title='Objetivo concluído!';subtitle=find(quests,id).name;icon='🏆';
@@ -92,10 +93,11 @@ export function rewardSummary(before,after,action){
  add('xp','✧','XP do necromante',after.xp-before.xp);
  add('bones','🦴','Matéria óssea',after.bones-before.bones);
  for(const r of resourceDefs)add(r.id,r.icon,r.name,(after.resources?.[r.id]||0)-(before.resources?.[r.id]||0));
- if(type==='exploreChoice'){const e=eventById(before.exploration?.active?.eventId);if(!before.exploration.active.revisit)add('trust','♥','Confiança local',after.exploration.results[e.id].trust);}
+ if(['gamePlay','gameAbandon'].includes(type)&&before.arcade.active?.field){const e=eventById(before.exploration?.active?.eventId);if(!before.exploration.active.revisit)add('trust','♥','Confiança local',after.exploration.results[e.id].trust);}
  const oldUnits=new Map(before.units.map(u=>[u.id,u.xp]));
  const unitGains=after.units.filter(u=>oldUnits.has(u.id)&&u.xp>oldUnits.get(u.id)).map(u=>u.xp-oldUnits.get(u.id));
- add('servantXP','☠','XP dos servos',unitGains.reduce((a,b)=>a+b,0),unitGains.length?(unitGains.every(x=>x===unitGains[0])?number(unitGains[0])+' por servo · '+unitGains.length+' servo(s)':unitGains.length+' servos'):'');
+ if(type!=='ritual')add('servantXP','☠','XP dos servos',unitGains.reduce((a,b)=>a+b,0),unitGains.length?(unitGains.every(x=>x===unitGains[0])?number(unitGains[0])+' por servo · '+unitGains.length+' servo(s)':unitGains.length+' servos'):'');
+ if(type==='ritual'){const q=ritualQuote(before,action);if(q.level)add('levels','☠','Nível final',q.level);if(action.ritual==='boil')add('attribute','✦',action.attr,1);if(q.hp)add('healed','♥','PV restaurados',q.hp);if(q.restoreEssence)add('essence','✦','Essência restaurada',q.restoreEssence);}
  const oldCorpses=new Set(before.corpses.map(c=>c.id));
  const corpses=after.corpses.filter(c=>!oldCorpses.has(c.id));
  add('corpses','⚰','Cadáver recuperado',corpses.length,corpses.map(c=>find(creatures,c.species)?.name).join(', '));

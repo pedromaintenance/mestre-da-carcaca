@@ -63,19 +63,10 @@ test('all mission result categories show the actual collected resources, includi
  }
 });
 
-test('ritual victory rewards and practice result match engine, intermediate moves are silent',()=>{
- for(const capped of [false,true]){
-  let s=fixture(t);
-  if(capped){s=act(s,{type:'gameStart',id:'guards',actor:'hero'},t,zero);s.arcade.active.rewardEligible=false;}
-  else s=act(s,{type:'gameStart',id:'guards',actor:'hero'},t,zero);
-  const id=s.arcade.active.id;
-  for(const i of [1,7,8]){const [next,res]=apply(s,{type:'gamePlay',id,input:{action:'place',index:i}});assert.equal(res,null);s=next;}
-  const [next,res]=apply(s,{type:'gamePlay',id,input:{action:'place',index:14}});
-  assert.equal(res.title,'Ritual concluído!');
-  assert.equal(amount(res,'gold'),next.gold-s.gold);
-  assert.equal(amount(res,'xp'),next.xp-s.xp);
-  if(capped){assert.equal(res.items.length,0);assert.match(res.note,/treino/);}
- }
+test('sacrifice summary shows the actual bones gained and consumed essence',()=>{
+ let s=fixture(t);s.corpses.push({id:'c',species:'rato',at:t});
+ const [next,res]=apply(s,{type:'ritual',ritual:'sacrifice',target:'c'});
+ assert.match(res.title,/Sacrifício/);assert.equal(amount(res,'bones'),next.bones-s.bones);assert.equal(next.corpses.length,0);assert.match(res.note,/essência/);
 });
 
 test('quest, tribute and reanimation have their own result summaries',()=>{

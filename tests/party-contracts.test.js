@@ -37,14 +37,14 @@ test('actual deployment records recency and remains in JSON; older save recovers
  let s=roster();s=act(s,{type:'mission',id:'ronda',ids:['older','best']},t,zero);
  assert.equal(s.units.find(u=>u.id==='older').lastUsedAt,t);assert.equal(s.units.find(u=>u.id==='best').lastUsedOrder,1);
  const order=s.missions[0];s=act(s,{type:'claim',id:order.id},order.end,zero);
- s=act(s,{type:'gameStart',id:'guards',actor:'unused'},order.end+2000,zero);
+ s=act(s,{type:'mission',id:'ronda',ids:['unused']},order.end+2000,zero);
  assert.equal(s.units.find(u=>u.id==='unused').lastUsedAt,order.end+2000);
- s=act(s,{type:'gameAbandon'},order.end+2001,zero);
+ s=act(s,{type:'claim',id:s.missions.at(-1).id},s.missions.at(-1).end,zero);
  s=JSON.parse(JSON.stringify(s));
  assert.equal(rankCandidates(s,{mission})[2].id,'unused');
  const old=JSON.parse(JSON.stringify(s));delete old.units[1].lastUsedAt;assert.equal(migrate(old).units[1].lastUsedAt,t);
- s=act(s,{type:'startBattle',id:'rato',ids:['recent']},order.end+3000,zero);
- assert.equal(s.units.find(u=>u.id==='recent').lastUsedAt,order.end+3000);
+ s=act(s,{type:'startBattle',id:'rato',ids:['recent']},s.lastNow+1000,zero);
+ assert.equal(s.units.find(u=>u.id==='recent').lastUsedAt,s.lastNow);
 });
 test('12 source-backed contracts have connected, chronological stages and valid regions',()=>{
  assert.equal(contractChains.length,3);assert.equal(contractMissions.length,12);

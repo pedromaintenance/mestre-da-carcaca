@@ -75,7 +75,7 @@ export function playGame(game,input){
  case 'mosaic':
   if(a!=='slide')throw Error('Escolha um fragmento.');requireInt(i,9);{const p=g.board.indexOf(0);if(!neighbors(p,3).includes(i))throw Error('Deslize uma peça vizinha ao espaço vazio.');[g.board[p],g.board[i]]=[g.board[i],g.board[p]];}g.moves++;if(g.board.every((x,j)=>x===(j+1)%9))return finish(g,true,'Mosaico restaurado.');if(g.moves>=g.max)return finish(g,false,'O mosaico se fechou.');break;
  case 'guards':
-  if(a!=='place')throw Error('Escolha uma casa.');requireInt(i,16);if(g.guards.includes(i))g.guards=g.guards.filter(j=>j!==i);else{if(g.guards.length>=4)throw Error('Remova um guardião antes de colocar outro.');g.guards.push(i);}g.moves++;if(g.guards.length===4&&g.guards.every(i=>!guardConflict(g.guards,i)))return finish(g,true,'A vigília está equilibrada.');if(g.moves>=g.max)return finish(g,false,'Os guardiões se dispersaram.');break;
+  if(a!=='place')throw Error('Escolha uma casa.');requireInt(i,16);if(g.blocked?.includes(i))throw Error('Posição bloqueada.');if(g.guards.includes(i))g.guards=g.guards.filter(j=>j!==i);else{if(g.guards.length>=4)throw Error('Remova um guardião antes de colocar outro.');g.guards.push(i);}g.moves++;if(g.guards.length===4&&g.guards.every(i=>!guardConflict(g.guards,i)))return finish(g,true,'A vigília está equilibrada.');if(g.moves>=g.max)return finish(g,false,'Os guardiões se dispersaram.');break;
  case 'pipes':
   if(a!=='rotate')throw Error('Escolha um conduto.');requireInt(i,9);g.board[i]=rotatePipe(g.board[i]);g.moves++;if(pipeConnected(g.board))return finish(g,true,'A essência alcançou a saída.');if(g.moves>=g.max)return finish(g,false,'O fluxo se dissipou.');break;
  default:throw Error('Partida inválida.');

@@ -1,4 +1,4 @@
-import {contractMissions} from './contracts.js?v=0.3.2';
+import {contractMissions} from './contracts.js?v=0.4.0';
 import {expandedCatalog} from '../oficina/expanded-catalog.js';
 export const ATTR=['FOR','DES','CON','INT','SAB','CAR'];
 const legacyCreatures=[
@@ -239,7 +239,7 @@ export const quests=[
  ['mission5','Expedições incessantes','Conclua 5 expedições.','missions',5,180,1,70],
  ['boss','Quebra de Soberania','Derrote 1 guardião regional.','bosses',1,150,1,65],
  ['upgrade','Pedra sobre pedra','Melhore 1 construção.','upgrades',1,80,0,35],
- ['games5','Artes da necrópole','Vença 5 tipos de minigames.','gameTypes',5,180,1,55],
+ ['games5','Artes da necrópole','Vença 5 tipos de desafios nos eventos.','gameTypes',5,180,1,55],
  ['wins20','Crônica sangrenta','Vença 20 combates.','wins',20,300,2,100],
  ['army10','Legião','Reanime 10 servos.','raised',10,450,2,120],
  ['spec20','Colecionador de formas','Derrote 20 espécies diferentes.','species',20,500,2,140],
