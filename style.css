@@ -570,3 +570,13 @@ nav .chronicle-nav-count{color:#e3d19d;font-size:10px}
 @media(max-width:420px){.industry-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.industry-site .region-icon{width:24px;height:24px}.industry-site{grid-template-columns:24px minmax(0,1fr) 8px}}
 
 @media(max-width:620px){#view[data-tab="base"] .subnav button{min-width:0;font-size:10px;padding:4px 2px;overflow-wrap:anywhere}.industry-dialog .refined-strip span{font-size:.7rem}}
+/* Rede logística — cartões densos, sem menus suspensos. */
+.logistics-depots,.logistics-cargo{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,130px),1fr));gap:4px;margin:4px 0}
+.logistics-depots button,.logistics-cargo button,.logistics-escorts button{min-height:34px;padding:5px;font-size:.76rem;white-space:normal;overflow-wrap:anywhere}
+.logistics-escorts{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,112px),1fr));gap:4px;max-height:180px;overflow:auto;margin:4px 0}
+.logistics-stock,.logistics-convoy{display:flex;flex-direction:column;gap:5px;min-width:0}
+.logistics-stock strong,.logistics-convoy strong{overflow-wrap:anywhere}
+.industry-dialog[open]{max-height:96dvh;overflow:hidden}
+.industry-dialog .bulk-roster{min-height:0}
+@media(max-height:480px){.industry-dialog .bulk-actions button{font-size:.68rem;padding:2px}.industry-dialog>small{font-size:.68rem}.industry-dialog .bulk-metrics>span{padding:3px}}
+@media(max-width:420px){.logistics-depots,.logistics-cargo{grid-template-columns:repeat(2,minmax(0,1fr))}}

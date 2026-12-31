@@ -1,4 +1,4 @@
-# Mestre da Carcaça v0.7.0
+# Mestre da Carcaça v0.8.0
 RPG incremental de necromancia offline-first. O frontend público roda no GitHub Pages via Actions; os saves em nuvem são restritos a Pedro e Cacau.
 ## Instalação
 Leia [o guia atualizado](docs/INSTALACAO.md). Testes: `npm test` (Node 22).
@@ -71,3 +71,12 @@ Missões: Recolher todas reúne todas as expedições concluídas em um resultad
 
 ## v0.7.0 — Economia da Carcaça
 Cripta > Oficinas: instale oficinas em assentamentos conquistados. Cinco especialidades territoriais e vinte receitas (cinco refinamentos, quinze equipamentos). Recolha matérias-primas dos cofres, refine-as e fabrique equipamentos com insumos de várias localidades. Lotes temporizados de até 100 unidades, pagos integralmente antes do despacho. Modo manual ou automático de recolha, com avanço offline e nenhum gasto extra. Artífices ganham XP profissional e XP da especialidade industrial; a fusão conserva ambos. São 21 novos objetivos na Crônica, totalizando 714. O transporte é representado pelo depósito central; rotas físicas e reabastecimento automático ficam para um próximo ciclo.
+
+
+## v0.8.0 — Rotas da Carcaça
+- Cripta → Logística: estoques, caravanas, comércio e automação; atalhos nos assentamentos e oficinas.
+- Transfira até 100 unidades de matérias-primas e refinados entre a Cripta e assentamentos próprios, com frete, tempo e escolta opcional de até três servos. Carga reservada no despacho; incidentes congelados, recolha única e XP de Batedor/Sentinela.
+- Mercado regional: cotação por especialidade local, cota compartilhada de 40 unidades por dia e margem compra/venda sem arbitragem instantânea. Ouro no tesouro central; materiais no estoque territorial.
+- Oficinas podem usar estoque central (compatível com saves antigos) ou territorial; refinados locais podem ser transportados. Equipamento produzido entra no arsenal central.
+- Repetição opt-in com limite global de ouro por dia (São Paulo), saldo mínimo, artífice disponível e insumos. Nunca reconstitui compras de dias offline; retoma no primeiro tick válido. O botão de desativar cancela a regra, não o lote já pago.
+- 734 objetivos; 20 logísticos novos. Não requer alteração no Apps Script.

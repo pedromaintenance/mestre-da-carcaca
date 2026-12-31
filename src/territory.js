@@ -1,9 +1,9 @@
-import {professionMultiplier,awardProfession} from './professions.js?v=0.7.0';
-import {bumpChronicle} from './chronicle.js?v=0.7.0';
+import {professionMultiplier,awardProfession} from './professions.js?v=0.8.0';
+import {bumpChronicle} from './chronicle.js?v=0.8.0';
 // Assentamentos, produção, assaltos e incursões defensivas. Simulação discreta e idempotente.
-import {localities,localityById} from './exploration-data.js?v=0.7.0';
-import {regions} from './data.js?v=0.7.0';
-import {resourceDefs,actorFor,actorPower,combatOrderPower,oddsCurve,healthy,wear,cap} from './balance.js?v=0.7.0';
+import {localities,localityById} from './exploration-data.js?v=0.8.0';
+import {regions} from './data.js?v=0.8.0';
+import {resourceDefs,actorFor,actorPower,combatOrderPower,oddsCurve,healthy,wear,cap} from './balance.js?v=0.8.0';
 const H=3600000,raidInterval=12*H;
 const keys=['gold',...resourceDefs.map(r=>r.id)];
 const nat=n=>Number.isSafeInteger(n)&&n>=0;
@@ -60,9 +60,10 @@ export function updateTerritory(s,now,log){
   }
   if(now>=d.nextRaid){
    const strength=raidStrength(id),defense=defenseStrength(s,d),won=defense>=strength,lost=blank();
-   if(!won)for(const k of keys){lost[k]=Math.floor(d.stock[k]*.45);d.stock[k]-=lost[k];}
+   const lostRefined={};if(!won){for(const k of keys){lost[k]=Math.floor(d.stock[k]*.45);d.stock[k]-=lost[k];}
+   const refined=s.logistics?.refined[id]||{};for(const [k,n] of Object.entries(refined)){lostRefined[k]=Math.floor(n*.45);refined[k]-=lostRefined[k];}}
    for(const x of d.guards.filter(x=>healthy(s,x))){awardProfession(actorFor(s,x),'guard',(won?12:4)+rank(id));wear(s,x,Math.max(1,Math.ceil(strength/Math.max(1,d.guards.length)*(won?.20:.55))),0);}
-   if(won)bumpChronicle(s,'raidsWon');d.lastRaid={at:now,won,defense,strength,lost};d.nextRaid=now+raidInterval;
+   if(won)bumpChronicle(s,'raidsWon');d.lastRaid={at:now,won,defense,strength,lost,lostRefined};d.nextRaid=now+raidInterval;
    log('Incursão em '+localityById(id).name+': '+(won?'repelida.':'cofre saqueado em 45%.'));
   }
  }

@@ -1,9 +1,9 @@
 // Oficinas territoriais. Insumos pagos no despacho; saída discreta e idempotente.
-import {gear,actorFor,actorPower,healthy,resourceDefs} from './balance.js?v=0.7.0';
-import {siteResource,workerAttributes} from './territory.js?v=0.7.0';
-import {localityById} from './exploration-data.js?v=0.7.0';
-import {regions} from './data.js?v=0.7.0';
-import {professionMultiplier,awardProfession} from './professions.js?v=0.7.0';
+import {gear,actorFor,actorPower,healthy,resourceDefs} from './balance.js?v=0.8.0';
+import {siteResource,workerAttributes} from './territory.js?v=0.8.0';
+import {localityById} from './exploration-data.js?v=0.8.0';
+import {regions} from './data.js?v=0.8.0';
+import {professionMultiplier,awardProfession} from './professions.js?v=0.8.0';
 const nat=n=>Number.isSafeInteger(n)&&n>=0;
 const obj=o=>o&&typeof o==='object'&&!Array.isArray(o);
 export const industries=[
@@ -45,7 +45,7 @@ export function validIndustry(s){
  const busy=new Set();
  for(const [id,o] of Object.entries(d.orders)){
   const r=recipeById(o?.recipe);
-  if(!d.workshops[id]||!r||r.family!==siteResource(id)||!safeActor(s,o.actor)||busy.has(o.actor)||!nat(o.start)||!nat(o.unitMs)||o.unitMs<60000||o.unitMs>r.minutes*60000||!nat(o.count)||o.count<1||o.count>maxLot||!nat(o.claimed)||o.claimed>=o.count||typeof o.auto!=='boolean'||!Number.isSafeInteger(o.start+o.unitMs*o.count))return false;
+  if(!d.workshops[id]||!r||r.family!==siteResource(id)||!safeActor(s,o.actor)||busy.has(o.actor)||!nat(o.start)||!nat(o.unitMs)||o.unitMs<60000||o.unitMs>r.minutes*60000||!nat(o.count)||o.count<1||o.count>maxLot||!nat(o.claimed)||o.claimed>=o.count||typeof o.auto!=='boolean'||o.local!==undefined&&typeof o.local!=='boolean'||!Number.isSafeInteger(o.start+o.unitMs*o.count))return false;
   if(s.missions.some(m=>!m.claimed&&m.unitIds.includes(o.actor))||s.training?.some(x=>x.unitId===o.actor)||s.battle?.unitIds?.includes(o.actor)||s.arcade?.active?.status==='playing'&&s.arcade.active.actor===o.actor||Object.values(s.settlements||{}).some(d=>[...d.workers,...d.guards,...(d.assault?.ids||[])].includes(o.actor)))return false;
   busy.add(o.actor);
  }
@@ -54,7 +54,10 @@ export function validIndustry(s){
 export function recipeAvailable(s,site,r,regionOpen){
  return !!r&&!!s.industry?.workshops[site]&&r.family===siteResource(site)&&regions.some(x=>x.rank>=r.tier&&regionOpen(s,x.id));
 }
-export const recipeBudget=(s,r)=>Math.max(0,Math.min(maxLot,Math.floor(s.gold/r.gold),...Object.entries(r.raw).map(([k,n])=>Math.floor(s.resources[k]/n)),...Object.entries(r.refined).map(([k,n])=>Math.floor(s.industry.refined[k]/n))));
+export const recipeBudget=(s,r,site=null)=>{
+ const raw=site?s.settlements[site]?.stock||{}:s.resources,refined=site?s.logistics?.refined[site]||{}:s.industry.refined;
+ return Math.max(0,Math.min(maxLot,Math.floor(s.gold/r.gold),...Object.entries(r.raw).map(([k,n])=>Math.floor((raw[k]||0)/n)),...Object.entries(r.refined).map(([k,n])=>Math.floor((refined[k]||0)/n))));
+};
 export function recipeTime(s,site,r,id){
  const u=actorFor(s,id),power=actorPower(s,id,...workerAttributes(site)),skill=1+.55*power/(power+18),speed=skill*professionMultiplier(u,'producer')*(1+craftBonus(u,r.family));
  return Math.max(60000,Math.ceil(r.minutes*60000/speed/1000)*1000);
@@ -70,7 +73,7 @@ function collect(s,site,now,log){
  const o=s.industry.orders[site];if(!o)return 0;
  const n=orderReady(o,now);if(!n)return 0;
  const r=recipeById(o.recipe),u=actorFor(s,o.actor),xp=Math.max(1,Math.round(r.minutes*.20))*n;
- if(r.kind==='gear'){s.inventory[r.output]+=n;s.industry.crafted+=n;}else{s.industry.refined[r.output]+=n;s.industry.produced+=n;}
+ if(r.kind==='gear'){s.inventory[r.output]+=n;s.industry.crafted+=n;}else{const target=o.local?(s.logistics.refined[site]??={}):s.industry.refined;target[r.output]=(target[r.output]||0)+n;s.industry.produced+=n;}
  awardProfession(u,'producer',xp);u.craftXP??={};u.craftXP[r.family]=Math.min(Number.MAX_SAFE_INTEGER,craftXP(u,r.family)+xp);
  o.claimed+=n;if(o.claimed===o.count)delete s.industry.orders[site];
  log('Oficina de '+localityById(site).name+' · '+n+' × '+r.name);return n;
@@ -85,10 +88,11 @@ export function applyIndustry(s,a,now,{busy,regionOpen,markUsed,log}){
   s.gold-=workshopCost.gold;s.resources.wood-=workshopCost.wood;s.resources.stone-=workshopCost.stone;d.workshops[site]=true;log('Oficina construída em '+loc.name);break;}
  case 'industryStart':{
   const r=recipeById(a.recipe),n=a.count;
-  if(!recipeAvailable(s,site,r,regionOpen)||d.orders[site]||!safeActor(s,a.actor)||busy(a.actor)||!healthy(s,a.actor)||!nat(n)||n<1||n>recipeBudget(s,r)||typeof a.auto!=='boolean')throw Error('Ordem indisponível: revise a oficina, servo ou insumos.');
+  if(!recipeAvailable(s,site,r,regionOpen)||d.orders[site]||!safeActor(s,a.actor)||busy(a.actor)||!healthy(s,a.actor)||!nat(n)||n<1||n>recipeBudget(s,r,a.local?site:null)||a.local!==undefined&&typeof a.local!=='boolean'||typeof a.auto!=='boolean')throw Error('Ordem indisponível: revise a oficina, servo ou insumos.');
   const unitMs=recipeTime(s,site,r,a.actor);
-  s.gold-=r.gold*n;for(const [k,v] of Object.entries(r.raw))s.resources[k]-=n*v;for(const [k,v] of Object.entries(r.refined))d.refined[k]-=n*v;
-  d.orders[site]={recipe:r.id,actor:a.actor,count:n,claimed:0,start:Math.floor(now),unitMs,auto:a.auto};markUsed([a.actor]);log('Ordem de oficina: '+n+' × '+r.name);break;}
+  const raw=a.local?s.settlements[site].stock:s.resources,refined=a.local?(s.logistics.refined[site]??={}):d.refined;
+  s.gold-=r.gold*n;for(const [k,v] of Object.entries(r.raw))raw[k]-=n*v;for(const [k,v] of Object.entries(r.refined))refined[k]-=n*v;
+  d.orders[site]={recipe:r.id,actor:a.actor,count:n,claimed:0,start:Math.floor(now),unitMs,auto:a.auto,local:!!a.local};markUsed([a.actor]);log('Ordem de oficina: '+n+' × '+r.name);break;}
  case 'industryClaim':if(!collect(s,site,now,log))throw Error('Nenhum produto pronto.');break;
  case 'industryCollectAll':{
   let n=0;for(const id of Object.keys(d.orders))n+=collect(s,id,now,log);if(!n)throw Error('Nenhum produto pronto.');break;}

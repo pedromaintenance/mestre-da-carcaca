@@ -1,9 +1,9 @@
-import {professions} from './professions.js?v=0.7.0';
+import {professions} from './professions.js?v=0.8.0';
 // Stable, authored achievement families. Pure factory to avoid circular content imports.
 export const chronicleCategories=[
  ['combat','⚔','Combate'],['bestiary','📖','Bestiário'],['legion','☠','Legião'],
  ['missions','📜','Expedições'],['explore','🧭','Exploração'],['territory','🏰','Assentamentos'],
- ['alchemy','⚗','Alquimia'],['crypt','🔨','Cripta e domínios'],['avatar','✦','Avatar'],['professions','⚒','Profissões'],['industry','⚙','Oficinas']
+ ['alchemy','⚗','Alquimia'],['crypt','🔨','Cripta e domínios'],['avatar','✦','Avatar'],['professions','⚒','Profissões'],['industry','⚙','Oficinas'],['logistics','🚚','Logística']
 ].map(([id,icon,name])=>({id,icon,name}));
 const legacyCategory=metric=>({wins:'combat',bosses:'combat',species:'bestiary',discovered:'bestiary',raisedSpecies:'bestiary',raised:'legion',trained:'legion',missions:'missions',games:'explore',gameTypes:'explore',domains:'crypt',developed:'crypt',domainOrders:'crypt',upgrades:'crypt'})[metric]||'crypt';
 export function expandObjectives(old,{regions,creatures,missions,upgrades,attrs}){
@@ -19,6 +19,11 @@ export function expandObjectives(old,{regions,creatures,missions,upgrades,attrs}
   });
  };
  const l=ladder;
+ l('convoys','logistics','Caminhos da legião','convoysArrived',[1,5,25,100,500],n=>'Receba '+n+' caravanas.',15);
+ l('cargo','logistics','Rede abastecida','cargoDelivered',[10,100,500,2000,10000],n=>'Entregue '+n+' unidades de carga.',18);
+ l('trade','logistics','Mercador de ossos','tradeVolume',[10,100,500,2000,10000],n=>'Negocie '+n+' unidades de materiais.',16);
+ l('automation','logistics','Oficinas autônomas','autoOrders',[1,5,25,100,500],n=>'Inicie '+n+' ordens automáticas.',20);
+
  l('industry-workshops','industry','Rede das forjas','industryWorkshops',[1,3,5,10,25,50],n=>'Instale '+n+' oficinas territoriais.',24);
  l('industry-refine','industry','Matéria transformada','industryRefined',[1,10,50,100,500,1000],n=>'Recolha '+n+' unidades de materiais refinados.',18);
  l('industry-craft','industry','Arsenal da legião','industryCrafted',[1,5,25,100,500],n=>'Fabrique '+n+' equipamentos em oficinas.',22);

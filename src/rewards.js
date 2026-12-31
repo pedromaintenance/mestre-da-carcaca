@@ -1,16 +1,17 @@
-import {industries} from './industry.js?v=0.7.0';
-import {professions,professionXP,professionLevel} from './professions.js?v=0.7.0';
+import {cargoDefs,depotName} from './logistics.js?v=0.8.0';
+import {industries} from './industry.js?v=0.8.0';
+import {professions,professionXP,professionLevel} from './professions.js?v=0.8.0';
 // Resultado de uma ação já salva. Somente apresenta diferenças reais do estado;
 // não concede recompensas, não modifica o save e não depende da conexão.
-import {eventById,localityById} from './exploration-data.js?v=0.7.0';
-import {creatures,regions,missions,quests,upgrades} from './data.js?v=0.7.0';
-import {level,conquered,regionOpen,missionStatus} from './engine.js?v=0.7.0';
-import {resourceDefs,gear,vitals} from './balance.js?v=0.7.0';
-import {rituals,ritualQuote} from './rituals.js?v=0.7.0';
-import {games} from './minigames.js?v=0.7.0';
-import {domainState,domainPaths} from './domains.js?v=0.7.0';
-import {siteDiscovered,permanentMissions} from './mission-generator.js?v=0.7.0';
-import {speciesState} from './collection.js?v=0.7.0';
+import {eventById,localityById} from './exploration-data.js?v=0.8.0';
+import {creatures,regions,missions,quests,upgrades} from './data.js?v=0.8.0';
+import {level,conquered,regionOpen,missionStatus} from './engine.js?v=0.8.0';
+import {resourceDefs,gear,vitals} from './balance.js?v=0.8.0';
+import {rituals,ritualQuote} from './rituals.js?v=0.8.0';
+import {games} from './minigames.js?v=0.8.0';
+import {domainState,domainPaths} from './domains.js?v=0.8.0';
+import {siteDiscovered,permanentMissions} from './mission-generator.js?v=0.8.0';
+import {speciesState} from './collection.js?v=0.8.0';
 const find=(list,id)=>list.find(x=>x.id===id);
 const number=n=>Number(n).toLocaleString('pt-BR');
 
@@ -31,6 +32,11 @@ export function rewardSummary(before,after,action){
  }else if(type==='settlementClaim'){
   const d=after.settlements?.[id];if(!before.settlements?.[id]?.assault||!d?.lastAssault)return null;
   title=d.lastAssault.won?'Assentamento conquistado!':'Assalto repelido';subtitle=localityById(id).name;icon='🏰';tone=d.lastAssault.won?'victory':'neutral';note=d.lastAssault.won?'Cofre parcialmente recuperado. Prepare as defesas: a primeira incursão acontece em 12 horas.':'A equipe sofreu desgaste. Tente novamente após o intervalo de recuperação.';
+ }else if(['logisticsClaim','logisticsClaimAll'].includes(type)){
+  const done=Object.entries(before.logistics.convoys).filter(([id])=>!after.logistics.convoys[id]).map(([,c])=>c),lost=done.reduce((n,c)=>n+c.lost,0);
+  title=done.length===1?'Caravana recebida!':done.length+' caravanas recebidas!';subtitle=done.length===1?depotName(done[0].to):'Rede logística';icon='🚚';tone=lost?'neutral':'victory';note=lost?lost+' unidades perdidas · '+[...new Set(done.filter(c=>c.lost).map(c=>c.event))].join('; '):'Todas as cargas chegaram intactas.';
+ }else if(type==='logisticsTrade'){
+  title='Negociação concluída!';subtitle=depotName(id);icon='🪙';note=action.side==='buy'?'Materiais adicionados ao estoque local.':'Ouro recebido no tesouro central.';
  }else if(type==='industryBuild'){
   title='Oficina instalada!';subtitle=localityById(id).name;icon='⚒';note='Agora você pode refinar materiais e fabricar equipamentos.';
  }else if(['industryClaim','industryCollectAll'].includes(type)){
@@ -115,9 +121,17 @@ export function rewardSummary(before,after,action){
  add('diamonds','💎','Diamantes',after.diamonds-before.diamonds);
  add('xp','✧','XP do necromante',after.xp-before.xp);
  add('bones','🦴','Matéria óssea',after.bones-before.bones);
- if(['industryClaim','industryCollectAll'].includes(type))for(const f of industries)add('refined:'+f.id,f.refinedIcon,f.refined,(after.industry?.refined[f.id]||0)-(before.industry?.refined[f.id]||0));
+ if(['industryClaim','industryCollectAll'].includes(type))for(const f of industries){
+  const sum=s=>(s.industry?.refined[f.id]||0)+Object.values(s.logistics?.refined||{}).reduce((n,x)=>n+(x[f.id]||0),0);
+  add('refined:'+f.id,f.refinedIcon,f.refined,sum(after)-sum(before));
+ }
+ if(['logisticsClaim','logisticsClaimAll'].includes(type)){
+  for(const r of cargoDefs){const n=Object.entries(before.logistics.convoys).filter(([id,c])=>!after.logistics.convoys[id]&&c.key===r.key).reduce((sum,[,c])=>sum+c.count-c.lost,0);add('cargo:'+r.key,r.icon,r.name+' entregue',n);}
+ }
+ if(type==='logisticsTrade'&&action.side==='buy'){const r=cargoDefs.find(x=>x.key===action.key);add('trade:'+r.key,r.icon,r.name,action.count);}
+
  for(const i of gear)add('gear:'+i.id,i.icon,i.name,(after.inventory?.[i.id]||0)-(before.inventory?.[i.id]||0));
- for(const r of resourceDefs)add(r.id,r.icon,r.name,(after.resources?.[r.id]||0)-(before.resources?.[r.id]||0));
+ if(!['logisticsClaim','logisticsClaimAll'].includes(type))for(const r of resourceDefs)add(r.id,r.icon,r.name,(after.resources?.[r.id]||0)-(before.resources?.[r.id]||0));
  if(['gamePlay','gameAbandon'].includes(type)&&before.arcade.active?.field){const e=eventById(before.exploration?.active?.eventId);if(!before.exploration.active.revisit)add('trust','♥','Confiança local',after.exploration.results[e.id].trust);}
  const oldUnits=new Map(before.units.map(u=>[u.id,u.xp]));
  const unitGains=after.units.filter(u=>oldUnits.has(u.id)&&u.xp>oldUnits.get(u.id)).map(u=>u.xp-oldUnits.get(u.id));
@@ -128,7 +142,7 @@ export function rewardSummary(before,after,action){
  add('corpses','⚰','Cadáver recuperado',corpses.length,corpses.map(c=>find(creatures,c.species)?.name).join(', '));
  add('servants','☠','Novo servo',after.units.length-before.units.length);
  const milestones=[];
- if(['claim','claimBatch','settlementClaim','settlementCollect','settlementCollectAll','industryClaim','industryCollectAll'].includes(type)){
+ if(['claim','claimBatch','settlementClaim','settlementCollect','settlementCollectAll','industryClaim','industryCollectAll','logisticsClaim','logisticsClaimAll'].includes(type)){
   const prior=new Map(before.units.map(u=>[u.id,u]));let promotions=0;
   for(const p of professions){let gained=0;
    for(const u of after.units){const old=prior.get(u.id);if(!old)continue;gained+=Math.max(0,professionXP(u,p.id)-professionXP(old,p.id));const rank=professionLevel(u,p.id);if(rank>professionLevel(old,p.id)){promotions++;if(promotions<=6)milestones.push((u.nickname||find(creatures,u.species)?.name||'Servo')+' · '+p.name+' Nv. '+rank);}}
