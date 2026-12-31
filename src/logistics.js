@@ -1,12 +1,12 @@
 // Logística jogável, inspirada na circulação material do Atlas XLI/XLII.
 // Os trajetos, preços e probabilidades são abstrações do jogo, não cartografia canônica.
-import {resourceDefs,actorFor,actorPower,healthy,wear} from './balance.js?v=0.8.1';
-import {localities,localityById} from './exploration-data.js?v=0.8.1';
-import {regions} from './data.js?v=0.8.1';
-import {siteResource,stockLimit,economicRecord} from './territory.js?v=0.8.1';
-import {professionMultiplier,awardProfession} from './professions.js?v=0.8.1';
-import {industries,recipeById,recipeAvailable,recipeBudget,applyIndustry,industryAssignment} from './industry.js?v=0.8.1';
-import {dayKey} from './minigames.js?v=0.8.1';
+import {resourceDefs,actorFor,actorPower,healthy,wear} from './balance.js?v=0.8.2';
+import {localities,localityById} from './exploration-data.js?v=0.8.2';
+import {regions} from './data.js?v=0.8.2';
+import {siteResource,stockLimit,economicRecord} from './territory.js?v=0.8.2';
+import {professionMultiplier,awardProfession} from './professions.js?v=0.8.2';
+import {industries,recipeById,recipeAvailable,recipeBudget,applyIndustry,industryAssignment} from './industry.js?v=0.8.2';
+import {dayKey} from './minigames.js?v=0.8.2';
 const nat=n=>Number.isSafeInteger(n)&&n>=0, obj=o=>o&&typeof o==='object'&&!Array.isArray(o);
 export const CENTRAL='central',MAX_CARGO=100,TRADE_CAP=40;
 export const cargoDefs=[...resourceDefs.map(r=>({...r,key:r.id,refined:false})),...industries.map(f=>({id:f.id,key:'r:'+f.id,name:f.refined,icon:f.refinedIcon,refined:true}))];

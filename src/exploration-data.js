@@ -1,4 +1,4 @@
-import {creatures} from './data.js?v=0.8.1';
+import {creatures} from './data.js?v=0.8.2';
 // Adaptação jogável e não canônica. Fontes: github.com/pedromaintenance/monstros-carcaca.
 // Cada local tem um morador (identidade da fonte quando disponível) e dois eventos autorais.
 // Asterisco no ciclo = espaço/personagem novo inspirado no dossiê, não entrada do atlas.

@@ -1,17 +1,17 @@
-import {cargoDefs,depotName} from './logistics.js?v=0.8.1';
-import {industries} from './industry.js?v=0.8.1';
-import {professions,professionXP,professionLevel} from './professions.js?v=0.8.1';
+import {cargoDefs,depotName} from './logistics.js?v=0.8.2';
+import {industries} from './industry.js?v=0.8.2';
+import {professions,professionXP,professionLevel} from './professions.js?v=0.8.2';
 // Resultado de uma ação já salva. Somente apresenta diferenças reais do estado;
 // não concede recompensas, não modifica o save e não depende da conexão.
-import {eventById,localityById} from './exploration-data.js?v=0.8.1';
-import {creatures,regions,missions,quests,upgrades} from './data.js?v=0.8.1';
-import {level,conquered,regionOpen,missionStatus} from './engine.js?v=0.8.1';
-import {resourceDefs,gear,vitals} from './balance.js?v=0.8.1';
-import {rituals,ritualQuote} from './rituals.js?v=0.8.1';
-import {games} from './minigames.js?v=0.8.1';
-import {domainState,domainPaths} from './domains.js?v=0.8.1';
-import {siteDiscovered,permanentMissions} from './mission-generator.js?v=0.8.1';
-import {speciesState} from './collection.js?v=0.8.1';
+import {eventById,localityById} from './exploration-data.js?v=0.8.2';
+import {creatures,regions,missions,quests,upgrades} from './data.js?v=0.8.2';
+import {level,conquered,regionOpen,missionStatus} from './engine.js?v=0.8.2';
+import {resourceDefs,gear,vitals} from './balance.js?v=0.8.2';
+import {rituals,ritualQuote} from './rituals.js?v=0.8.2';
+import {games} from './minigames.js?v=0.8.2';
+import {domainState,domainPaths} from './domains.js?v=0.8.2';
+import {siteDiscovered,permanentMissions} from './mission-generator.js?v=0.8.2';
+import {speciesState} from './collection.js?v=0.8.2';
 const find=(list,id)=>list.find(x=>x.id===id);
 const number=n=>Number(n).toLocaleString('pt-BR');
 

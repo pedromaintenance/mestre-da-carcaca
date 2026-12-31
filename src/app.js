@@ -1,29 +1,29 @@
-import {population,worldPopulation,resident,improvements,societySite,societyDue} from './society.js?v=0.8.1';
-import {CENTRAL,cargoDefs,depotName,depotIds,stock,convoyAssignment,convoyReady,convoyQuote,marketQuote,availableBudget,automationDue,cargoRoom,cargoCapacity,routePlan,contractOffer,rescueCost} from './logistics.js?v=0.8.1';
-import {industries,industryById,recipes,recipeById,workshopCost,recipeAvailable,recipeBudget,recipeTime,artisanCandidates,orderReady,orderEnd,industryReady,industryDue,industryAssignment,craftXP,craftRank} from './industry.js?v=0.8.1';
-import {readyMissions,healingPlan,staffingPlan,collectibleSites,territoryOverview,gearBatchLimit} from './management.js?v=0.8.1';
-import {professions,professionById,professionXP,professionProgress,professionPercent,mainProfession,missionProfession,missionCareerXP} from './professions.js?v=0.8.1';
-import {TIERS,boardMissions,missionById,missionTeamLimit,specialAvailable,missionSources,permanentMissions,scoutMissionId,siteDiscovered} from './mission-generator.js?v=0.8.1';
-import {chronicleCategories} from './objective-catalog.js?v=0.8.1';
-import {chronicleMetrics} from './chronicle.js?v=0.8.1';
-import {localities,microEvents,localityById,eventById,regionSites} from './exploration-data.js?v=0.8.1';
-import {currentSite,siteProgress,eventPayout,eventChallenge} from './exploration.js?v=0.8.1';
-import {ATTR,creatures,regions,missions,CONFIG,profiles,quests,upgrades,servantPowers} from './data.js?v=0.8.1';
-import {fresh,migrate,validate,stats,level,capacity,busy,available,nowFor,chance,regionOpen,act,uid,unitStats,partyLimit,missionSlots,conquered,questValue,upgradeCost,intent,missionStatus,combatReadyParty} from './engine.js?v=0.8.1';
-import {games,glyphs,dayKey,adjacentTraps,pipeGlyphs,neighbors,guardConflict} from './minigames.js?v=0.8.1';
+import {population,worldPopulation,resident,improvements,societySite,societyDue,civicSite,civicPriority,civicGovernor,civicDemand,civicEventText,civicTotals,residentRelations,residentHistory,household,mapPopulation} from './society.js?v=0.8.2';
+import {CENTRAL,cargoDefs,depotName,depotIds,stock,convoyAssignment,convoyReady,convoyQuote,marketQuote,availableBudget,automationDue,cargoRoom,cargoCapacity,routePlan,contractOffer,rescueCost} from './logistics.js?v=0.8.2';
+import {industries,industryById,recipes,recipeById,workshopCost,recipeAvailable,recipeBudget,recipeTime,artisanCandidates,orderReady,orderEnd,industryReady,industryDue,industryAssignment,craftXP,craftRank} from './industry.js?v=0.8.2';
+import {readyMissions,healingPlan,staffingPlan,collectibleSites,territoryOverview,gearBatchLimit} from './management.js?v=0.8.2';
+import {professions,professionById,professionXP,professionProgress,professionPercent,mainProfession,missionProfession,missionCareerXP} from './professions.js?v=0.8.2';
+import {TIERS,boardMissions,missionById,missionTeamLimit,specialAvailable,missionSources,permanentMissions,scoutMissionId,siteDiscovered} from './mission-generator.js?v=0.8.2';
+import {chronicleCategories} from './objective-catalog.js?v=0.8.2';
+import {chronicleMetrics} from './chronicle.js?v=0.8.2';
+import {localities,microEvents,localityById,eventById,regionSites} from './exploration-data.js?v=0.8.2';
+import {currentSite,siteProgress,eventPayout,eventChallenge} from './exploration.js?v=0.8.2';
+import {ATTR,creatures,regions,missions,CONFIG,profiles,quests,upgrades,servantPowers} from './data.js?v=0.8.2';
+import {fresh,migrate,validate,stats,level,capacity,busy,available,nowFor,chance,regionOpen,act,uid,unitStats,partyLimit,missionSlots,conquered,questValue,upgradeCost,intent,missionStatus,combatReadyParty} from './engine.js?v=0.8.2';
+import {games,glyphs,dayKey,adjacentTraps,pipeGlyphs,neighbors,guardConflict} from './minigames.js?v=0.8.2';
 import {anatomyDefaults,renderAnatomy} from '../oficina/anatomia.js';
-import {load,save,loadProfile,loadLegacy,loadEndpoint,setEndpoint,setActive} from './storage.js?v=0.8.1';
-import {api,startLogin,finishLogin,validEndpoint,fillEndpoints} from './sync.js?v=0.8.1';
-import {rewardSummary} from './rewards.js?v=0.8.1';
-import {rankCandidates,partyCost,eligibleParty,weakestParty,servantPower} from './party.js?v=0.8.1';
-import {domainPaths,domainState,domainCost,tributeYield,domainDeveloped,DOMAIN_MAX} from './domains.js?v=0.8.1';
-import {collectionStates,collectionLabels,speciesState,collectionStats,habitatOf,servantProgress} from './collection.js?v=0.8.1';
-import {gridLayout} from './layout.js?v=0.8.1';
-import {syncProfile,syncPresentation,cloudDirty} from './cloud-save.js?v=0.8.1';
-import {programs,trainingSlots,trainingFor,trainingXP} from './training.js?v=0.8.1';
-import {avatarStats,vitals,healthy,healCost,bond,resourceDefs,gear,gearSlots,itemById,actorFor} from './balance.js?v=0.8.1';
-import {rituals,ritualQuote} from './rituals.js?v=0.8.1';
-import {settlement,assignment,guardLimit,stockLimit,warehouseCost,defenseStrength,raidStrength,defenseCost,productionRate,siteResource,assaultChance,territoryDue} from './territory.js?v=0.8.1';
+import {load,save,loadProfile,loadLegacy,loadEndpoint,setEndpoint,setActive} from './storage.js?v=0.8.2';
+import {api,startLogin,finishLogin,validEndpoint,fillEndpoints} from './sync.js?v=0.8.2';
+import {rewardSummary} from './rewards.js?v=0.8.2';
+import {rankCandidates,partyCost,eligibleParty,weakestParty,servantPower} from './party.js?v=0.8.2';
+import {domainPaths,domainState,domainCost,tributeYield,domainDeveloped,DOMAIN_MAX} from './domains.js?v=0.8.2';
+import {collectionStates,collectionLabels,speciesState,collectionStats,habitatOf,servantProgress} from './collection.js?v=0.8.2';
+import {gridLayout} from './layout.js?v=0.8.2';
+import {syncProfile,syncPresentation,cloudDirty} from './cloud-save.js?v=0.8.2';
+import {programs,trainingSlots,trainingFor,trainingXP} from './training.js?v=0.8.2';
+import {avatarStats,vitals,healthy,healCost,bond,resourceDefs,gear,gearSlots,itemById,actorFor} from './balance.js?v=0.8.2';
+import {rituals,ritualQuote} from './rituals.js?v=0.8.2';
+import {settlement,assignment,guardLimit,stockLimit,warehouseCost,defenseStrength,raidStrength,defenseCost,productionRate,siteResource,assaultChance,territoryDue} from './territory.js?v=0.8.2';
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const C=id=>creatures.find(c=>c.id===id),M=id=>missionById(state(),id),R=id=>regions.find(r=>r.id===id);
 const tabs=[['world','🗺','Mundo'],['army','☠','Servos'],['missions','📜','Missões'],['games','✦','Rituais'],['base','🏰','Cripta'],['log','📖','Crônica']];
@@ -96,9 +96,20 @@ function territoryDashboard(s){
  return '<section class="tile bulk-dashboard"><div class="row between"><h3>Administração da rede</h3>'+button('🪙 Recolher todos ('+count+')','settlementCollectAll','','primary',!count)+'</div><div class="bulk-metrics"><span><b>'+v.workers+'</b> trabalhadores</span><span><b>'+v.guards+'</b> defensores</span><span><b>'+v.risk+'</b> sob risco</span><span><b>'+v.full+'</b> depósitos cheios</span></div><small>Cofres disponíveis</small>'+resourceStrip(v.stock,true)+'<small>Produção estimada por hora (enquanto houver espaço)</small>'+resourceStrip({gold:Math.round(v.goldRate*100)/100,...Object.fromEntries(Object.entries(v.rates).map(([k,x])=>[k,Math.round(x*100)/100]))},true)+'</section>';
 }
 const afford=(s,c)=>s.gold>=c.gold&&s.resources.wood>=c.wood&&s.resources.stone>=c.stone;
+const socialHour=h=>new Date(h*3600000).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
 function communityResidents(s,site){
- const hour=s.society.lastHour,n=population(site.id);
- return '<section class="tile"><div class="row between"><h3>👥 '+fmt(n)+' habitantes</h3>'+button(showResidents?'Recolher':'Conhecer moradores','societyResidents')+'</div><small>Rotinas locais · ofícios e encontros a cada hora</small>'+(showResidents?'<div class="resident-grid">'+Array.from({length:Math.min(n,residentLimit)},(_,i)=>{const r=resident(site.id,i,hour);return button(r.name+' · '+r.role,'residentDetail',JSON.stringify([site.id,i]),'resident-card');}).join('')+'</div>'+ (residentLimit<n?button('Ver mais moradores','societyMore'):''):'')+'</section>';
+ const hour=s.society.lastHour,n=population(site.id),c=civicSite(s,site.id),demand=civicDemand(site.id),governor=civicGovernor(site.id,hour);
+ return '<section class="tile"><div class="row between"><h3>👥 '+fmt(n)+' habitantes</h3>'+button(showResidents?'Recolher':'Conhecer moradores','societyResidents')+'</div><div class="bulk-metrics"><span><b>'+c.morale+'%</b> bem-estar</span><span><b>'+Math.floor(c.provisions/demand)+' h</b> provisões</span><span><b>'+fmt(c.cooperation)+'</b> cooperações</span><span><b>'+fmt(c.conflict)+'</b> conflitos</span></div><small>Prioridade local: <b>'+esc(civicPriority(s,site.id))+'</b> · regente: '+esc(governor.name)+' ('+esc(governor.orientation)+')'+'</small>'+(c.last.length?'<small class="community-note">'+esc(civicEventText(site.id,c.last[0]))+'</small>':'<small>As primeiras histórias aparecem após uma hora simulada.</small>')+'<div class="bulk-actions">'+button('Histórico local','societyHistory',site.id)+button('Exportar população','societyExport',site.id)+'</div>'+(showResidents?'<div class="resident-grid">'+Array.from({length:Math.min(n,residentLimit)},(_,i)=>{const r=resident(site.id,i,hour);return button(r.name+' · '+r.role,'residentDetail',JSON.stringify([site.id,i]),'resident-card');}).join('')+'</div>'+ (residentLimit<n?button('Ver mais moradores','societyMore'):''):'')+'</section>';
+}
+function openResident(s,site,i){
+ const r=resident(site,i,s.society.lastHour);if(!r)return;
+ const home=household(site,Math.floor(i/4),s.society.lastHour),other=resident(site,r.partner,s.society.lastHour),relations=residentRelations(s,site,i),history=residentHistory(s,site,i);
+ const person=j=>resident(site,j,s.society.lastHour);
+ const link=j=>button(person(j).name,'residentDetail',JSON.stringify([site,j]),'resident-card');
+ detailDialog(r.name,'<section class="tile"><strong>'+esc(r.role)+'</strong><small>'+esc(localityById(site).name)+' · '+esc(r.anchor)+'</small><small>Encontro da hora: '+esc(other.name)+' · '+esc(r.activity)+'</small></section><h3>Núcleo de moradia</h3><small>'+(home.producing?'Em turno de produção de provisões':'Em outro turno de atividade')+'</small><div class="resident-grid">'+home.members.filter(j=>j!==i).map(link).join('')+'</div><h3>Relações · '+relations.length+'</h3><small>Memória das últimas 336 horas de calendário, somente encontros efetivamente simulados.</small><div class="resident-grid">'+(relations.slice(0,12).map(x=>'<button class="resident-card" data-action="residentDetail" data-id="'+esc(JSON.stringify([site,x.index]))+'"><strong>'+esc(person(x.index).name)+'</strong><small>'+esc(x.label)+' · '+x.meetings+' encontros · '+(x.score>0?'+':'')+x.score+'</small></button>').join('')||empty('Ainda não há encontros registrados.'))+'</div><h3>Encontros recentes</h3>'+(history.map(x=>'<small class="community-note">'+esc(socialHour(x.hour)+' · '+person(x.partner).name+' · '+x.activity)+' '+(x.delta>0?'+'+x.delta:x.delta)+'</small>').join('')||empty('Aguardando a próxima hora.'))+'<small>ID: '+esc(r.id)+'</small>');
+}
+function openSocietyHistory(s,site){
+ const c=civicSite(s,site);detailDialog('História · '+localityById(site).name,'<div class="bulk-metrics"><span><b>'+fmt(c.hours)+'</b> horas</span><span><b>'+fmt(c.events)+'</b> eventos</span><span><b>'+fmt(c.produced)+'</b> provisões produzidas</span><span><b>'+fmt(c.consumed)+'</b> consumidas</span><span><b>'+fmt(c.aidIn)+'</b> recebidas</span><span><b>'+fmt(c.aidOut)+'</b> cedidas</span></div><h3>Últimas ocorrências</h3>'+(c.last.map(e=>'<div class="tile"><small>'+esc(socialHour(e[0]))+'</small><strong>'+esc(civicEventText(site,e))+'</strong>'+[e[2],e[3]].filter(i=>i>=0).map(i=>button(resident(site,i,e[0]).name,'residentDetail',JSON.stringify([site,i]))).join('')+'</div>').join('')||empty('Ainda não há ocorrências.'))+'<small>Provisões civis pertencem à comunidade; não são recursos da Cripta.</small>');
 }
 function settlementCommunity(s,site,d){
  const x=societySite(s,site.id),c=defenseCost(d),w=warehouseCost(d),o=s.industry.orders[site.id],ledger=s.logistics.ledger[site.id]||{};
@@ -478,7 +489,7 @@ function routeRules(s,now){
 }
 function managementView(s,head){
  const d=s.logistics,ids=depotIds(s),rows=ids.map(id=>({id,...(d.ledger[id]||{earned:0,spent:0,produced:0,lost:0,delivered:0})})),earned=rows.reduce((n,x)=>n+x.earned,0),spent=rows.reduce((n,x)=>n+x.spent,0);
- return head+'<section class="tile"><h3>Contabilidade desde a v0.8.1</h3><div class="bulk-metrics"><span><b>🪙 '+fmt(earned)+'</b> gerado</span><span><b>🪙 '+fmt(spent)+'</b> despesas</span><span><b>🪙 '+fmt(earned-spent)+'</b> saldo territorial</span><span><b>'+fmt(d.autoConvoys)+'</b> viagens auto</span></div><small>Ouro produzido inclui cofres locais; transferências internas não contam como receita. Não inclui combate, missões ou inventário.</small></section><div class="industry-grid">'+rows.map(r=>{const site=s.settlements[r.id],mat=site?siteResource(r.id):null;return '<article class="tile"><strong>'+esc(depotName(r.id))+'</strong>'+(site?'<small>'+site.workers.length+' trabalhadores · '+site.guards.length+' guardas · '+fmt(productionRate(s,r.id,site))+' '+esc(cargoName(mat))+'/h (potencial)</small>':'')+'<div class="bulk-metrics"><span><b>'+fmt(r.earned)+'</b> receita</span><span><b>'+fmt(r.spent)+'</b> despesas</span><span><b>'+fmt(r.earned-r.spent)+'</b> saldo</span><span><b>'+fmt(r.produced)+'</b> coletados</span><span><b>'+fmt(r.delivered)+'</b> entregues</span><span><b>'+fmt(r.lost)+'</b> perdidos</span></div></article>';}).join('')+'</div>';
+ return head+'<section class="tile"><h3>Contabilidade desde a v0.8.2</h3><div class="bulk-metrics"><span><b>🪙 '+fmt(earned)+'</b> gerado</span><span><b>🪙 '+fmt(spent)+'</b> despesas</span><span><b>🪙 '+fmt(earned-spent)+'</b> saldo territorial</span><span><b>'+fmt(d.autoConvoys)+'</b> viagens auto</span></div><small>Ouro produzido inclui cofres locais; transferências internas não contam como receita. Não inclui combate, missões ou inventário.</small></section><div class="industry-grid">'+rows.map(r=>{const site=s.settlements[r.id],mat=site?siteResource(r.id):null;return '<article class="tile"><strong>'+esc(depotName(r.id))+'</strong>'+(site?'<small>'+site.workers.length+' trabalhadores · '+site.guards.length+' guardas · '+fmt(productionRate(s,r.id,site))+' '+esc(cargoName(mat))+'/h (potencial)</small>':'')+'<div class="bulk-metrics"><span><b>'+fmt(r.earned)+'</b> receita</span><span><b>'+fmt(r.spent)+'</b> despesas</span><span><b>'+fmt(r.earned-r.spent)+'</b> saldo</span><span><b>'+fmt(r.produced)+'</b> coletados</span><span><b>'+fmt(r.delivered)+'</b> entregues</span><span><b>'+fmt(r.lost)+'</b> perdidos</span></div></article>';}).join('')+'</div>';
 }
 function contractsView(s,top,now,owned){
  logIds=new Set([...logIds].filter(id=>available(s).some(u=>u.id===id)));
@@ -489,7 +500,7 @@ function logisticsView(s,head){
  const d=s.logistics,ids=depotIds(s),now=nowFor(s,clock()),owned=ids.slice(1),ready=convoyReady(s,now).length;
  if(!ids.includes(logFrom))logFrom=CENTRAL;if(!ids.includes(logTo)||logTo===logFrom)logTo=ids.find(x=>x!==logFrom)||'';
  if(!owned.includes(logSite))logSite=owned[0]||'';
- if(logModeL==='community')return head+'<section class="tile"><h3>🌐 Mundo vivo</h3><div class="bulk-metrics"><span><b>'+fmt(worldPopulation())+'</b> habitantes</span><span><b>'+fmt(s.society.interactions)+'</b> encontros simulados</span><span><b>'+owned.length+'</b> domínios</span></div></section><div class="settlement-grid">'+localities.filter(site=>regionOpen(s,site.region)).map(site=>siteTile(s,site)).join('')+'</div>'+button('⚙ Gestão avançada','logisticsMode','depots');
+ if(logModeL==='community'){const totals=civicTotals(s);return head+'<section class="tile"><h3>🌐 Mundo vivo</h3><div class="bulk-metrics"><span><b>'+fmt(worldPopulation())+'</b> habitantes</span><span><b>'+fmt(s.society.interactions)+'</b> encontros simulados</span><span><b>'+owned.length+'</b> domínios</span><span><b>'+fmt(totals.events)+'</b> acontecimentos</span></div></section><div class="settlement-grid">'+localities.filter(site=>regionOpen(s,site.region)).map(site=>siteTile(s,site)).join('')+'</div>'+button('⚙ Gestão avançada','logisticsMode','depots');}
  const top=head+button('⚒ Oficinas avançadas','baseMode','industry')+subnav('logisticsMode',[['community','Domínios'],['depots','Estoques'],['routes','Caravanas'],['market','Comércio'],['budget','Automação'],['contracts','Contratos'],['manage','Gestão']],logModeL);
  if(logModeL==='manage')return managementView(s,top);
  if(logModeL==='contracts'&&owned.length)return contractsView(s,top,now,owned);
@@ -707,7 +718,9 @@ document.addEventListener('click',async e=>{
  if(a==='settlementAdvanced'){settlementAdvanced=!settlementAdvanced;render();return;}
  if(a==='societyResidents'){showResidents=!showResidents;render();return;}
  if(a==='societyMore'){residentLimit+=12;render();return;}
- if(a==='residentDetail'){const [site,i]=JSON.parse(id),s=state(),r=resident(site,i,s.society.lastHour);if(!r)return;const other=resident(site,r.partner,s.society.lastHour);detailDialog(r.name,'<section class="tile"><strong>'+esc(r.role)+'</strong><small>'+esc(localityById(site).name)+' · '+esc(r.anchor)+'</small><small>Encontro da hora: '+esc(other.name)+' · '+esc(r.activity)+'</small></section><small>Identidade persistente: '+esc(r.id)+'</small>');return;}
+ if(a==='residentDetail'){const [site,i]=JSON.parse(id);b.closest('dialog')?.close();openResident(state(),site,i);return;}
+ if(a==='societyHistory'){openSocietyHistory(state(),id);return;}
+ if(a==='societyExport'){const data=mapPopulation(state(),id);if(!data)return;const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download=id+'-populacao.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);return;}
  if(a==='societyBuild'||a==='societyPause'){const [site,building]=a==='societyBuild'?JSON.parse(id):[id];locked=true;try{await run({type:a,id:site,building});}finally{locked=false;render();}return;}
  if(a==='settlementDetail'){settlementAdvanced=false;showResidents=false;residentLimit=12;if(!regionOpen(state(),localityById(id)?.region))return;tab='world';worldMode='settlements';settlementId=id;assaultTeam.clear();render();return;}
  if(a==='settlementBack'){settlementId='';assaultTeam.clear();render();return;}

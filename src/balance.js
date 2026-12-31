@@ -1,6 +1,6 @@
-import {professionMultiplier} from './professions.js?v=0.8.1';
+import {professionMultiplier} from './professions.js?v=0.8.2';
 // Equilíbrio e economia persistente. As seis características vêm do Avatar Upgrade, sem XP local artificial.
-import {ATTR,creatures,regions} from './data.js?v=0.8.1';
+import {ATTR,creatures,regions} from './data.js?v=0.8.2';
 export const cap=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
 const nat=(n,def=0)=>Number.isFinite(n)&&n>=0?Math.floor(n):def;
 export const resourceDefs=[

@@ -588,3 +588,6 @@ nav .chronicle-nav-count{color:#e3d19d;font-size:10px}
 .community-build button{margin-top:auto}
 .community-built{color:#b2c98d}
 .community-note{display:block;padding:4px 0;border-bottom:1px solid #53624a55}
+.resident-card strong,.resident-card small{display:block;white-space:normal;overflow-wrap:anywhere}
+.collection-dialog .resident-grid{margin:4px 0;grid-template-columns:repeat(auto-fit,minmax(115px,1fr))}
+.collection-dialog .community-note{font-size:.76rem;line-height:1.35}

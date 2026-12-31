@@ -21,3 +21,38 @@ test('investment runs settlement production, local market and autonomous worksho
  s=act(s,{type:'worldTick'},at+H,()=>.99);assert.equal(s.gold,g);assert.ok(s.industry.orders[site]?.autonomous);assert.ok(s.society.sites[site].last.some(x=>x.includes('Feira vendeu')));assert.ok(Object.values(s.logistics.convoys).some(c=>c.route==='society:'+site));assert.ok(validate(s));
  s=act(s,{type:'societyPause',id:site},at+H);s=act(s,{type:'worldTick'},at+2*H,()=>.99);assert.equal(s.gold,g);assert.ok(!s.industry.orders[site]);assert.ok(stock(s,site,'r:'+mat)>0);assert.ok(s.society.sites[site].paused);assert.ok(validate(s));assert.throws(()=>act(s,{type:'societyBuild',id:site,building:'labor'},at+2*H));
 });
+
+import {civicSite,civicDemand,civicTotals,residentRelations,residentHistory,household,mapPopulation} from '../src/society.js';
+test('every actual encounter contributes to the civic simulation and relationship memory survives reload',()=>{
+ let s=fresh(at);s=act(s,{type:'worldTick'},at+72*H);
+ const n=worldPopulation(),t=civicTotals(s);assert.ok(t.events>0);assert.ok(t.cooperation>0&&t.conflict>0);assert.ok(t.cooperation+t.conflict<=72*n/2);
+ for(const loc of localities){const c=civicSite(s,loc.id);assert.equal(c.hours,72);assert.equal(c.provisions,civicDemand(loc.id)*12+c.produced-c.consumed+c.aidIn-c.aidOut);assert.ok(c.provisions>=0&&c.morale>=0&&c.morale<=100);}
+ assert.equal(Object.values(s.society.civic).reduce((n,c)=>n+c.aidIn-c.aidOut,0),0);
+ const r=residentRelations(s,site,0),h=residentHistory(s,site,0);assert.equal(r.reduce((n,x)=>n+x.meetings,0),72);assert.equal(h.length,8);
+ for(const x of r){const reciprocal=residentRelations(s,site,x.index).find(a=>a.index===0);assert.equal(x.score,reciprocal.score);assert.equal(x.meetings,reciprocal.meetings);}
+ const copy=JSON.parse(JSON.stringify(s));assert.ok(validate(copy));assert.deepEqual(residentRelations(copy,site,0),r);assert.deepEqual(act(copy,{type:'worldTick'},at+72*H).society,copy.society);
+});
+test('offline gaps never fabricate relationships, catchup is bounded and memory stays compact',()=>{
+ let s=fresh(at);s=act(s,{type:'worldTick'},at+H);s=act(s,{type:'worldTick'},at+100*H);let r=residentRelations(s,site,0);assert.equal(r.reduce((n,x)=>n+x.meetings,0),73);
+ assert.ok(!residentHistory(s,site,0,336).some(x=>x.hour>at/H+1&&x.hour<at/H+29));
+ for(let i=1;i<=6;i++)s=act(s,{type:'worldTick'},at+(100+72*i)*H);
+ assert.equal(residentRelations(s,site,0).reduce((n,x)=>n+x.meetings,0),336);assert.ok(JSON.stringify(s.society).length<65000);assert.ok(validate(s));
+ const bad=structuredClone(s);bad.society.civic[site].morale=101;assert.ok(!validate(bad));
+});
+test('civic relief conserves all provisions, with no debit or credit to the player',()=>{
+ let s=fresh(at);s=act(s,{type:'worldTick'},at+H);const other=localities.find(x=>x.region==='grama'&&x.id!==site).id;
+ s.society.civic[site].provisions=0;s.society.civic[other].provisions=civicDemand(other)*24;const gold=s.gold,raw=structuredClone(s.resources),hour=at/H+1,wait=6-hour%6;
+ s=act(s,{type:'worldTick'},(hour+wait)*H);assert.ok(s.society.civic[site].aidIn>0);assert.ok(s.society.civic[other].aidOut>0);assert.equal(s.gold,gold);assert.deepEqual(s.resources,raw);assert.ok(validate(s));
+});
+test('population export contains stable resident IDs and unresolved spatial anchors without private save data',()=>{
+ const s=fresh(at),m=mapPopulation(s,site),ids=new Set(m.residents.map(x=>x.id)),anchors=new Set(m.anchors.map(a=>a.id));
+ assert.equal(m.schema,'carcaca.population.v1');assert.equal(m.canonical,false);assert.equal(ids.size,population(site));assert.ok(m.anchors.every(a=>a.x===null&&a.y===null));
+ for(const r of m.residents){assert.ok(anchors.has(r.home)&&anchors.has(r.anchor)&&ids.has(r.partner));assert.notEqual(r.id,r.partner);}
+ assert.ok(!Object.hasOwn(m,'playerId'));assert.equal(household(site,0,0).members.length,4);assert.equal(household(site,0,0).provisions,1);assert.equal(household(site,0,1).provisions,0);
+});
+test('entreposto prioritizes a needy controlled community of its region before central storage',()=>{
+ let s=game(),other=localities.find(x=>x.region==='grama'&&x.id!==site).id,d=settlement(s,other);d.owned=true;d.nextRaid=at+100*H;d.stock[mat]=0;s.settlements[other]=d;
+ s=act(s,{type:'societyBuild',id:site,building:'outpost'},at);const gold=s.gold;
+ s=act(s,{type:'worldTick'},at+H,()=>.99);const shipment=Object.values(s.logistics.convoys).find(c=>c.route==='society:'+site);assert.equal(shipment.to,other);assert.equal(s.gold,gold);assert.ok(validate(s));
+ s=act(s,{type:'worldTick'},shipment.end,()=>.99);assert.equal(stock(s,other,mat),shipment.count);assert.equal(s.gold,gold);assert.ok(validate(s));
+});

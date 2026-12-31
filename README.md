@@ -1,4 +1,4 @@
-# Mestre da Carcaça v0.8.1
+# Mestre da Carcaça v0.8.2
 RPG incremental de necromancia offline-first. O frontend público roda no GitHub Pages via Actions; os saves em nuvem são restritos a Pedro e Cacau.
 ## Instalação
 Leia [o guia atualizado](docs/INSTALACAO.md). Testes: `npm test` (Node 22).
@@ -86,3 +86,11 @@ Cripta > Oficinas: instale oficinas em assentamentos conquistados. Cinco especia
 - Casa de ofícios, feira, entreposto e posto de vigília; oficinas, fortificações e armazéns adquiridos como instalações. Artífices locais refinam matérias automaticamente, sem ocupar servos. Despesas autônomas usam exclusivamente o cofre territorial e preservam 30 ouro; não refazem compras durante períodos offline. Pausar gestão suspende novas decisões, sem cancelar ordens já pagas.
 - 6.232 habitantes procedurais com IDs estáveis, função, moradia simbólica, ponto de encontro e par social variável por hora. Simulação compacta, até 72 horas de avanço offline. NPCs, horários e atividades procedurais são conteúdo lúdico, não lore canônica. Não há ainda deslocamento em mapas, inventário individual ou IA independente.
 - Motor avançado: rotas por estoque mínimo/máximo, fila FIFO de oficinas, prioridades, armazéns, contabilidade territorial, recuperação de incidentes e contratos de entrega. 759 objetivos da Crônica. Sem alteração de backend.
+
+## v0.8.2 — Sociedade em movimento
+- Cada hora efetivamente simulada produz encontros individuais simétricos; colaboração e conflito afetam a memória social. As relações são reconstruídas de intervalos persistentes de tempo, com janela de 336 horas de calendário e sem preencher períodos offline descartados.
+- Núcleos de até quatro moradores têm turnos de provisões, separados do inventário do jogador. Produção, consumo, bem-estar, interrupções e ajuda entre comunidades da mesma macro-região são contabilizados. As ocorrências têm participantes quando aplicável.
+- Prioridades automáticas de abastecimento, produção, segurança e comércio alteram reservas, lotes, estoque mínimo e vendas. Entrepostos podem encaminhar carga física a outro domínio próprio carente da mesma região, antes da Cripta.
+- Observe em Mundo > Assentamentos: indicadores, histórico, fichas de moradores, relações, moradias e exportação de população JSON. Âncoras espaciais não têm coordenadas; a importação no RPG Map Maker ainda não existe.
+- Referência de ambientação: Monstros Carcaça, Atlas XLII e XLIV; população, vulnerabilidades, economia e relações simuladas são adaptações lúdicas, não fatos do cânone.
+- Sem alteração no backend; cap de 72h por reabertura, último histórico local limitado a oito ocorrências, orçamento de decisões atuais somente. Saves antigos mantêm contadores, sem inventar memórias anteriores.
