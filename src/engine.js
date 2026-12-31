@@ -1,17 +1,18 @@
-import {readyMissions,canTreat,collectibleSites,gearBatchLimit} from './management.js?v=0.6.1';
-import {migrateProfessions,validProfessions,missionProfession,creditMissionCareers} from './professions.js?v=0.6.1';
-import {migrateMissionBoard,validMissionBoard,validOffer,missionById,missionTeamLimit,calibratedMission,rotateMission,permanentAvailable,completePermanentMission} from './mission-generator.js?v=0.6.1';
-import {migrateChronicle,validChronicle,recordChronicle,chronicleMetrics,bumpChronicle,countMission} from './chronicle.js?v=0.6.1';
-import {localityById,eventById} from './exploration-data.js?v=0.6.1';
-import {currentSite,migrateExploration,validExploration,drawExploration,eventOdds,eventPayout,eventChallenge} from './exploration.js?v=0.6.1';
-import {ATTR,creatures,regions,missions,CONFIG,profiles,quests,upgrades,servantPowers} from './data.js?v=0.6.1';
-import {applyRitual,migrateRituals,validRituals} from './rituals.js?v=0.6.1';
-import {games,newGame,playGame,dayKey} from './minigames.js?v=0.6.1';
-import {domainPaths,domainState,domainCost,tributeYield,domainChanceBonus,domainDeveloped,DOMAIN_MAX} from './domains.js?v=0.6.1';
-import {migrateCollection,collectionStats} from './collection.js?v=0.6.1';
-import {programs,trainingSlots,trainingFor,trainingXP,validTraining} from './training.js?v=0.6.1';
-import {avatarStats,heroStats,servantStats,actorFor,vitals,setVitals,wear,healthy,healCost,healActor,bond,servantHit,oddsCurve,actorPower,combatOrderPower,migrateBalance,validBalance,isConquered,buyGear,equipGear,unequipGear,itemById} from './balance.js?v=0.6.1';
-import {assignment,migrateTerritory,validTerritory,updateTerritory,applyTerritory} from './territory.js?v=0.6.1';
+import {migrateIndustry,validIndustry,industryAssignment,updateIndustry,applyIndustry} from './industry.js?v=0.7.0';
+import {readyMissions,canTreat,collectibleSites,gearBatchLimit} from './management.js?v=0.7.0';
+import {migrateProfessions,validProfessions,missionProfession,creditMissionCareers} from './professions.js?v=0.7.0';
+import {migrateMissionBoard,validMissionBoard,validOffer,missionById,missionTeamLimit,calibratedMission,rotateMission,permanentAvailable,completePermanentMission} from './mission-generator.js?v=0.7.0';
+import {migrateChronicle,validChronicle,recordChronicle,chronicleMetrics,bumpChronicle,countMission} from './chronicle.js?v=0.7.0';
+import {localityById,eventById} from './exploration-data.js?v=0.7.0';
+import {currentSite,migrateExploration,validExploration,drawExploration,eventOdds,eventPayout,eventChallenge} from './exploration.js?v=0.7.0';
+import {ATTR,creatures,regions,missions,CONFIG,profiles,quests,upgrades,servantPowers} from './data.js?v=0.7.0';
+import {applyRitual,migrateRituals,validRituals} from './rituals.js?v=0.7.0';
+import {games,newGame,playGame,dayKey} from './minigames.js?v=0.7.0';
+import {domainPaths,domainState,domainCost,tributeYield,domainChanceBonus,domainDeveloped,DOMAIN_MAX} from './domains.js?v=0.7.0';
+import {migrateCollection,collectionStats} from './collection.js?v=0.7.0';
+import {programs,trainingSlots,trainingFor,trainingXP,validTraining} from './training.js?v=0.7.0';
+import {avatarStats,heroStats,servantStats,actorFor,vitals,setVitals,wear,healthy,healCost,healActor,bond,servantHit,oddsCurve,actorPower,combatOrderPower,migrateBalance,validBalance,isConquered,buyGear,equipGear,unequipGear,itemById} from './balance.js?v=0.7.0';
+import {assignment,migrateTerritory,validTerritory,updateTerritory,applyTerritory} from './territory.js?v=0.7.0';
 export const uid=()=>globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2);
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 const find=(arr,id)=>arr.find(x=>x.id===id);
@@ -31,12 +32,12 @@ export function migrate(s){
  s.combatParty=[...new Set(preset)].filter(id=>id!=='hero'&&s.units.some(u=>u.id===id)).slice(0,partyLimit(s));
  s.training??=[];p.trained=num(p.trained);s.domains??={};p.domainOrders=num(p.domainOrders);p.domainDays??={};migrateCollection(s);
  s.tribute??={};s.arcade??={active:null,day:'',counts:{},total:0};s.arcade.counts??={};s.arcade.total=num(s.arcade.total);
- migrateExploration(s);migrateBalance(s);migrateTerritory(s);migrateRituals(s);
+ migrateExploration(s);migrateBalance(s);migrateTerritory(s);migrateRituals(s);migrateIndustry(s);
  if(s.arcade.active?.status==='playing'&&!fieldSessionValid(s,s.arcade.active))s.arcade.active={...s.arcade.active,status:'lost',message:'Desafio antigo encerrado; os minigames agora estão nos eventos.'};
  if(s.battle){const b=s.battle;b.manaMax??=3;b.poison??=0;b.curse??=0;b.ward??=0;b.history??=[];b.unitAttack??=0;b.unitIds??=[];b.last??='O combate começa.';b.enemyGuard??=false;b.enemyPoison??=0;b.unitCooldowns??={};}
  migrateProfessions(s,missions);migrateChronicle(s);migrateMissionBoard(s);return s;
 }
-export function validate(s){return !!(s&&s.schema===1&&typeof s.playerId==='string'&&ATTR.every(k=>Number.isFinite(s.avatar?.xp?.[k])&&s.avatar.xp[k]>=0)&&Number.isFinite(s.avatar.xpPerLevel)&&s.avatar.xpPerLevel>0&&['gold','diamonds','xp','lastNow','seq'].every(k=>Number.isFinite(s[k])&&s[k]>=0)&&['units','corpses','missions','log'].every(k=>Array.isArray(s[k]))&&regions.some(r=>r.id===s.region)&&s.wins&&['vandar','eldroth','rio'].every(k=>Number.isFinite(s.wins[k])&&s.wins[k]>=0)&&s.units.every(u=>u&&typeof u.id==='string'&&find(creatures,u.species)&&Number.isFinite(u.xp)&&u.xp>=0)&&s.corpses.every(c=>c&&typeof c.id==='string'&&find(creatures,c.species))&&s.missions.every(m=>m&&(find(missions,m.template)||m.offer?.locked===true&&m.offer.id===m.template&&validOffer(m.offer))&&Array.isArray(m.unitIds)&&Number.isFinite(m.end))&&validMissionBoard(s)&&validTraining(s)&&validExploration(s)&&validBalance(s)&&validTerritory(s)&&validRituals(s)&&validChronicle(s)&&validProfessions(s)&&(!s.arcade?.active?.field||s.arcade.active.status!=='playing'||fieldSessionValid(s,s.arcade.active))&&(!s.battle||find(creatures,s.battle.species)&&find(regions,s.battle.region)&&Array.isArray(s.battle.unitIds)));}
+export function validate(s){return !!(s&&s.schema===1&&typeof s.playerId==='string'&&ATTR.every(k=>Number.isFinite(s.avatar?.xp?.[k])&&s.avatar.xp[k]>=0)&&Number.isFinite(s.avatar.xpPerLevel)&&s.avatar.xpPerLevel>0&&['gold','diamonds','xp','lastNow','seq'].every(k=>Number.isFinite(s[k])&&s[k]>=0)&&['units','corpses','missions','log'].every(k=>Array.isArray(s[k]))&&regions.some(r=>r.id===s.region)&&s.wins&&['vandar','eldroth','rio'].every(k=>Number.isFinite(s.wins[k])&&s.wins[k]>=0)&&s.units.every(u=>u&&typeof u.id==='string'&&find(creatures,u.species)&&Number.isFinite(u.xp)&&u.xp>=0)&&s.corpses.every(c=>c&&typeof c.id==='string'&&find(creatures,c.species))&&s.missions.every(m=>m&&(find(missions,m.template)||m.offer?.locked===true&&m.offer.id===m.template&&validOffer(m.offer))&&Array.isArray(m.unitIds)&&Number.isFinite(m.end))&&validMissionBoard(s)&&validTraining(s)&&validExploration(s)&&validBalance(s)&&validTerritory(s)&&validRituals(s)&&validChronicle(s)&&validProfessions(s)&&validIndustry(s)&&(!s.arcade?.active?.field||s.arcade.active.status!=='playing'||fieldSessionValid(s,s.arcade.active))&&(!s.battle||find(creatures,s.battle.species)&&find(regions,s.battle.region)&&Array.isArray(s.battle.unitIds)));}
 export const level=s=>1+Math.floor(Math.sqrt(s.xp/40));
 export const stats=heroStats;
 export const unitStats=servantStats;
@@ -44,7 +45,7 @@ export const unitStats=servantStats;
 export const capacity=()=>Infinity;
 export const partyLimit=s=>CONFIG.partyLimit+Math.floor((s.upgrades?.cripta||0)/2);
 export const missionSlots=()=>Infinity;
-export const busy=(s,id)=>!!assignment(s,id)||!!trainingFor(s,id)||s.missions.some(m=>!m.claimed&&m.unitIds.includes(id))||!!s.battle?.unitIds.includes(id)||(id==='hero'&&!!s.battle)||!!(s.arcade?.active?.status==='playing'&&s.arcade.active.actor===id);
+export const busy=(s,id)=>!!industryAssignment(s,id)||!!assignment(s,id)||!!trainingFor(s,id)||s.missions.some(m=>!m.claimed&&m.unitIds.includes(id))||!!s.battle?.unitIds.includes(id)||(id==='hero'&&!!s.battle)||!!(s.arcade?.active?.status==='playing'&&s.arcade.active.actor===id);
 export function combatReadyParty(s){return [...new Set(s.combatParty||[])].filter(id=>id!=='hero'&&healthy(s,id)&&!busy(s,id)).slice(0,partyLimit(s));}
 export const available=s=>s.units.filter(u=>!busy(s,u.id)&&healthy(s,u.id));
 export const nowFor=(s,now=Date.now())=>Math.max(s.lastNow,now);
@@ -109,6 +110,11 @@ export function act(previous,a,at=Date.now(),rng=Math.random){
  const s=migrate(structuredClone(previous)),now=nowFor(s,at);s.lastNow=now;updateTerritory(s,now,msg=>log(s,msg,now));const fail=m=>{throw Error(m);};
  const markUsed=ids=>{ids.forEach((id,i)=>{const u=s.units.find(x=>x.id===id);if(u){u.lastUsedAt=now;u.lastUsedSeq=s.seq+1;u.lastUsedOrder=i;}});};
  const chosen=(ids,max=partyLimit(s))=>{if(!Array.isArray(ids)||new Set(ids).size!==ids.length||ids.length>max)fail('Esquadrão inválido.');const us=ids.filter(id=>id!=='hero').map(id=>s.units.find(u=>u.id===id));if(us.some(u=>!u||busy(s,u.id)||!healthy(s,u.id)))fail('Criatura ocupada, incapacitada ou inexistente.');if(ids.includes('hero')&&!healthy(s,'hero'))fail('Necromante incapacitado.');return us;};
+ if(!['industryClaim','industryCollectAll'].includes(a.type))updateIndustry(s,now,msg=>log(s,msg,now));
+ if(a.type.startsWith('industry')){
+  applyIndustry(s,a,now,{busy:id=>busy(s,id),regionOpen,markUsed,log:msg=>log(s,msg,now)});
+  recordChronicle(s);s.seq++;return s;
+ }
  if(a.type==='settlementCollectAll'){
   const ids=collectibleSites(s);if(!ids.length)fail('Não há cofres para recolher.');
   for(const id of ids)applyTerritory(s,{type:'settlementCollect',id},now,{busy:id=>busy(s,id),regionOpen,partyLimit:partyLimit(s),markUsed,rng,log:msg=>log(s,msg,now)});

@@ -554,3 +554,19 @@ nav .chronicle-nav-count{color:#e3d19d;font-size:10px}
 .bulk-footer{flex-shrink:0;display:grid;gap:4px;margin-top:3px}
 .bulk-footer button{width:100%}
 @media(max-height:480px){.bulk-dialog[open]{max-height:96dvh;gap:3px}.bulk-dialog .bulk-actions{margin:1px 0}.bulk-dialog .bulk-actions button{padding:3px}}
+
+/* Rede de oficinas: armazém central e ordens compactas */
+.industry-stock{display:grid;gap:4px;margin-bottom:6px}
+.refined-strip span{background:rgba(89,92,116,.22);font-size:.73rem}
+.industry-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,180px),1fr));gap:5px;margin:5px 0}
+.industry-site{display:grid;grid-template-columns:32px minmax(0,1fr) 12px;gap:5px;align-items:center;text-align:left}
+.industry-site>span:nth-child(2){display:grid;gap:3px;min-width:0;overflow-wrap:anywhere}
+.industry-site .region-icon{width:30px;height:30px;font-size:1.2rem}
+.industry-order,.industry-recipe{display:grid;gap:4px;min-width:0;overflow-wrap:anywhere}
+.industry-order .row{flex-wrap:wrap;font-size:.75rem}
+.industry-recipe>strong,.industry-site strong{font-size:.86rem}
+.industry-recipe>small,.industry-site small,.industry-order small{font-size:.74rem}
+.industry-dialog .resource-strip{flex-wrap:wrap}
+@media(max-width:420px){.industry-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.industry-site .region-icon{width:24px;height:24px}.industry-site{grid-template-columns:24px minmax(0,1fr) 8px}}
+
+@media(max-width:620px){#view[data-tab="base"] .subnav button{min-width:0;font-size:10px;padding:4px 2px;overflow-wrap:anywhere}.industry-dialog .refined-strip span{font-size:.7rem}}

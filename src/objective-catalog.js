@@ -1,9 +1,9 @@
-import {professions} from './professions.js?v=0.6.1';
+import {professions} from './professions.js?v=0.7.0';
 // Stable, authored achievement families. Pure factory to avoid circular content imports.
 export const chronicleCategories=[
  ['combat','⚔','Combate'],['bestiary','📖','Bestiário'],['legion','☠','Legião'],
  ['missions','📜','Expedições'],['explore','🧭','Exploração'],['territory','🏰','Assentamentos'],
- ['alchemy','⚗','Alquimia'],['crypt','🔨','Cripta e domínios'],['avatar','✦','Avatar'],['professions','⚒','Profissões']
+ ['alchemy','⚗','Alquimia'],['crypt','🔨','Cripta e domínios'],['avatar','✦','Avatar'],['professions','⚒','Profissões'],['industry','⚙','Oficinas']
 ].map(([id,icon,name])=>({id,icon,name}));
 const legacyCategory=metric=>({wins:'combat',bosses:'combat',species:'bestiary',discovered:'bestiary',raisedSpecies:'bestiary',raised:'legion',trained:'legion',missions:'missions',games:'explore',gameTypes:'explore',domains:'crypt',developed:'crypt',domainOrders:'crypt',upgrades:'crypt'})[metric]||'crypt';
 export function expandObjectives(old,{regions,creatures,missions,upgrades,attrs}){
@@ -19,6 +19,11 @@ export function expandObjectives(old,{regions,creatures,missions,upgrades,attrs}
   });
  };
  const l=ladder;
+ l('industry-workshops','industry','Rede das forjas','industryWorkshops',[1,3,5,10,25,50],n=>'Instale '+n+' oficinas territoriais.',24);
+ l('industry-refine','industry','Matéria transformada','industryRefined',[1,10,50,100,500,1000],n=>'Recolha '+n+' unidades de materiais refinados.',18);
+ l('industry-craft','industry','Arsenal da legião','industryCrafted',[1,5,25,100,500],n=>'Fabrique '+n+' equipamentos em oficinas.',22);
+ l('industry-specialty','industry','Mestre de oficina','industrySpecialty',[1,3,5,10],n=>'Eleve uma especialidade industrial ao nível '+n+'.',22);
+
  for(const p of professions)l('career:'+p.id,'professions',p.name,'profession:'+p.id,[1,3,5,10,20],n=>'Tenha um servo com profissão '+p.name+' no nível '+n+'.',18,{bone:1});
  l('career-specialists','professions','Mestres do ofício','careerSpecialists',[1,5,10,25,50,100],n=>'Tenha '+n+' servos com pelo menos uma profissão no nível 1.',22);
  l('career-versatile','professions','Múltiplos ofícios','careerVersatile',[1,5,10,25],n=>'Tenha '+n+' servos com duas ou mais profissões no nível 1.',22);

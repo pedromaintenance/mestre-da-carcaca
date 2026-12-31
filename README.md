@@ -1,4 +1,4 @@
-# Mestre da Carcaça v0.6.1
+# Mestre da Carcaça v0.7.0
 RPG incremental de necromancia offline-first. O frontend público roda no GitHub Pages via Actions; os saves em nuvem são restritos a Pedro e Cacau.
 ## Instalação
 Leia [o guia atualizado](docs/INSTALACAO.md). Testes: `npm test` (Node 22).
@@ -68,3 +68,6 @@ Servos acumulam XP profissional em sete ofícios independentes do nível de comb
 
 ## v0.6.1 — Comando da legião
 Missões: Recolher todas reúne todas as expedições concluídas em um resultado único. Servos > Cura coletiva e Cripta > Enfermaria permitem tratar vida, essência ou ambas, com orçamento e previsão de custo. Assentamentos: painel de produção, risco, cofres; recolha geral; lotação e retirada de grupos, por aptidão e escolha manual. Arsenal: fabricação em lotes usando receitas de ouro e materiais existentes. Nenhum novo custo nem alteração de backend/schema.
+
+## v0.7.0 — Economia da Carcaça
+Cripta > Oficinas: instale oficinas em assentamentos conquistados. Cinco especialidades territoriais e vinte receitas (cinco refinamentos, quinze equipamentos). Recolha matérias-primas dos cofres, refine-as e fabrique equipamentos com insumos de várias localidades. Lotes temporizados de até 100 unidades, pagos integralmente antes do despacho. Modo manual ou automático de recolha, com avanço offline e nenhum gasto extra. Artífices ganham XP profissional e XP da especialidade industrial; a fusão conserva ambos. São 21 novos objetivos na Crônica, totalizando 714. O transporte é representado pelo depósito central; rotas físicas e reabastecimento automático ficam para um próximo ciclo.

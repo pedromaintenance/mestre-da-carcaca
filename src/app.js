@@ -1,31 +1,32 @@
-import {readyMissions,healingPlan,staffingPlan,collectibleSites,territoryOverview,gearBatchLimit} from './management.js?v=0.6.1';
-import {professions,professionById,professionXP,professionProgress,professionPercent,mainProfession,missionProfession,missionCareerXP} from './professions.js?v=0.6.1';
-import {TIERS,boardMissions,missionById,missionTeamLimit,specialAvailable,missionSources,permanentMissions,scoutMissionId,siteDiscovered} from './mission-generator.js?v=0.6.1';
-import {chronicleCategories} from './objective-catalog.js?v=0.6.1';
-import {chronicleMetrics} from './chronicle.js?v=0.6.1';
-import {localities,microEvents,localityById,eventById,regionSites} from './exploration-data.js?v=0.6.1';
-import {currentSite,siteProgress,eventPayout,eventChallenge} from './exploration.js?v=0.6.1';
-import {ATTR,creatures,regions,missions,CONFIG,profiles,quests,upgrades,servantPowers} from './data.js?v=0.6.1';
-import {fresh,migrate,validate,stats,level,capacity,busy,available,nowFor,chance,regionOpen,act,uid,unitStats,partyLimit,missionSlots,conquered,questValue,upgradeCost,intent,missionStatus,combatReadyParty} from './engine.js?v=0.6.1';
-import {games,glyphs,dayKey,adjacentTraps,pipeGlyphs,neighbors,guardConflict} from './minigames.js?v=0.6.1';
+import {industries,industryById,recipes,recipeById,workshopCost,recipeAvailable,recipeBudget,recipeTime,artisanCandidates,orderReady,orderEnd,industryReady,industryDue,industryAssignment,craftXP,craftRank} from './industry.js?v=0.7.0';
+import {readyMissions,healingPlan,staffingPlan,collectibleSites,territoryOverview,gearBatchLimit} from './management.js?v=0.7.0';
+import {professions,professionById,professionXP,professionProgress,professionPercent,mainProfession,missionProfession,missionCareerXP} from './professions.js?v=0.7.0';
+import {TIERS,boardMissions,missionById,missionTeamLimit,specialAvailable,missionSources,permanentMissions,scoutMissionId,siteDiscovered} from './mission-generator.js?v=0.7.0';
+import {chronicleCategories} from './objective-catalog.js?v=0.7.0';
+import {chronicleMetrics} from './chronicle.js?v=0.7.0';
+import {localities,microEvents,localityById,eventById,regionSites} from './exploration-data.js?v=0.7.0';
+import {currentSite,siteProgress,eventPayout,eventChallenge} from './exploration.js?v=0.7.0';
+import {ATTR,creatures,regions,missions,CONFIG,profiles,quests,upgrades,servantPowers} from './data.js?v=0.7.0';
+import {fresh,migrate,validate,stats,level,capacity,busy,available,nowFor,chance,regionOpen,act,uid,unitStats,partyLimit,missionSlots,conquered,questValue,upgradeCost,intent,missionStatus,combatReadyParty} from './engine.js?v=0.7.0';
+import {games,glyphs,dayKey,adjacentTraps,pipeGlyphs,neighbors,guardConflict} from './minigames.js?v=0.7.0';
 import {anatomyDefaults,renderAnatomy} from '../oficina/anatomia.js';
-import {load,save,loadProfile,loadLegacy,loadEndpoint,setEndpoint,setActive} from './storage.js?v=0.6.1';
-import {api,startLogin,finishLogin,validEndpoint,fillEndpoints} from './sync.js?v=0.6.1';
-import {rewardSummary} from './rewards.js?v=0.6.1';
-import {rankCandidates,partyCost,eligibleParty,weakestParty,servantPower} from './party.js?v=0.6.1';
-import {domainPaths,domainState,domainCost,tributeYield,domainDeveloped,DOMAIN_MAX} from './domains.js?v=0.6.1';
-import {collectionStates,collectionLabels,speciesState,collectionStats,habitatOf,servantProgress} from './collection.js?v=0.6.1';
-import {gridLayout} from './layout.js?v=0.6.1';
-import {syncProfile,syncPresentation,cloudDirty} from './cloud-save.js?v=0.6.1';
-import {programs,trainingSlots,trainingFor,trainingXP} from './training.js?v=0.6.1';
-import {avatarStats,vitals,healthy,healCost,bond,resourceDefs,gear,gearSlots,itemById,actorFor} from './balance.js?v=0.6.1';
-import {rituals,ritualQuote} from './rituals.js?v=0.6.1';
-import {settlement,assignment,guardLimit,stockLimit,defenseStrength,raidStrength,defenseCost,productionRate,siteResource,assaultChance,territoryDue} from './territory.js?v=0.6.1';
+import {load,save,loadProfile,loadLegacy,loadEndpoint,setEndpoint,setActive} from './storage.js?v=0.7.0';
+import {api,startLogin,finishLogin,validEndpoint,fillEndpoints} from './sync.js?v=0.7.0';
+import {rewardSummary} from './rewards.js?v=0.7.0';
+import {rankCandidates,partyCost,eligibleParty,weakestParty,servantPower} from './party.js?v=0.7.0';
+import {domainPaths,domainState,domainCost,tributeYield,domainDeveloped,DOMAIN_MAX} from './domains.js?v=0.7.0';
+import {collectionStates,collectionLabels,speciesState,collectionStats,habitatOf,servantProgress} from './collection.js?v=0.7.0';
+import {gridLayout} from './layout.js?v=0.7.0';
+import {syncProfile,syncPresentation,cloudDirty} from './cloud-save.js?v=0.7.0';
+import {programs,trainingSlots,trainingFor,trainingXP} from './training.js?v=0.7.0';
+import {avatarStats,vitals,healthy,healCost,bond,resourceDefs,gear,gearSlots,itemById,actorFor} from './balance.js?v=0.7.0';
+import {rituals,ritualQuote} from './rituals.js?v=0.7.0';
+import {settlement,assignment,guardLimit,stockLimit,defenseStrength,raidStrength,defenseCost,productionRate,siteResource,assaultChance,territoryDue} from './territory.js?v=0.7.0';
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const C=id=>creatures.find(c=>c.id===id),M=id=>missionById(state(),id),R=id=>regions.find(r=>r.id===id);
 const tabs=[['world','🗺','Mundo'],['army','☠','Servos'],['missions','📜','Missões'],['games','✦','Rituais'],['base','🏰','Cripta'],['log','📖','Crônica']];
 let record,tab='world',selected=new Set(),missionId='',locked=false,noticeTimer,syncError='',offlineReady=false,endpoint='',authError='';
-let careerFilter='all',bulk=null;
+let careerFilter='all',bulk=null,industrySite='',industryDialog=null;
 let worldMode='encounters',armyMode='units',logMode='quests',baseMode='hub',missionRegion='all',missionKind='all',missionTier='all',missionSource='all',missionSite='',missionReturn='board',armySearch='',missionMode='board',choice=null;
 let settlementId='',assaultTeam=new Set(),settlementFilter='all';
 let ritualId='',ritualTarget='',ritualDonor='',ritualAttr='FOR';
@@ -58,7 +59,7 @@ const screenKey=s=>JSON.stringify([tab,
  tab==='world'?[worldMode,domainId,settlementId,s.region,s.battle?'battle':s.arcade.active?.field&&s.arcade.active.status==='playing'?'challenge-'+s.arcade.active.field.stage:'field']:
  tab==='army'?[armyMode,armyFilter,armySearch,careerFilter]:
  tab==='missions'?[missionMode,missionMode==='detail'?missionId:missionRegion,missionTier,missionSource,missionSite]:
- tab==='base'?baseMode:tab==='log'?[logMode,fieldRegion,questCategory,questStatus,questSearch]:tab==='games'?ritualId:'']);
+ tab==='base'?[baseMode,industrySite]:tab==='log'?[logMode,fieldRegion,questCategory,questStatus,questSearch]:tab==='games'?ritualId:'']);
 const subnav=(action,choices,current)=>'<div class="subnav">'+choices.map(([id,label])=>button(label,action,id,id===current?'primary':'')).join('')+'</div>';
 const empty=t=>'<div class="empty">'+esc(t)+'</div>';
 const attrLabels={FOR:'Força',DES:'Destreza',CON:'Constituição',INT:'Inteligência',SAB:'Sabedoria',CAR:'Carisma'};
@@ -107,7 +108,7 @@ function settlementView(s,nav){
  const roster=(ids,role)=>ids.map(id=>'<div class="territory-member">'+unitArt(s,id,'active-sprite')+'<div><strong>'+esc(displayName(s,id))+'</strong>'+careerMini(unitFor(s,id),role==='guard'?'guard':'producer')+vitalStrip(s,id)+'</div>'+actorAction('Retirar','settlementRelease',site.id,id)+'</div>').join('');
  const guards='<section class="tile"><div class="row between"><h3>🏰 Guarnição</h3><small>'+d.guards.length+'/'+guardLimit(d)+' vagas</small></div><div class="row between"><strong>Defesa '+defenseStrength(s,d)+'</strong><small>Próximo ataque: força '+raidStrength(site.id)+'</small></div>'+bar(defenseStrength(s,d),raidStrength(site.id))+'<small>Próxima incursão: <b data-settlement-timer="'+d.nextRaid+'">'+txtTime(d.nextRaid-now)+'</b></small><small>+2 XP Sentinela por hora saudável de guarda</small>'+(d.lastRaid?'<div class="raid-result '+(d.lastRaid.won?'won':'lost')+'">'+(d.lastRaid.won?'✓ Incursão repelida.':'⚠ Incursão saqueou o cofre.')+' · '+d.lastRaid.defense+'/'+d.lastRaid.strength+(d.lastRaid.won?'':resourceStrip(d.lastRaid.lost))+'</div>':'')+roster(d.guards,'guard')+'<div class="bulk-actions">'+button('+ Lotar defensor','guardPick',site.id,'',d.guards.length>=guardLimit(d))+button('Lotar em grupo','bulkGuard',site.id,'primary',d.guards.length>=guardLimit(d))+button('Retirar todos','bulkReleaseGuard',site.id,'',!d.guards.length)+'</div>'+'<small>Fortificação '+d.defense+'/10 · +2 vagas por nível</small>'+resourceStrip(cost,true)+button('Melhorar fortificação','settlementUpgrade',site.id,'',d.defense>=10||s.gold<cost.gold||s.resources.wood<cost.wood||s.resources.stone<cost.stone)+'</section>';
  const workers='<section class="tile"><div class="row between"><h3>⚒ Produção</h3><small>'+d.workers.length+' trabalhadores</small></div><small>'+resourceLabel(siteResource(site.id)).icon+' '+fmt(productionRate(s,site.id,d))+'/h · 🪙 '+fmt(productionRate(s,site.id,d)*2)+'/h · +3 XP Artífice por hora produtiva</small>'+roster(d.workers,'worker')+'<div class="bulk-actions">'+button('+ Lotar trabalhador','workerPick',site.id)+button('Lotar em grupo','bulkWorker',site.id,'primary')+button('Retirar todos','bulkReleaseWorker',site.id,'',!d.workers.length)+'</div>'+'</section>';
- return head+title+'<div class="territory-layout">'+vault+guards+workers+'</div>';
+ return head+title+button('⚒ Oficina do assentamento','industryOpen',site.id,'primary')+'<div class="territory-layout">'+vault+guards+workers+'</div>';
 }
 function picker(hero=false,m=null){
  const s=state(),ids=hero?eligibleParty(s,[...selected],true,teamLimit(s,m)):s.combatParty,count=hero?teamLimit(s,m):partyLimit(s),cost=partyCost(s,ids),ready=hero?ids:combatReadyParty(s);
@@ -339,8 +340,8 @@ function openSpecies(s,id){
  detailDialog(c.name,'<div class="species-sheet"><div class="collection-art theme-'+(r?.palette||'osso')+'">'+sprite(id,'collection-sprite')+'<span class="collection-badge">'+collectionLabels[status]+'</span></div><div><p>'+esc(r?.name||'Carcaça')+'</p><strong>'+esc(profiles[c.profile].name)+' · Ameaça '+c.threat+'</strong><p>PV '+c.hp+' · ATQ '+c.attack+'</p><p>Derrotas registradas: '+(p.defeated[id]||0)+' · Reanimações: '+(p.raisedSpecies[id]||0)+'</p></div></div><p>'+esc(c.description)+'</p><div class="attrs">'+ATTR.map(k=>'<div><strong>'+k+' '+c.stats[k]+'</strong></div>').join('')+'</div><div class="power-panel"><small>Poder de servo</small><strong>'+esc(servantPowers[c.profile].name)+'</strong><p>'+esc(servantPowers[c.profile].effect)+'</p></div>'+(c.loreMoves?.length?'<details><summary>Movimentos do bestiário</summary>'+c.loreMoves.map(x=>'<p>'+esc(x)+'</p>').join('')+'</details>':'')+'<small>'+esc(c.source)+(c.dndND!=null?' · ND de referência '+esc(c.dndND):'')+'</small><div class="card-actions">'+button('Visitar habitat','visitHabitat',r?.id||'','',!r||!regionOpen(s,r.id)||busy(s,'hero'))+(m?button('Preparar caçada','openHunt',m.id,'primary',statusOf(s,m)!=='open'):'')+'</div>');
 }
 function openUnit(s,id){
- const u=unitFor(s,id);if(!u)return;const c=C(u.species),v=servantProgress(u),attrs=unitStats(u),role=profiles[c.profile],p=servantPowers[c.profile],mission=s.missions.find(m=>!m.claimed&&m.unitIds.includes(id)),activity=assignment(s,id)?(assignment(s,id).role==='guard'?'Guarnição':assignment(s,id).role==='worker'?'Produção':'Assalto')+' · '+localityById(assignment(s,id).site).name:trainingFor(s,id)?'Em treinamento':mission?'Expedição · '+M(mission.template)?.name:s.battle?.unitIds.includes(id)?'Em combate':s.arcade.active?.actor===id&&s.arcade.active.status==='playing'?'Em desafio de campo':'Disponível';
- detailDialog(displayName(s,id),'<div class="species-sheet"><div class="collection-art">'+sprite(c.id,'collection-sprite',true)+'<span class="collection-badge">Nv. '+v.level+'</span></div><div><strong>'+esc(role.name)+' · Vínculo '+Math.round(100*bond(s,u))+'%'+'</strong><p>'+esc(activity)+'</p><small>XP '+fmt(u.xp)+' / '+fmt(v.next)+'</small>'+bar(v.earned,v.needed)+'<small>'+fmt(v.next-u.xp)+' XP até o nível '+(v.level+1)+'</small></div></div><div class="attrs">'+ATTR.map(k=>'<div><small>'+attrLabels[k]+'</small><strong>'+attrs[k]+'</strong><small>Base '+c.stats[k]+'</small></div>').join('')+'</div><div class="power-panel"><small>Poder ativo · '+p.cost+' essência</small><strong>'+esc(p.name)+'</strong><p>'+esc(p.effect)+'</p></div><div class="card-actions">'+button(u.favorite?'★ Remover favorito':'☆ Marcar favorito','favorite',u.id,'primary')+button('Ver espécie','unitSpecies',c.id)+'</div>'+healPanel(s,id)+careerPanel(u)+equipmentPanel(s,id));
+ const u=unitFor(s,id);if(!u)return;const c=C(u.species),v=servantProgress(u),attrs=unitStats(u),role=profiles[c.profile],p=servantPowers[c.profile],mission=s.missions.find(m=>!m.claimed&&m.unitIds.includes(id)),activity=industryAssignment(s,id)?'Oficina · '+recipeById(industryAssignment(s,id).recipe).name:assignment(s,id)?(assignment(s,id).role==='guard'?'Guarnição':assignment(s,id).role==='worker'?'Produção':'Assalto')+' · '+localityById(assignment(s,id).site).name:trainingFor(s,id)?'Em treinamento':mission?'Expedição · '+M(mission.template)?.name:s.battle?.unitIds.includes(id)?'Em combate':s.arcade.active?.actor===id&&s.arcade.active.status==='playing'?'Em desafio de campo':'Disponível';
+ detailDialog(displayName(s,id),'<div class="species-sheet"><div class="collection-art">'+sprite(c.id,'collection-sprite',true)+'<span class="collection-badge">Nv. '+v.level+'</span></div><div><strong>'+esc(role.name)+' · Vínculo '+Math.round(100*bond(s,u))+'%'+'</strong><p>'+esc(activity)+'</p><small>XP '+fmt(u.xp)+' / '+fmt(v.next)+'</small>'+bar(v.earned,v.needed)+'<small>'+fmt(v.next-u.xp)+' XP até o nível '+(v.level+1)+'</small></div></div><div class="attrs">'+ATTR.map(k=>'<div><small>'+attrLabels[k]+'</small><strong>'+attrs[k]+'</strong><small>Base '+c.stats[k]+'</small></div>').join('')+'</div><div class="power-panel"><small>Poder ativo · '+p.cost+' essência</small><strong>'+esc(p.name)+'</strong><p>'+esc(p.effect)+'</p></div><div class="card-actions">'+button(u.favorite?'★ Remover favorito':'☆ Marcar favorito','favorite',u.id,'primary')+button('Ver espécie','unitSpecies',c.id)+'</div>'+healPanel(s,id)+careerPanel(u)+craftPanel(u)+equipmentPanel(s,id));
 }
 const activeMissions=s=>s.missions.filter(x=>!x.claimed);
 function missionExtra(m,compact=false){
@@ -425,9 +426,38 @@ function openRitualPick(s,role){
  document.body.append(dlg);dlg.addEventListener('close',()=>dlg.remove(),{once:true});renderSprites();dlg.showModal();
 }
 
+const refinedStrip=(values,all=false)=>'<div class="resource-strip refined-strip">'+industries.filter(f=>all||values[f.id]>0).map(f=>'<span title="'+esc(f.refined)+'">'+f.refinedIcon+' <b>'+fmt(values[f.id]||0)+'</b> '+esc(f.refined)+'</span>').join('')+'</div>';
+const craftPanel=u=>'<h3>Especialidades industriais</h3><div class="career-sheet">'+industries.map(f=>'<div class="tile career-progress"><strong>'+f.icon+' '+esc(f.name)+'</strong><small>Nv. '+craftRank(u,f.id)+' · '+fmt(craftXP(u,f.id))+' XP</small></div>').join('')+'</div>';
+function industryOrderCard(s,site,o,now){
+ const r=recipeById(o.recipe),ready=orderReady(o,now),done=o.claimed+ready;
+ return '<article class="tile industry-order" data-industry-site="'+esc(site)+'"><strong>'+r.icon+' '+esc(r.name)+' × '+o.count+'</strong><small>'+esc(localityById(site).name)+' · '+esc(displayName(s,o.actor))+' · '+(o.auto?'Recolha automática':'Recolha manual')+'</small><div class="row between"><span data-industry-progress>'+done+'/'+o.count+' produzidos · '+ready+' prontos</span><small data-industry-timer>'+txtTime(orderEnd(o)-now)+'</small></div>'+bar(done,o.count)+button('Recolher '+ready,'industryClaim',site,'primary',!ready)+'</article>';
+}
+function industryView(s,head){
+ const d=s.industry,now=nowFor(s,clock()),ready=industryReady(s,now),owned=localities.filter(x=>s.settlements[x.id]?.owned);
+ const header=head+'<section class="tile industry-stock"><h3>Depósito central</h3>'+resourceStrip(s.resources,true)+refinedStrip(d.refined,true)+'<small>O material recolhido dos assentamentos abastece a rede; produtos também chegam ao depósito central.</small></section>';
+ const allOrders='<div class="row between"><h3>Ordens industriais · '+Object.keys(d.orders).length+'</h3>'+button('Recolher todas ('+ready+')','industryCollectAll','','primary',!ready)+'</div><div class="industry-grid">'+(Object.entries(d.orders).map(([id,o])=>industryOrderCard(s,id,o,now)).join('')||empty('Nenhuma ordem em curso.'))+'</div>';
+ const site=owned.find(x=>x.id===industrySite);
+ if(!site)return header+allOrders+'<h3>Oficinas territoriais · '+Object.keys(d.workshops).length+'/'+owned.length+'</h3><div class="industry-grid">'+(owned.map(x=>{const f=industryById(siteResource(x.id));return '<button class="tile industry-site" data-action="industryOpen" data-id="'+esc(x.id)+'"><span class="region-icon">'+f.icon+'</span><span><strong>'+esc(x.name)+'</strong><small>'+esc(f.name)+' · '+(d.orders[x.id]?'Produzindo':d.workshops[x.id]?'Disponível':'Construir')+'</small></span><span>›</span></button>';}).join('')||empty('Conquiste um assentamento para instalar sua primeira oficina.'))+'</div>';
+ const f=industryById(siteResource(site.id)),o=d.orders[site.id],built=d.workshops[site.id],canBuild=s.gold>=workshopCost.gold&&s.resources.wood>=workshopCost.wood&&s.resources.stone>=workshopCost.stone;
+ return header+'<div class="row between"><div><h3>'+f.icon+' '+esc(f.name)+'</h3><small>'+esc(site.name)+'</small></div>'+button('Todas as oficinas','industryBack')+'</div>'+(!built?'<section class="tile"><h3>Instalar oficina</h3>'+resourceStrip(workshopCost,true)+button('Construir','industryBuild',site.id,'primary',!canBuild)+'</section>':(o?industryOrderCard(s,site.id,o,now):'<small>Oficina disponível · um artífice por ordem</small>')+'<div class="industry-grid">'+recipes.filter(r=>r.family===f.id).map(r=>{const open=recipeAvailable(s,site.id,r,regionOpen),max=recipeBudget(s,r);return '<article class="tile industry-recipe"><strong>'+r.icon+' '+esc(r.name)+'</strong><small>'+(r.kind==='refined'?'Refinamento':'Equipamento · Patamar '+(r.tier+1))+' · '+r.minutes+' min base/un.</small>'+resourceStrip({gold:r.gold,...r.raw},true)+refinedStrip(r.refined)+(r.kind==='gear'?'<small>'+gearBonus(itemById(r.output))+'</small>':'')+button(open?'Preparar ordem':'Plano bloqueado','industryPrepare',r.id,'primary',!open||!max||!!o||!available(s).length)+'</article>';}).join('')+'</div>');
+}
+function openIndustryDialog(recipe){
+ const r=recipeById(recipe),s=state(),site=industrySite;if(!recipeAvailable(s,site,r,regionOpen)||s.industry.orders[site])return;
+ const dlg=document.createElement('dialog');dlg.className='creature-dialog bulk-dialog industry-dialog';document.body.append(dlg);
+ const candidates=artisanCandidates(s,site,r,id=>busy(s,id));industryDialog={dlg,site,recipe,count:1,actor:candidates[0]?.id||'',auto:false};
+ dlg.addEventListener('close',()=>{if(industryDialog?.dlg===dlg)industryDialog=null;dlg.remove();},{once:true});
+ renderIndustryDialog();dlg.showModal();
+}
+function renderIndustryDialog(){
+ const b=industryDialog;if(!b)return;const s=state(),r=recipeById(b.recipe),max=recipeBudget(s,r),candidates=artisanCandidates(s,b.site,r,id=>busy(s,id)),row=candidates.find(c=>c.id===b.actor),p=b.dlg.querySelector('.bulk-roster')?.scrollTop||0;
+ b.count=Math.max(1,Math.min(b.count,max));const q=b.count;
+ b.dlg.innerHTML='<div class="choice-head"><h2>'+r.icon+' '+esc(r.name)+'</h2>'+button('Cancelar','closeInspect')+'</div><small>'+esc(localityById(b.site).name)+' · até '+max+' unidades com os insumos atuais</small><div class="bulk-actions">'+[1,5,10,25,max].filter((n,i,a)=>n>0&&n<=max&&a.indexOf(n)===i).map(n=>button(n===max?'Máx. '+n:String(n),'industryCount',String(n),q===n?'primary':'')).join('')+'</div><div class="bulk-actions">'+button('Recolha manual','industryAuto','manual',!b.auto?'primary':'')+button('Recolha automática','industryAuto','auto',b.auto?'primary':'')+'</div><div class="bulk-metrics"><span><b>'+q+'</b> unidades</span><span><b>'+txtTime((row?.ms||0)*q)+'</b> duração total</span></div><small>Todos os insumos são reservados agora; nenhuma cobrança extra automática.</small>'+resourceStrip({gold:r.gold*q,...Object.fromEntries(Object.entries(r.raw).map(([k,n])=>[k,n*q]))},true)+refinedStrip(Object.fromEntries(Object.entries(r.refined).map(([k,n])=>[k,n*q])))+'<div class="bulk-roster">'+(candidates.map(c=>'<button class="bulk-row '+(b.actor===c.id?'primary':'')+'" data-action="industryActor" data-id="'+esc(c.id)+'"><span><strong>'+(b.actor===c.id?'✓ ':'')+esc(displayName(s,c.id))+'</strong><small>Especialidade Nv. '+c.rank+(c.reserved?' · Equipe fixa':'')+'</small></span><b>'+txtTime(c.ms)+'/un.</b></button>').join('')||empty('Nenhum artífice livre.'))+'</div><div class="bulk-footer">'+button('Confirmar · 🪙 '+fmt(r.gold*q),'industryConfirm','','primary',!row||max<1)+'</div>';
+ b.dlg.querySelector('.bulk-roster').scrollTop=p;
+}
 function base(s){
- const nav=subnav('baseMode',[['hub','Cripta'],['train','Treino'],['market','Mercado'],['build','Obras'],['arsenal','Arsenal']],baseMode);
+ const nav=subnav('baseMode',[['hub','Cripta'],['train','Treino'],['market','Mercado'],['build','Obras'],['arsenal','Arsenal'],['industry','Oficinas']],baseMode);
  const head='<div class="section-head"><div><h2>Cripta do Necromante</h2><small>'+available(s).length+' servos livres · '+s.corpses.length+' cadáveres · '+s.training.length+'/'+trainingSlots(s)+' treinos</small></div></div>'+nav;
+ if(baseMode==='industry')return industryView(s,head);
  if(baseMode==='hub'){
   const ready=regions.filter(r=>conquered(s,r.id)&&s.tribute[r.id]!==dayKey(nowFor(s,clock()))).length;
   const stations=[
@@ -438,7 +468,7 @@ function base(s){
    ['library','📚','Arquivo de grimórios',Object.keys(servantPowers).length+' escolas de poder','Consultar','baseMode'],
    ['watch','🏰','Torre de Vigília',Object.values(s.settlements).filter(d=>d.owned).length+' assentamentos','Administrar','cryptTerritory'],
    ['build','⚒','Forja e construções',Object.values(s.upgrades).reduce((sum,v)=>sum+v,0)+' níveis construídos','Aprimorar','baseMode'],
-   ['army','☠','Legião',s.units.length+' servos','Ver servos','cryptArmy'],['hero','♥','Enfermaria',vitals(s,'hero').hp+'/'+vitals(s,'hero').hpMax+' PV · cura coletiva','Recuperar','bulkHeal'],['arsenal','⚔','Arsenal','Equipar necromante e servos','Forjar','baseMode']
+   ['army','☠','Legião',s.units.length+' servos','Ver servos','cryptArmy'],['hero','♥','Enfermaria',vitals(s,'hero').hp+'/'+vitals(s,'hero').hpMax+' PV · cura coletiva','Recuperar','bulkHeal'],['arsenal','⚔','Arsenal','Equipar necromante e servos','Forjar','baseMode'],['industry','⚒','Oficinas',Object.keys(s.industry.workshops).length+' oficinas · '+Object.keys(s.industry.orders).length+' ordens','Produzir','baseMode']
   ];
   return head+'<div class="crypt-grid">'+stations.map(([id,icon,title,detail,verb,action])=>'<button class="crypt-station" data-action="'+action+'" data-id="'+id+'"><span class="station-icon">'+icon+'</span><span><strong>'+esc(title)+'</strong><small>'+esc(detail)+'</small><span class="station-link">'+esc(verb)+' ›</span></span></button>').join('')+'</div>';
  }
@@ -541,6 +571,7 @@ async function run(a){
  if(['mission','travel'].includes(a.type)){selected.clear();}if(a.type==='mission'){missionMode='active';notice('Expedição enviada.');}
  if(a.type==='settlementAttack'){assaultTeam.clear();notice('Assalto enviado.');}if(a.type==='buyGear')notice('Equipamento guardado no inventário.');
  if(a.type==='setCombatParty')notice('Equipe de combate salva localmente.');
+ if(a.type==='industryStart')notice('Ordem industrial iniciada.');
  if(a.type==='trainStart'){trainingActor='';notice('Treinamento iniciado.');}
  if(a.type==='gamePlay'||a.type==='gameAbandon'||a.type==='exploreChoice')worldMode='encounters';
  if(a.type==='travel'){worldMode='encounters';domainId='';domainPath='';settlementId='';}
@@ -596,6 +627,11 @@ document.addEventListener('click',async e=>{
  }
  if(a==='bulkConfirm'&&bulk){const action=bulk.action;bulk.dlg.close();locked=true;let result;try{result=await run(action);}finally{locked=false;render();}showReward(result);return;}
  if(a==='closeInspect'){b.closest('dialog')?.close();return;}
+ if(a==='industryOpen'){tab='base';baseMode='industry';industrySite=id;render();return;}
+ if(a==='industryBack'){industrySite='';render();return;}
+ if(a==='industryPrepare'){openIndustryDialog(id);return;}
+ if(industryDialog&&['industryCount','industryActor','industryAuto'].includes(a)){if(a==='industryCount')industryDialog.count=Number(id);if(a==='industryActor')industryDialog.actor=id;if(a==='industryAuto')industryDialog.auto=id==='auto';renderIndustryDialog();return;}
+ if(a==='industryConfirm'&&industryDialog){const b=industryDialog,action={type:'industryStart',id:b.site,recipe:b.recipe,actor:b.actor,count:b.count,auto:b.auto};b.dlg.close();locked=true;let result;try{result=await run(action);}finally{locked=false;render();}showReward(result);return;}
  if(a==='worldMode'){worldMode=id;domainId='';domainPath='';settlementId='';settlementFilter='all';assaultTeam.clear();render();return;}
  if(a==='settlementFilter'){if(['all','owned','assaults'].includes(id)){settlementFilter=id;settlementId='';render();}return;}
  if(a==='heroDetail'){openHero(state());return;}
@@ -632,7 +668,7 @@ document.addEventListener('click',async e=>{
  
  if(a==='careerFilter'){careerFilter=id;render();return;}
  if(a==='armyMode'){careerFilter='all';armyMode=id;armyFilter='all';armySearch='';render();return;}
- if(a==='baseMode'){baseMode=id;render();return;}
+ if(a==='baseMode'){if(id==='industry')industrySite='';baseMode=id;render();return;}
  if(a==='cryptCorpses'||a==='cryptArmy'){tab='army';armyMode=a==='cryptCorpses'?'corpses':'units';armyFilter='all';armySearch='';render();return;}
  if(a==='cryptMissions'){tab='missions';missionMode='active';selected.clear();render();return;}
  if(a==='trainProgram'){trainingProgram=id;render();return;}
@@ -686,7 +722,7 @@ document.addEventListener('click',async e=>{
  if(a==='restore'){if(confirm('Substituir o save local pelo da nuvem? Exporte um backup antes.'))await synchronize(true,true);return;}
  if(a==='export'){const blob=new Blob([JSON.stringify(state(),null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download='mestre-da-carcaca-save.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);return;}
  if(a==='import'){$('#importFile').click();return;}
- const map={claimBatch:{type:'claimBatch'},settlementCollectAll:{type:'settlementCollectAll'},guardianBattle:{type:'startBattle',id},buyGear:{type:'buyGear',id},settlementAttack:{type:'settlementAttack',id,ids:[...assaultTeam]},settlementClaim:{type:'settlementClaim',id},settlementRelease:{type:'settlementRelease',id,actor:b.dataset.actor},settlementUpgrade:{type:'settlementUpgrade',id},settlementCollect:{type:'settlementCollect',id},trainStart:{type:'trainStart',program:id,id:trainingActor},trainClaim:{type:'trainClaim',id},favorite:{type:'favorite',id},developDomain:{type:'developDomain',id,path:b.dataset.path},travel:{type:'travel',id},visitSite:{type:'visitSite',id},explore:{type:'explore',id},exploreLeave:{type:'exploreLeave',id},exploreChoice:{type:'exploreChoice',id,encounter:state().exploration.active?.id},battle:{type:'startBattle',id,encounter:state().exploration.active?.id},strike:{type:'strike',move:id},servoStrike:{type:'strike',move:'servo',unitId:id},retreat:{type:'retreat'},raise:{type:'raise',id},buy:{type:'buyDiamond'},mission:{type:'mission',id,ids:[...selected]},claim:{type:'claim',id},quest:{type:'quest',id},questBatch:a==='questBatch'?{type:'questBatch',ids:visibleQuests(questRows(state())).filter(x=>x.ready).map(x=>x.q.id)}:null,tribute:{type:'tribute',id},upgrade:{type:'upgrade',id},gamePlay:{type:'gamePlay',id,input:{action:b.dataset.move,index:Number(b.dataset.index)}},gameAbandon:{type:'gameAbandon'}};
+ const map={industryBuild:{type:'industryBuild',id},industryClaim:{type:'industryClaim',id},industryCollectAll:{type:'industryCollectAll'},claimBatch:{type:'claimBatch'},settlementCollectAll:{type:'settlementCollectAll'},guardianBattle:{type:'startBattle',id},buyGear:{type:'buyGear',id},settlementAttack:{type:'settlementAttack',id,ids:[...assaultTeam]},settlementClaim:{type:'settlementClaim',id},settlementRelease:{type:'settlementRelease',id,actor:b.dataset.actor},settlementUpgrade:{type:'settlementUpgrade',id},settlementCollect:{type:'settlementCollect',id},trainStart:{type:'trainStart',program:id,id:trainingActor},trainClaim:{type:'trainClaim',id},favorite:{type:'favorite',id},developDomain:{type:'developDomain',id,path:b.dataset.path},travel:{type:'travel',id},visitSite:{type:'visitSite',id},explore:{type:'explore',id},exploreLeave:{type:'exploreLeave',id},exploreChoice:{type:'exploreChoice',id,encounter:state().exploration.active?.id},battle:{type:'startBattle',id,encounter:state().exploration.active?.id},strike:{type:'strike',move:id},servoStrike:{type:'strike',move:'servo',unitId:id},retreat:{type:'retreat'},raise:{type:'raise',id},buy:{type:'buyDiamond'},mission:{type:'mission',id,ids:[...selected]},claim:{type:'claim',id},quest:{type:'quest',id},questBatch:a==='questBatch'?{type:'questBatch',ids:visibleQuests(questRows(state())).filter(x=>x.ready).map(x=>x.q.id)}:null,tribute:{type:'tribute',id},upgrade:{type:'upgrade',id},gamePlay:{type:'gamePlay',id,input:{action:b.dataset.move,index:Number(b.dataset.index)}},gameAbandon:{type:'gameAbandon'}};
  if(map[a]){locked=true;let result;try{result=await run(map[a]);}finally{locked=false;render();}showReward(result);}
 });
 let armySearchTimer,questSearchTimer;
@@ -739,8 +775,10 @@ window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setT
 window.addEventListener('online',()=>{render();if(record&&!isLocal())synchronize(true);});window.addEventListener('offline',render);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!locked){render();if(record&&!isLocal())synchronize(false,false,!cloudDirty(record)&&Date.now()-(record.lastAttempt||0)>30000);}});
 setInterval(()=>{if(!record||locked)return;
  const now=nowFor(state(),clock());
+ for(const el of document.querySelectorAll('[data-industry-site]')){const o=state().industry.orders[el.dataset.industrySite];if(!o)continue;const ready=orderReady(o,now);el.querySelector('[data-industry-timer]').textContent=txtTime(orderEnd(o)-now);el.querySelector('[data-industry-progress]').textContent=(o.claimed+ready)+'/'+o.count+' produzidos · '+ready+' prontos';const b=el.querySelector('[data-action="industryClaim"]');b.disabled=!ready;b.textContent='Recolher '+ready;el.querySelector('.bar i').style.width=100*(o.claimed+ready)/o.count+'%';}
+ const allIndustry=document.querySelector('[data-action="industryCollectAll"]');if(allIndustry){const n=industryReady(state(),now);allIndustry.disabled=!n;allIndustry.textContent='Recolher todas ('+n+')';}
  for(const el of document.querySelectorAll('[data-settlement-timer]')){const t=+el.dataset.settlementTimer;el.textContent=txtTime(t-now);if(t<=now){const b=el.closest('.tile')?.querySelector('[data-action="settlementClaim"]');if(b)b.disabled=false;}}
- if(!document.querySelector('dialog[open]')&&territoryDue(state(),now)){
+ if(!document.querySelector('dialog[open]')&&(territoryDue(state(),now)||industryDue(state(),now))){
   locked=true;run({type:'worldTick'}).finally(()=>{locked=false;render();});return;
  }if(tab==='base'&&baseMode==='train'){document.querySelectorAll('[data-training-timer]').forEach(el=>{const remaining=+el.dataset.trainingTimer-nowFor(state(),clock());el.textContent=txtTime(remaining);if(remaining<=0){const b=el.closest('.training-order')?.querySelector('[data-action="trainClaim"]');if(b)b.disabled=false;const label=el.parentElement.querySelector('[data-training-status]');if(label)label.textContent='Treino concluído';}});}if(tab==='missions'){const n=readyMissions(state(),now).length,all=document.querySelector('[data-action="claimBatch"]');if(all){all.disabled=!n;all.textContent='📜 Recolher todas ('+n+')';}document.querySelectorAll('[data-timer]').forEach(el=>{let remaining=+el.dataset.timer-nowFor(state(),clock());el.textContent=txtTime(remaining);if(remaining<=0){const b=el.parentElement.querySelector('[data-action="claim"]');if(b){b.disabled=false;const label=el.parentElement.querySelector('small');if(label)label.textContent='Recompensa disponível';}}});}if(!isLocal()&&navigator.onLine&&Date.now()-record.lastSync>=CONFIG.syncMinutes*60000&&Date.now()-(record.lastAttempt||0)>60000){record.lastAttempt=Date.now();synchronize();}},1000);
 init();

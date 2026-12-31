@@ -1,7 +1,7 @@
 // Quotes and selection helpers shared by the UI and the transactional engine.
-import {actorFor,actorPower,vitals,healthy,healCost,resourceDefs} from './balance.js?v=0.6.1';
-import {assignment,guardLimit,productionRate,defenseStrength,raidStrength,siteResource,stockLimit,workerAttributes} from './territory.js?v=0.6.1';
-import {professionMultiplier} from './professions.js?v=0.6.1';
+import {actorFor,actorPower,vitals,healthy,healCost,resourceDefs} from './balance.js?v=0.7.0';
+import {assignment,guardLimit,productionRate,defenseStrength,raidStrength,siteResource,stockLimit,workerAttributes} from './territory.js?v=0.7.0';
+import {professionMultiplier} from './professions.js?v=0.7.0';
 export const readyMissions=(s,now)=>s.missions.filter(m=>!m.claimed&&m.end<=now).sort((a,b)=>a.end-b.end||a.id.localeCompare(b.id));
 export const canTreat=(s,id,busy)=>!!actorFor(s,id)&&(!busy(id)||['worker','guard'].includes(assignment(s,id)?.role));
 export function healingPlan(s,what,busy,affordable=false){

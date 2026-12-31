@@ -1,8 +1,9 @@
-import {mergeProfessions} from './professions.js?v=0.6.1';
+import {mergeCraftXP} from './industry.js?v=0.7.0';
+import {mergeProfessions} from './professions.js?v=0.7.0';
 // Alquimia permanente. A previsão e a execução compartilham exatamente os mesmos custos.
-import {ATTR,creatures} from './data.js?v=0.6.1';
-import {actorFor,vitals,setVitals,wear} from './balance.js?v=0.6.1';
-import {servantLevel,servantProgress} from './collection.js?v=0.6.1';
+import {ATTR,creatures} from './data.js?v=0.7.0';
+import {actorFor,vitals,setVitals,wear} from './balance.js?v=0.7.0';
+import {servantLevel,servantProgress} from './collection.js?v=0.7.0';
 export const rituals=[
  {id:'fusion',icon:'☍',name:'Fusão',desc:'Dois servos da mesma espécie tornam-se um. Seus níveis são somados.',target:'unit'},
  {id:'sacrifice',icon:'⚰',name:'Sacrifício',desc:'Desfaça um cadáver em matéria óssea, consumindo essência.',target:'corpse'},
@@ -67,7 +68,7 @@ export function applyRitual(s,a,busy){
   const hpFraction=Math.min(v.hp/v.hpMax,d.hp/d.hpMax),essFraction=Math.min(v.essence/v.essenceMax,d.essence/d.essenceMax);
   for(const item of Object.values(donor.equipment||{}))s.inventory[item]=(s.inventory[item]||0)+1;
   u.xp=q.xp;u.alchemy=Object.fromEntries(ATTR.map(k=>[k,Math.max(u.alchemy?.[k]||0,donor.alchemy?.[k]||0)]).filter(([,n])=>n>0));
-  mergeProfessions(u,donor);s.units=s.units.filter(x=>x.id!==a.donor);s.combatParty=s.combatParty.filter(id=>id!==a.donor);
+  mergeProfessions(u,donor);mergeCraftXP(u,donor);s.units=s.units.filter(x=>x.id!==a.donor);s.combatParty=s.combatParty.filter(id=>id!==a.donor);
   const next=vitals(s,u.id);setVitals(s,u.id,Math.max(1,Math.floor(next.hpMax*hpFraction)),Math.floor(next.essenceMax*essFraction));
  }
  if(a.ritual==='boil'){const before=vitals(s,u.id);u.alchemy??={};u.alchemy[a.attr]=(u.alchemy[a.attr]||0)+1;setVitals(s,u.id,before.hp,before.essence);}

@@ -1,9 +1,9 @@
-import {professionMultiplier,awardProfession} from './professions.js?v=0.6.1';
-import {bumpChronicle} from './chronicle.js?v=0.6.1';
+import {professionMultiplier,awardProfession} from './professions.js?v=0.7.0';
+import {bumpChronicle} from './chronicle.js?v=0.7.0';
 // Assentamentos, produção, assaltos e incursões defensivas. Simulação discreta e idempotente.
-import {localities,localityById} from './exploration-data.js?v=0.6.1';
-import {regions} from './data.js?v=0.6.1';
-import {resourceDefs,actorFor,actorPower,combatOrderPower,oddsCurve,healthy,wear,cap} from './balance.js?v=0.6.1';
+import {localities,localityById} from './exploration-data.js?v=0.7.0';
+import {regions} from './data.js?v=0.7.0';
+import {resourceDefs,actorFor,actorPower,combatOrderPower,oddsCurve,healthy,wear,cap} from './balance.js?v=0.7.0';
 const H=3600000,raidInterval=12*H;
 const keys=['gold',...resourceDefs.map(r=>r.id)];
 const nat=n=>Number.isSafeInteger(n)&&n>=0;
