@@ -11,12 +11,12 @@ import {rewardSummary} from '../src/rewards.js';
 const t=1798500000000,zero=()=>0;
 const obj=(metric,target)=>quests.find(q=>q.metric===metric&&q.target===target);
 const val=(s,metric)=>chronicleMetrics(s)[metric];
-test('759 unique objectives, twelve categories, 20 regions, real metrics and bounded rewards',()=>{
- assert.equal(quests.length,759);assert.equal(new Set(quests.map(q=>q.id)).size,759);assert.equal(new Set(quests.map(q=>q.metric+'|'+q.target)).size,759);
+test('769 unique objectives, twelve categories, 20 regions, real metrics and bounded rewards',()=>{
+ assert.equal(quests.length,769);assert.equal(new Set(quests.map(q=>q.id)).size,769);assert.equal(new Set(quests.map(q=>q.metric+'|'+q.target)).size,769);
  const m=chronicleMetrics(fresh(t)),categories=new Set(chronicleCategories.map(c=>c.id));
  assert.ok(quests.every(q=>categories.has(q.category)&&Object.hasOwn(m,q.metric)&&q.target>0&&Number.isInteger(q.target)));
  for(const r of regions)assert.ok(quests.filter(q=>q.region===r.id).length>=7);
- const added=quests.filter(q=>q.id.startsWith('chronicle:'));assert.equal(added.length,731);
+ const added=quests.filter(q=>q.id.startsWith('chronicle:'));assert.equal(added.length,741);
  assert.ok(added.reduce((n,q)=>n+q.diamonds,0)<=35);assert.ok(added.every(q=>q.gold<=150&&q.bones<=10));
  assert.equal(quests.filter(q=>questValue(fresh(t),q)>=q.target).length,0);
 });

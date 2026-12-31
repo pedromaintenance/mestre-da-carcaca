@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {fresh,migrate,validate,act,chance,partyLimit,missionStatus} from '../src/engine.js';
 import {creatures,regions} from '../src/data.js';
 import {localities} from '../src/exploration-data.js';
-import {TIERS,boardMissions,missionById,missionSources,missionTeamLimit,specialAvailable,referencePower} from '../src/mission-generator.js?v=0.8.2';
+import {TIERS,boardMissions,missionById,missionSources,missionTeamLimit,specialAvailable,referencePower} from '../src/mission-generator.js?v=0.8.3';
 import {servantStats,oddsCurve} from '../src/balance.js';
 import {weakestParty} from '../src/party.js';
 import {rewardSummary} from '../src/rewards.js';

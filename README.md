@@ -1,4 +1,4 @@
-# Mestre da Carcaça v0.8.2
+# Mestre da Carcaça v0.8.3
 RPG incremental de necromancia offline-first. O frontend público roda no GitHub Pages via Actions; os saves em nuvem são restritos a Pedro e Cacau.
 ## Instalação
 Leia [o guia atualizado](docs/INSTALACAO.md). Testes: `npm test` (Node 22).
@@ -94,3 +94,11 @@ Cripta > Oficinas: instale oficinas em assentamentos conquistados. Cinco especia
 - Observe em Mundo > Assentamentos: indicadores, histórico, fichas de moradores, relações, moradias e exportação de população JSON. Âncoras espaciais não têm coordenadas; a importação no RPG Map Maker ainda não existe.
 - Referência de ambientação: Monstros Carcaça, Atlas XLII e XLIV; população, vulnerabilidades, economia e relações simuladas são adaptações lúdicas, não fatos do cânone.
 - Sem alteração no backend; cap de 72h por reabertura, último histórico local limitado a oito ocorrências, orçamento de decisões atuais somente. Saves antigos mantêm contadores, sem inventar memórias anteriores.
+
+## v0.8.3 — Vozes da Carcaça
+- Personalidades, preferências, valores, ambições e posturas espirituais procedurais para cada habitante. Os encontros novos levam em conta afinidade e temperamento; memórias anteriores preservam a regra original.
+- Cinco organizações locais procedurais (ofícios, amparo, trocas, vigília, histórias), com membros, influência, tensões bilaterais e reputação do necromante. Não são facções ou cultos canônicos.
+- Nas fichas de moradores, converse sobre temas: até três conversas por dia UTC por local, uma por pessoa; tema preferido concede +3 e outros +1, limitados a 100. Nenhuma recompensa monetária por conversa. Até 24 contatos lembrados por local.
+- Pedidos comunitários gerados pelas ocorrências de locais reconhecidos/visitados/conquistados. Até um pedido pendente por local, intervalo mínimo de 24h entre gerações, validade 48h para aceitar; expedição aceita não expira. Equipe, tempo, dificuldade e recompensas usam o sistema existente; sucesso/resultado parcial/fracasso alteram a reputação e bem-estar, e recuperação de abastecimento gera provisões somente civis.
+- Missões > Comunidades; Mundo > Assentamentos > Facções e reputação. Dez objetivos adicionais por atendimento bem-sucedido e diversidade de comunidades (769 no total). Exportação de população inclui personalidade, sem expor dados da conta.
+- Referência: Atlas e [Cultura popular, festas e sátira — ciclo LXX](https://github.com/pedromaintenance/monstros-carcaca/blob/main/docs/CULTURA_POPULAR_FESTAS_SATIRA_CICLO70.md), tratado como proposta autoral, não declaração de cânone.

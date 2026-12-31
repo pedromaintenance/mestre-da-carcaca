@@ -1,9 +1,9 @@
-import {mergeCraftXP} from './industry.js?v=0.8.2';
-import {mergeProfessions} from './professions.js?v=0.8.2';
+import {mergeCraftXP} from './industry.js?v=0.8.3';
+import {mergeProfessions} from './professions.js?v=0.8.3';
 // Alquimia permanente. A previsão e a execução compartilham exatamente os mesmos custos.
-import {ATTR,creatures} from './data.js?v=0.8.2';
-import {actorFor,vitals,setVitals,wear} from './balance.js?v=0.8.2';
-import {servantLevel,servantProgress} from './collection.js?v=0.8.2';
+import {ATTR,creatures} from './data.js?v=0.8.3';
+import {actorFor,vitals,setVitals,wear} from './balance.js?v=0.8.3';
+import {servantLevel,servantProgress} from './collection.js?v=0.8.3';
 export const rituals=[
  {id:'fusion',icon:'☍',name:'Fusão',desc:'Dois servos da mesma espécie tornam-se um. Seus níveis são somados.',target:'unit'},
  {id:'sacrifice',icon:'⚰',name:'Sacrifício',desc:'Desfaça um cadáver em matéria óssea, consumindo essência.',target:'corpse'},

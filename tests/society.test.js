@@ -56,3 +56,36 @@ test('entreposto prioritizes a needy controlled community of its region before c
  s=act(s,{type:'worldTick'},at+H,()=>.99);const shipment=Object.values(s.logistics.convoys).find(c=>c.route==='society:'+site);assert.equal(shipment.to,other);assert.equal(s.gold,gold);assert.ok(validate(s));
  s=act(s,{type:'worldTick'},shipment.end,()=>.99);assert.equal(stock(s,other,mat),shipment.count);assert.equal(s.gold,gold);assert.ok(validate(s));
 });
+
+import {personality,politicalGroups,politicalTensions,politicsSite,socialContact,civicRequest,civicRequestId,canSocialTalk} from '../src/society.js';
+import {civicMissions,validOffer,missionById} from '../src/mission-generator.js';
+import {missionStatus} from '../src/engine.js';
+import {chronicleMetrics} from '../src/chronicle.js';
+test('personalities and factions are deterministic, and the new version does not rewrite old relationships',()=>{
+ let s=game();s.society.personalitySince=s.society.lastHour+100; // old encounter algorithm
+ s=act(s,{type:'worldTick'},at+24*H);const before=residentRelations(s,site,0);
+ delete s.society.personalitySince;delete s.society.politics;delete s.society.requests;migrate(s);
+ assert.deepEqual(residentRelations(s,site,0),before);assert.equal(s.society.personalitySince,s.society.lastHour+1);
+ const groups=politicalGroups(s,site);assert.equal(groups.reduce((n,g)=>n+g.members,0),population(site));assert.equal(groups.length,5);
+ assert.deepEqual(personality(site,6),personality(site,6));assert.equal(politicalTensions(s,site).length,10);
+ s=act(s,{type:'worldTick'},at+25*H);assert.ok(validate(s));assert.equal(residentHistory(s,site,0,50).length,25);
+});
+test('conversation creates persistent reputation with bounded daily choices and no gold reward',()=>{
+ let s=game();const g=s.gold,topic=personality(site,0).group;
+ s=act(s,{type:'societyTalk',id:site,index:0,topic},at);assert.equal(socialContact(s,site,0).score,3);assert.equal(politicsSite(s,site).renown[topic],3);assert.equal(s.gold,g);
+ assert.throws(()=>act(s,{type:'societyTalk',id:site,index:0,topic},at));for(let i=1;i<=2;i++)s=act(s,{type:'societyTalk',id:site,index:i,topic:personality(site,i).group},at);
+ assert.ok(!canSocialTalk(s,site,3,at));assert.throws(()=>act(s,{type:'societyTalk',id:site,index:3,topic:0},at));assert.throws(()=>act(s,{type:'societyTalk',id:site,index:-1,topic:0},at));
+ s=act(s,{type:'societyTalk',id:site,index:0,topic},at+24*H);assert.equal(socialContact(s,site,0).score,6);assert.ok(validate(s));assert.equal(s.gold,g);
+});
+function requestGame(){let s=game();s=act(s,{type:'worldTick'},at+72*H,()=>.99);const m=civicMissions(s).find(m=>m.site===site);assert.ok(m);return {s,m};}
+test('actual civic occurrences generate independent expedições, locked offers survive expiry, rewards and reputation only once',()=>{
+ let {s,m}=requestGame();const board=s.missionBoard.offers.map(x=>x.id),r=civicRequest(s,site);assert.equal(m.id,civicRequestId(site,r));assert.ok(validOffer(m));assert.ok(!validOffer({...m,gold:m.gold+1}));assert.equal(missionStatus(s,m), 'open');
+ s=act(s,{type:'mission',id:m.id,ids:['hero']},s.lastNow,()=>0);const x=s.missions.at(-1);assert.equal(missionStatus(s,m),'active');assert.ok(validate(s));assert.deepEqual(s.missionBoard.offers.map(x=>x.id),board);
+ s=act(s,{type:'worldTick'},s.lastNow+72*H,()=>.99);assert.equal(civicRequestId(site,civicRequest(s,site)),m.id);assert.equal(missionById(s,m.id).id,m.id);
+ s=act(s,{type:'claim',id:x.id},s.lastNow);assert.equal(politicsSite(s,site).completed,1);assert.equal(socialContact(s,site,r.issuer).score,8);assert.equal(chronicleMetrics(s).civicCompleted,1);assert.equal(chronicleMetrics(s).civicHelped,1);assert.deepEqual(s.missionBoard.offers.map(x=>x.id),board);assert.ok(validate(s));assert.throws(()=>act(s,{type:'claim',id:x.id},s.lastNow));assert.equal(missionStatus(s,m),'done');
+});
+test('expired unaccepted and undiscovered civic requests cannot be dispatched; failed claims have consequences',()=>{
+ let {s,m}=requestGame();assert.equal(missionStatus(s,m,(m.request.hour+48)*H),'done');assert.throws(()=>act(s,{type:'mission',id:m.id,ids:['hero']},(m.request.hour+48)*H));
+ s=act(s,{type:'mission',id:m.id,ids:['hero']},s.lastNow,()=>.999999);const x=s.missions.at(-1);s=act(s,{type:'claim',id:x.id},x.end);assert.equal(politicsSite(s,site).failed,1);assert.equal(politicsSite(s,site).completed,0);assert.ok(socialContact(s,site,m.request.issuer).score<=2);assert.ok(validate(s));
+ const unknown=fresh(at);assert.equal(civicMissions(act(unknown,{type:'worldTick'},at+72*H)).length,0);
+});

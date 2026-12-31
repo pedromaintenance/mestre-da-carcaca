@@ -1,17 +1,22 @@
-import {cargoDefs,depotName} from './logistics.js?v=0.8.2';
-import {industries} from './industry.js?v=0.8.2';
-import {professions,professionXP,professionLevel} from './professions.js?v=0.8.2';
+import {politicsSite,personality} from './society.js?v=0.8.3';
+import {cargoDefs,depotName} from './logistics.js?v=0.8.3';
+import {industries} from './industry.js?v=0.8.3';
+import {professions,professionXP,professionLevel} from './professions.js?v=0.8.3';
 // Resultado de uma ação já salva. Somente apresenta diferenças reais do estado;
 // não concede recompensas, não modifica o save e não depende da conexão.
-import {eventById,localityById} from './exploration-data.js?v=0.8.2';
-import {creatures,regions,missions,quests,upgrades} from './data.js?v=0.8.2';
-import {level,conquered,regionOpen,missionStatus} from './engine.js?v=0.8.2';
-import {resourceDefs,gear,vitals} from './balance.js?v=0.8.2';
-import {rituals,ritualQuote} from './rituals.js?v=0.8.2';
-import {games} from './minigames.js?v=0.8.2';
-import {domainState,domainPaths} from './domains.js?v=0.8.2';
-import {siteDiscovered,permanentMissions} from './mission-generator.js?v=0.8.2';
-import {speciesState} from './collection.js?v=0.8.2';
+import {eventById,localityById} from './exploration-data.js?v=0.8.3';
+import {creatures,regions,missions,quests,upgrades} from './data.js?v=0.8.3';
+import {level,conquered,regionOpen,missionStatus} from './engine.js?v=0.8.3';
+import {resourceDefs,gear,vitals} from './balance.js?v=0.8.3';
+import {rituals,ritualQuote} from './rituals.js?v=0.8.3';
+import {games} from './minigames.js?v=0.8.3';
+import {domainState,domainPaths} from './domains.js?v=0.8.3';
+import {siteDiscovered,permanentMissions} from './mission-generator.js?v=0.8.3';
+import {speciesState} from './collection.js?v=0.8.3';
+function civicRewardNote(before,after,rows){
+ const groups=new Map();for(const x of rows){const m=x.offer;if(!m?.civic)continue;const k=m.site+':'+personality(m.site,m.request.issuer).group;groups.set(k,{site:m.site,group:personality(m.site,m.request.issuer).group});}
+ if(!groups.size)return '';const delta=[...groups.values()].reduce((n,x)=>n+politicsSite(after,x.site).renown[x.group]-politicsSite(before,x.site).renown[x.group],0);return ' · Reputação comunitária: '+(delta>=0?'+':'')+delta+'.';
+}
 const find=(list,id)=>list.find(x=>x.id===id);
 const number=n=>Number(n).toLocaleString('pt-BR');
 
@@ -50,7 +55,7 @@ export function rewardSummary(before,after,action){
   title='Cofres recolhidos!';subtitle=(after.progress.chronicle.counts.vaultCollections-(before.progress.chronicle.counts.vaultCollections||0))+' assentamentos';icon='🪙';
  }else if(type==='claimBatch'){
   const completed=before.missions.filter(m=>!m.claimed&&m.end<=after.lastNow),counts=Object.fromEntries(['excepcional','sucesso','parcial','fracasso'].map(k=>[k,completed.filter(m=>m.result===k).length]));
-  title=completed.length+' expedições recolhidas!';subtitle='Resultados da legião';icon='📜';note=counts.excepcional+' excepcionais · '+counts.sucesso+' sucessos · '+counts.parcial+' parciais · '+counts.fracasso+' fracassos.';
+  title=completed.length+' expedições recolhidas!';subtitle='Resultados da legião';icon='📜';note=counts.excepcional+' excepcionais · '+counts.sucesso+' sucessos · '+counts.parcial+' parciais · '+counts.fracasso+' fracassos.'+civicRewardNote(before,after,completed);
  }else if(type==='settlementCollect'){
   title='Cofre recolhido!';subtitle=localityById(id).name;icon='🪙';
  }else if(type==='settlementUpgrade'){
@@ -73,7 +78,7 @@ export function rewardSummary(before,after,action){
    fracasso:['Expedição fracassada','neutral','Sem saque. A experiência adquirida permanece.']
   }[m.result];
   if(!result)return null;
-  [title,tone,note]=result;
+  [title,tone,note]=result;note+=civicRewardNote(before,after,[m]);
   if(def.quarry&&['sucesso','excepcional'].includes(m.result)&&!after.corpses.some(c=>c.id===m.id)){
    note+=(note?' ':'')+'O ossuário está cheio. Nenhum cadáver foi recuperado.';
   }
