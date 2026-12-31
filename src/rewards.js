@@ -1,17 +1,17 @@
-import {cargoDefs,depotName} from './logistics.js?v=0.8.0';
-import {industries} from './industry.js?v=0.8.0';
-import {professions,professionXP,professionLevel} from './professions.js?v=0.8.0';
+import {cargoDefs,depotName} from './logistics.js?v=0.8.1';
+import {industries} from './industry.js?v=0.8.1';
+import {professions,professionXP,professionLevel} from './professions.js?v=0.8.1';
 // Resultado de uma ação já salva. Somente apresenta diferenças reais do estado;
 // não concede recompensas, não modifica o save e não depende da conexão.
-import {eventById,localityById} from './exploration-data.js?v=0.8.0';
-import {creatures,regions,missions,quests,upgrades} from './data.js?v=0.8.0';
-import {level,conquered,regionOpen,missionStatus} from './engine.js?v=0.8.0';
-import {resourceDefs,gear,vitals} from './balance.js?v=0.8.0';
-import {rituals,ritualQuote} from './rituals.js?v=0.8.0';
-import {games} from './minigames.js?v=0.8.0';
-import {domainState,domainPaths} from './domains.js?v=0.8.0';
-import {siteDiscovered,permanentMissions} from './mission-generator.js?v=0.8.0';
-import {speciesState} from './collection.js?v=0.8.0';
+import {eventById,localityById} from './exploration-data.js?v=0.8.1';
+import {creatures,regions,missions,quests,upgrades} from './data.js?v=0.8.1';
+import {level,conquered,regionOpen,missionStatus} from './engine.js?v=0.8.1';
+import {resourceDefs,gear,vitals} from './balance.js?v=0.8.1';
+import {rituals,ritualQuote} from './rituals.js?v=0.8.1';
+import {games} from './minigames.js?v=0.8.1';
+import {domainState,domainPaths} from './domains.js?v=0.8.1';
+import {siteDiscovered,permanentMissions} from './mission-generator.js?v=0.8.1';
+import {speciesState} from './collection.js?v=0.8.1';
 const find=(list,id)=>list.find(x=>x.id===id);
 const number=n=>Number(n).toLocaleString('pt-BR');
 
@@ -33,10 +33,11 @@ export function rewardSummary(before,after,action){
   const d=after.settlements?.[id];if(!before.settlements?.[id]?.assault||!d?.lastAssault)return null;
   title=d.lastAssault.won?'Assentamento conquistado!':'Assalto repelido';subtitle=localityById(id).name;icon='🏰';tone=d.lastAssault.won?'victory':'neutral';note=d.lastAssault.won?'Cofre parcialmente recuperado. Prepare as defesas: a primeira incursão acontece em 12 horas.':'A equipe sofreu desgaste. Tente novamente após o intervalo de recuperação.';
  }else if(['logisticsClaim','logisticsClaimAll'].includes(type)){
-  const done=Object.entries(before.logistics.convoys).filter(([id])=>!after.logistics.convoys[id]).map(([,c])=>c),lost=done.reduce((n,c)=>n+c.lost,0);
-  title=done.length===1?'Caravana recebida!':done.length+' caravanas recebidas!';subtitle=done.length===1?depotName(done[0].to):'Rede logística';icon='🚚';tone=lost?'neutral':'victory';note=lost?lost+' unidades perdidas · '+[...new Set(done.filter(c=>c.lost).map(c=>c.event))].join('; '):'Todas as cargas chegaram intactas.';
+  const done=Object.entries(before.logistics.convoys).filter(([id])=>!after.logistics.convoys[id]).map(([,c])=>c),lost=done.reduce((n,c)=>n+c.lost-(c.recovered||0),0);
+  title=done.length===1&&done[0].contract?'Contrato comercial entregue!':done.length===1?'Caravana recebida!':done.length+' caravanas recebidas!';subtitle=done.length===1?depotName(done[0].to):'Rede logística';icon='🚚';tone=lost?'neutral':'victory';note=lost?lost+' unidades perdidas · '+[...new Set(done.filter(c=>c.lost).map(c=>c.event))].join('; '):'Todas as cargas chegaram intactas.';
  }else if(type==='logisticsTrade'){
   title='Negociação concluída!';subtitle=depotName(id);icon='🪙';note=action.side==='buy'?'Materiais adicionados ao estoque local.':'Ouro recebido no tesouro central.';
+ }else if(type==='settlementWarehouse'){title='Armazém ampliado!';subtitle=localityById(id).name;icon='▣';note='Capacidade territorial ampliada.';
  }else if(type==='industryBuild'){
   title='Oficina instalada!';subtitle=localityById(id).name;icon='⚒';note='Agora você pode refinar materiais e fabricar equipamentos.';
  }else if(['industryClaim','industryCollectAll'].includes(type)){
@@ -126,7 +127,7 @@ export function rewardSummary(before,after,action){
   add('refined:'+f.id,f.refinedIcon,f.refined,sum(after)-sum(before));
  }
  if(['logisticsClaim','logisticsClaimAll'].includes(type)){
-  for(const r of cargoDefs){const n=Object.entries(before.logistics.convoys).filter(([id,c])=>!after.logistics.convoys[id]&&c.key===r.key).reduce((sum,[,c])=>sum+c.count-c.lost,0);add('cargo:'+r.key,r.icon,r.name+' entregue',n);}
+  for(const r of cargoDefs){const n=Object.entries(before.logistics.convoys).filter(([id,c])=>!after.logistics.convoys[id]&&c.key===r.key).reduce((sum,[,c])=>sum+c.count-c.lost+(c.recovered||0),0);add('cargo:'+r.key,r.icon,r.name+' entregue',n);}
  }
  if(type==='logisticsTrade'&&action.side==='buy'){const r=cargoDefs.find(x=>x.key===action.key);add('trade:'+r.key,r.icon,r.name,action.count);}
 

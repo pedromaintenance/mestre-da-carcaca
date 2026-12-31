@@ -1,7 +1,7 @@
 // Quadro persistente, offline e determinístico. A oferta muda somente ao ser resolvida.
-import {ATTR,creatures,regions,missions} from './data.js?v=0.8.0';
-import {localities,localityById,eventById} from './exploration-data.js?v=0.8.0';
-import {servantStats,isConquered,gear,itemById,resourceDefs} from './balance.js?v=0.8.0';
+import {ATTR,creatures,regions,missions} from './data.js?v=0.8.1';
+import {localities,localityById,eventById} from './exploration-data.js?v=0.8.1';
+import {servantStats,isConquered,gear,itemById,resourceDefs} from './balance.js?v=0.8.1';
 export const BOARD_SIZE=20, TEAM_SIZE=5;
 export const TIERS=[
  {id:1,name:'Recrutas',target:.70,durations:[60,180,300,600],reference:'Cinco recém-reanimados fracos'},

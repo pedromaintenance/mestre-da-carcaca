@@ -580,3 +580,11 @@ nav .chronicle-nav-count{color:#e3d19d;font-size:10px}
 .industry-dialog .bulk-roster{min-height:0}
 @media(max-height:480px){.industry-dialog .bulk-actions button{font-size:.68rem;padding:2px}.industry-dialog>small{font-size:.68rem}.industry-dialog .bulk-metrics>span{padding:3px}}
 @media(max-width:420px){.logistics-depots,.logistics-cargo{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Assentamentos: investimento e observação; controles manuais opcionais */
+.resident-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:5px;margin:6px 0}
+.resident-card{font-size:.78rem;text-align:left;min-height:36px;padding:5px;overflow-wrap:anywhere}
+.community-build{display:flex;flex-direction:column;gap:5px;min-width:0}
+.community-build button{margin-top:auto}
+.community-built{color:#b2c98d}
+.community-note{display:block;padding:4px 0;border-bottom:1px solid #53624a55}

@@ -1,4 +1,4 @@
-# Mestre da Carcaça v0.8.0
+# Mestre da Carcaça v0.8.1
 RPG incremental de necromancia offline-first. O frontend público roda no GitHub Pages via Actions; os saves em nuvem são restritos a Pedro e Cacau.
 ## Instalação
 Leia [o guia atualizado](docs/INSTALACAO.md). Testes: `npm test` (Node 22).
@@ -80,3 +80,9 @@ Cripta > Oficinas: instale oficinas em assentamentos conquistados. Cinco especia
 - Oficinas podem usar estoque central (compatível com saves antigos) ou territorial; refinados locais podem ser transportados. Equipamento produzido entra no arsenal central.
 - Repetição opt-in com limite global de ouro por dia (São Paulo), saldo mínimo, artífice disponível e insumos. Nunca reconstitui compras de dias offline; retoma no primeiro tick válido. O botão de desativar cancela a regra, não o lote já pago.
 - 734 objetivos; 20 logísticos novos. Não requer alteração no Apps Script.
+
+## v0.8.1 — Assentamentos vivos
+- Mundo > Assentamentos ou Cripta > Domínios: observe a população, produção, cofre, defesa, eventos recentes e compre melhorias. A gestão manual fica opcional; todas as receitas, mercados, estoques, alocações e caravanas continuam disponíveis.
+- Casa de ofícios, feira, entreposto e posto de vigília; oficinas, fortificações e armazéns adquiridos como instalações. Artífices locais refinam matérias automaticamente, sem ocupar servos. Despesas autônomas usam exclusivamente o cofre territorial e preservam 30 ouro; não refazem compras durante períodos offline. Pausar gestão suspende novas decisões, sem cancelar ordens já pagas.
+- 6.232 habitantes procedurais com IDs estáveis, função, moradia simbólica, ponto de encontro e par social variável por hora. Simulação compacta, até 72 horas de avanço offline. NPCs, horários e atividades procedurais são conteúdo lúdico, não lore canônica. Não há ainda deslocamento em mapas, inventário individual ou IA independente.
+- Motor avançado: rotas por estoque mínimo/máximo, fila FIFO de oficinas, prioridades, armazéns, contabilidade territorial, recuperação de incidentes e contratos de entrega. 759 objetivos da Crônica. Sem alteração de backend.

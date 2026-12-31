@@ -1,4 +1,4 @@
-import {professions} from './professions.js?v=0.8.0';
+import {professions} from './professions.js?v=0.8.1';
 // Stable, authored achievement families. Pure factory to avoid circular content imports.
 export const chronicleCategories=[
  ['combat','⚔','Combate'],['bestiary','📖','Bestiário'],['legion','☠','Legião'],
@@ -19,6 +19,12 @@ export function expandObjectives(old,{regions,creatures,missions,upgrades,attrs}
   });
  };
  const l=ladder;
+ l('warehouses','logistics','Celeiros da legião','warehouseLevels',[1,5,10,25,100],n=>'Construa '+n+' níveis de armazéns.',20);
+ l('auto-convoys','logistics','Rotas permanentes','autoConvoys',[1,10,50,250,1000],n=>'Despache '+n+' caravanas automáticas.',18);
+ l('supply-contracts','logistics','Pactos locais','supplyContracts',[1,5,25,100,500],n=>'Entregue '+n+' contratos comerciais.',18);
+ l('queued-orders','industry','Cadência de produção','queueOrders',[1,10,50,250,1000],n=>'Inicie '+n+' ordens da fila.',18);
+ l('rescue-cargo','logistics','A carga não se perde','cargoRescues',[1,5,25,100,500],n=>'Resolva '+n+' incidentes de carga.',18);
+
  l('convoys','logistics','Caminhos da legião','convoysArrived',[1,5,25,100,500],n=>'Receba '+n+' caravanas.',15);
  l('cargo','logistics','Rede abastecida','cargoDelivered',[10,100,500,2000,10000],n=>'Entregue '+n+' unidades de carga.',18);
  l('trade','logistics','Mercador de ossos','tradeVolume',[10,100,500,2000,10000],n=>'Negocie '+n+' unidades de materiais.',16);

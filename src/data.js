@@ -1,5 +1,5 @@
-import {expandObjectives} from './objective-catalog.js?v=0.8.0';
-import {contractMissions} from './contracts.js?v=0.8.0';
+import {expandObjectives} from './objective-catalog.js?v=0.8.1';
+import {contractMissions} from './contracts.js?v=0.8.1';
 import {expandedCatalog} from '../oficina/expanded-catalog.js';
 export const ATTR=['FOR','DES','CON','INT','SAB','CAR'];
 const legacyCreatures=[
