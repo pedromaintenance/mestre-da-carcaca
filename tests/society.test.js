@@ -89,3 +89,53 @@ test('expired unaccepted and undiscovered civic requests cannot be dispatched; f
  s=act(s,{type:'mission',id:m.id,ids:['hero']},s.lastNow,()=>.999999);const x=s.missions.at(-1);s=act(s,{type:'claim',id:x.id},x.end);assert.equal(politicsSite(s,site).failed,1);assert.equal(politicsSite(s,site).completed,0);assert.ok(socialContact(s,site,m.request.issuer).score<=2);assert.ok(validate(s));
  const unknown=fresh(at);assert.equal(civicMissions(act(unknown,{type:'worldTick'},at+72*H)).length,0);
 });
+
+import {storySite,storyChoicesAvailable,storyPact,personalRequest,enduringRelations} from '../src/society.js';
+import {marketQuote} from '../src/logistics.js';
+import {defenseStrength} from '../src/territory.js';
+function invited(){
+ let s=game(); // three days of voluntary conversation with the same resident
+ for(let i=0;i<3;i++)s=act(s,{type:'societyTalk',id:site,index:0,topic:personality(site,0).group},at+i*24*H);
+ assert.equal(storySite(s,site).phase,'choice');assert.ok(storyChoicesAvailable(s,site));return s;
+}
+test('personal contracts have independent slots, persist past expiry if active, and commit exactly one permanent branch',()=>{
+ let {s,m}=requestGame();s=act(s,{type:'mission',id:m.id,ids:['hero']},s.lastNow,()=>0);
+ s=act(s,{type:'claim',id:s.missions.at(-1).id},s.missions.at(-1).end);
+ const original=storySite(s,site);assert.equal(original.issuer,m.request.issuer);
+ s=act(s,{type:'worldTick'},s.lastNow+24*H);s=act(s,{type:'societyStory',id:site,branch:'supply'},s.lastNow+2*H);
+ const r=personalRequest(s,site),offer=civicMissions(s).find(m=>m.request.kind==='personalSupply');assert.ok(offer);assert.ok(validate(s));assert.equal(offer.request.issuer,original.issuer);
+ const price=marketQuote(s,site,mat,s.lastNow),board=s.missionBoard.offers.map(m=>m.id);
+ s=act(s,{type:'mission',id:offer.id,ids:['hero']},s.lastNow,()=>0);const id=s.missions.at(-1).id;
+ assert.throws(()=>act(s,{type:'societyStory',id:site,branch:'guard'},s.lastNow+72*H));
+ s=act(s,{type:'worldTick'},s.lastNow+72*H);assert.ok(validate(s));assert.equal(personalRequest(s,site).hour,r.hour);
+ s=act(s,{type:'claim',id},s.lastNow);assert.equal(storyPact(s,site),'supply');const after=marketQuote(s,site,mat,s.lastNow);assert.ok(after.buy<price.buy&&after.buy>after.sell);assert.equal(after.sell,price.sell);
+ assert.equal(chronicleMetrics(s).personalPacts,1);assert.equal(chronicleMetrics(s).personalInvites,1);assert.deepEqual(s.missionBoard.offers.map(x=>x.id),board);assert.ok(validate(s));
+ assert.throws(()=>act(s,{type:'claim',id},s.lastNow));assert.throws(()=>act(s,{type:'societyStory',id:site,branch:'guard'},s.lastNow));assert.equal(storyPact(JSON.parse(JSON.stringify(s)),site),'supply');
+});
+test('expired personal offer can be changed, failure has cooldown, and protection affects real territorial defense',()=>{
+ let s=invited();s=act(s,{type:'societyStory',id:site,branch:'care'},s.lastNow);let o=civicMissions(s).find(m=>m.request.kind==='personalCare');assert.ok(o);
+ assert.throws(()=>act(s,{type:'societyStory',id:site,branch:'guard'},s.lastNow));
+ s=act(s,{type:'societyStory',id:site,branch:'guard'},s.lastNow+48*H);assert.equal(missionStatus(s,o),'done');o=civicMissions(s).find(m=>m.request.kind==='personalGuard');
+ s=act(s,{type:'mission',id:o.id,ids:['hero']},s.lastNow,()=>.99999);s=act(s,{type:'claim',id:s.missions.at(-1).id},s.missions.at(-1).end);assert.equal(storyPact(s,site),null);assert.ok(!storyChoicesAvailable(s,site));
+ const ready=s.lastNow+24*H;s=act(s,{type:'societyTalk',id:site,index:0,topic:personality(site,0).group},ready);assert.ok(storyChoicesAvailable(s,site));
+ s=act(s,{type:'societyStory',id:site,branch:'guard'},ready);o=civicMissions(s).find(m=>m.request.kind==='personalGuard');const before=defenseStrength(s,s.settlements[site]);s=act(s,{type:'mission',id:o.id,ids:['hero']},ready,()=>0);s=act(s,{type:'claim',id:s.missions.at(-1).id},s.missions.at(-1).end);assert.equal(storyPact(s,site),'guard');assert.equal(defenseStrength(s,s.settlements[site]),before+4);assert.ok(validate(s));
+});
+test('long-term resident bonds persist past rolling encounter history, remain reciprocal and bounded',()=>{
+ let s=game();s=act(s,{type:'worldTick'},at+72*H);const pair=s.society.bonds[site][0];assert.ok(pair);const initial=pair[3];
+ for(let i=2;i<=8;i++)s=act(s,{type:'worldTick'},at+i*72*H);
+ const x=enduringRelations(s,site,pair[0]).find(x=>x.index===pair[1]),y=enduringRelations(s,site,pair[1]).find(x=>x.index===pair[0]);assert.ok(x.meetings>initial);assert.equal(x.score,y.score);assert.equal(x.meetings,y.meetings);
+ assert.ok(Object.values(s.society.bonds).every(x=>x.length<=4));assert.ok(validate(s));const copy=structuredClone(s);copy.society.bonds[site][0][1]=9999;assert.ok(!validate(copy));assert.ok(mapPopulation(s,site).residents[pair[0]].enduringRelations.some(x=>x.id===site+':resident:'+pair[1]));
+});
+test('8.3 snapshots migrate without discarding history, civic requests or active missions',()=>{
+ let {s,m}=requestGame();s=act(s,{type:'mission',id:m.id,ids:['hero']},s.lastNow,()=>0);const copy=structuredClone(s);delete copy.society.stories;delete copy.society.bonds;assert.ok(validate(copy));migrate(copy);assert.deepEqual(copy.society.stories,{});assert.deepEqual(copy.society.bonds,{});assert.deepEqual(copy.missions,s.missions);assert.deepEqual(copy.society.requests,s.society.requests);assert.ok(validate(copy));
+});
+test('personal and ordinary community offers coexist, care is civil and never retroactive',()=>{
+ let s=invited();s.settlements[site].nextRaid=s.lastNow+1000*H;for(let j=0;j<18&&!civicMissions(s).some(m=>m.site===site);j++)s=act(s,{type:'worldTick'},s.lastNow+12*H);const ordinary=civicMissions(s).find(m=>m.site===site);assert.ok(ordinary);
+ s=act(s,{type:'societyStory',id:site,branch:'care'},s.lastNow);const offers=civicMissions(s).filter(m=>m.site===site);assert.equal(offers.length,2);assert.ok(offers.some(m=>m.id===ordinary.id));
+ const m=offers.find(x=>x.request.kind==='personalCare');s=act(s,{type:'mission',id:m.id,ids:['hero']},s.lastNow,()=>0);s=act(s,{type:'claim',id:s.missions.at(-1).id},s.lastNow+6*H);assert.equal(storyPact(s,site),'care');
+ let baseline=structuredClone(s);baseline.society.stories[site].phase='choice';baseline.society.stories[site].branch=null;
+ const now=s.lastNow,initialGold=s.gold,initialRes=structuredClone(s.resources);
+ // No bonus during already elapsed unprocessed hours, only subsequent hours.
+ baseline=act(baseline,{type:'worldTick'},now);s=act(s,{type:'worldTick'},now);assert.equal(civicSite(s,site).produced,civicSite(baseline,site).produced);
+ s=act(s,{type:'worldTick'},now+12*H);baseline=act(baseline,{type:'worldTick'},now+12*H);assert.ok(civicSite(s,site).produced>civicSite(baseline,site).produced);assert.equal(s.gold,initialGold);assert.deepEqual(s.resources,initialRes);assert.ok(validate(s));
+});

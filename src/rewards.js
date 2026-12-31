@@ -1,21 +1,21 @@
-import {politicsSite,personality} from './society.js?v=0.8.3';
-import {cargoDefs,depotName} from './logistics.js?v=0.8.3';
-import {industries} from './industry.js?v=0.8.3';
-import {professions,professionXP,professionLevel} from './professions.js?v=0.8.3';
+import {politicsSite,personality} from './society.js?v=0.8.4';
+import {cargoDefs,depotName} from './logistics.js?v=0.8.4';
+import {industries} from './industry.js?v=0.8.4';
+import {professions,professionXP,professionLevel} from './professions.js?v=0.8.4';
 // Resultado de uma ação já salva. Somente apresenta diferenças reais do estado;
 // não concede recompensas, não modifica o save e não depende da conexão.
-import {eventById,localityById} from './exploration-data.js?v=0.8.3';
-import {creatures,regions,missions,quests,upgrades} from './data.js?v=0.8.3';
-import {level,conquered,regionOpen,missionStatus} from './engine.js?v=0.8.3';
-import {resourceDefs,gear,vitals} from './balance.js?v=0.8.3';
-import {rituals,ritualQuote} from './rituals.js?v=0.8.3';
-import {games} from './minigames.js?v=0.8.3';
-import {domainState,domainPaths} from './domains.js?v=0.8.3';
-import {siteDiscovered,permanentMissions} from './mission-generator.js?v=0.8.3';
-import {speciesState} from './collection.js?v=0.8.3';
+import {eventById,localityById} from './exploration-data.js?v=0.8.4';
+import {creatures,regions,missions,quests,upgrades} from './data.js?v=0.8.4';
+import {level,conquered,regionOpen,missionStatus} from './engine.js?v=0.8.4';
+import {resourceDefs,gear,vitals} from './balance.js?v=0.8.4';
+import {rituals,ritualQuote} from './rituals.js?v=0.8.4';
+import {games} from './minigames.js?v=0.8.4';
+import {domainState,domainPaths} from './domains.js?v=0.8.4';
+import {siteDiscovered,permanentMissions} from './mission-generator.js?v=0.8.4';
+import {speciesState} from './collection.js?v=0.8.4';
 function civicRewardNote(before,after,rows){
  const groups=new Map();for(const x of rows){const m=x.offer;if(!m?.civic)continue;const k=m.site+':'+personality(m.site,m.request.issuer).group;groups.set(k,{site:m.site,group:personality(m.site,m.request.issuer).group});}
- if(!groups.size)return '';const delta=[...groups.values()].reduce((n,x)=>n+politicsSite(after,x.site).renown[x.group]-politicsSite(before,x.site).renown[x.group],0);return ' · Reputação comunitária: '+(delta>=0?'+':'')+delta+'.';
+ if(!groups.size)return '';const delta=[...groups.values()].reduce((n,x)=>n+politicsSite(after,x.site).renown[x.group]-politicsSite(before,x.site).renown[x.group],0);const pacts=rows.filter(x=>x.offer?.civic&&before.society?.stories?.[x.offer.site]?.phase!=='resolved'&&after.society?.stories?.[x.offer.site]?.phase==='resolved').length;return ' · Reputação comunitária: '+(delta>=0?'+':'')+delta+'.'+(pacts?' · Acordo permanente firmado!':'');
 }
 const find=(list,id)=>list.find(x=>x.id===id);
 const number=n=>Number(n).toLocaleString('pt-BR');

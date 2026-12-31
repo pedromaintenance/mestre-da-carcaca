@@ -1,12 +1,12 @@
 // Logística jogável, inspirada na circulação material do Atlas XLI/XLII.
 // Os trajetos, preços e probabilidades são abstrações do jogo, não cartografia canônica.
-import {resourceDefs,actorFor,actorPower,healthy,wear} from './balance.js?v=0.8.3';
-import {localities,localityById} from './exploration-data.js?v=0.8.3';
-import {regions} from './data.js?v=0.8.3';
-import {siteResource,stockLimit,economicRecord} from './territory.js?v=0.8.3';
-import {professionMultiplier,awardProfession} from './professions.js?v=0.8.3';
-import {industries,recipeById,recipeAvailable,recipeBudget,applyIndustry,industryAssignment} from './industry.js?v=0.8.3';
-import {dayKey} from './minigames.js?v=0.8.3';
+import {resourceDefs,actorFor,actorPower,healthy,wear} from './balance.js?v=0.8.4';
+import {localities,localityById} from './exploration-data.js?v=0.8.4';
+import {regions} from './data.js?v=0.8.4';
+import {siteResource,stockLimit,economicRecord} from './territory.js?v=0.8.4';
+import {professionMultiplier,awardProfession} from './professions.js?v=0.8.4';
+import {industries,recipeById,recipeAvailable,recipeBudget,applyIndustry,industryAssignment} from './industry.js?v=0.8.4';
+import {dayKey} from './minigames.js?v=0.8.4';
 const nat=n=>Number.isSafeInteger(n)&&n>=0, obj=o=>o&&typeof o==='object'&&!Array.isArray(o);
 export const CENTRAL='central',MAX_CARGO=100,TRADE_CAP=40;
 export const cargoDefs=[...resourceDefs.map(r=>({...r,key:r.id,refined:false})),...industries.map(f=>({id:f.id,key:'r:'+f.id,name:f.refined,icon:f.refinedIcon,refined:true}))];
@@ -43,7 +43,8 @@ export function convoyQuote(s,from,to,key,count,ids=[]){
 }
 export function marketQuote(s,site,key,now){
  if(site===CENTRAL||!own(s,site)||!cargo(key))return null;const r=cargo(key),local=siteResource(site)===r.id,base=(r.refined?12:4)+(r.id==='crystal'?4:r.id==='iron'?2:0),day=dayKey(now),m=s.logistics.market[site];
- return {buy:Math.ceil(base*(local?1.15:1.65)),sell:Math.max(1,Math.floor(base*(local?.55:.90))),left:Math.max(0,TRADE_CAP-(m?.day===day?m.used:0))};
+ const normal=Math.ceil(base*(local?1.15:1.65)),sell=Math.max(1,Math.floor(base*(local?.55:.90))),allied=s.society?.stories?.[site]?.phase==='resolved'&&s.society.stories[site].branch==='supply';
+ return {buy:allied?Math.max(sell+1,normal-Math.max(1,Math.floor(normal*.1))):normal,sell,left:Math.max(0,TRADE_CAP-(m?.day===day?m.used:0))};
 }
 export function availableBudget(s,now){const d=s.logistics;return Math.max(0,Math.min(d.budget-(d.day===dayKey(now)?d.spent:0),s.gold-d.reserve));}
 export const cargoCapacity=(s,id)=>id===CENTRAL?Infinity:Math.round(stockLimit(s,s.settlements[id]));

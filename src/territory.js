@@ -1,9 +1,9 @@
-import {professionMultiplier,awardProfession} from './professions.js?v=0.8.3';
-import {bumpChronicle} from './chronicle.js?v=0.8.3';
+import {professionMultiplier,awardProfession} from './professions.js?v=0.8.4';
+import {bumpChronicle} from './chronicle.js?v=0.8.4';
 // Assentamentos, produção, assaltos e incursões defensivas. Simulação discreta e idempotente.
-import {localities,localityById} from './exploration-data.js?v=0.8.3';
-import {regions} from './data.js?v=0.8.3';
-import {resourceDefs,actorFor,actorPower,combatOrderPower,oddsCurve,healthy,wear,cap} from './balance.js?v=0.8.3';
+import {localities,localityById} from './exploration-data.js?v=0.8.4';
+import {regions} from './data.js?v=0.8.4';
+import {resourceDefs,actorFor,actorPower,combatOrderPower,oddsCurve,healthy,wear,cap} from './balance.js?v=0.8.4';
 const H=3600000,raidInterval=12*H;
 const keys=['gold',...resourceDefs.map(r=>r.id)];
 const nat=n=>Number.isSafeInteger(n)&&n>=0;
@@ -37,7 +37,8 @@ export const assignment=(s,id)=>{
  }
  return null;
 };
-export const defenseStrength=(s,d)=>Math.round(d.defense*4+(s.upgrades?.torre||0)*2+(s.society?.sites[Object.keys(s.settlements||{}).find(id=>s.settlements[id]===d)]?.builds.watch?4:0)+d.guards.filter(id=>healthy(s,id)).reduce((n,id)=>n+actorPower(s,id,'CON','FOR')*.9*professionMultiplier(actorFor(s,id),'guard'),0));
+const communityDefense=(s,d)=>{const id=Object.keys(s.settlements||{}).find(id=>s.settlements[id]===d),t=s.society?.stories?.[id];return d.owned&&t?.phase==='resolved'&&t.branch==='guard'?4:0;};
+export const defenseStrength=(s,d)=>Math.round(communityDefense(s,d)+d.defense*4+(s.upgrades?.torre||0)*2+(s.society?.sites[Object.keys(s.settlements||{}).find(id=>s.settlements[id]===d)]?.builds.watch?4:0)+d.guards.filter(id=>healthy(s,id)).reduce((n,id)=>n+actorPower(s,id,'CON','FOR')*.9*professionMultiplier(actorFor(s,id),'guard'),0));
 export const raidStrength=id=>Math.round(6*1.5**rank(id));
 export function assaultChance(s,id,ids){return oddsCurve(combatOrderPower(s,ids,'FOR','DES',{authority:true,profession:'raider'}),Math.round(5*1.5**rank(id)));}
 export const defenseCost=d=>({gold:60*(d.defense+1)**2,wood:4*(d.defense+1),stone:4*(d.defense+1)});

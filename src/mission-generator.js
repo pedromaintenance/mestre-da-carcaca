@@ -1,8 +1,8 @@
-import {civicJobs,civicRequest,civicRequestId,civicRequestOpen,resident,population} from './society.js?v=0.8.3';
+import {civicJobs,civicRequest,civicRequestId,civicRequestOpen,resident,population,personalRequest,requestForId,storyBranches} from './society.js?v=0.8.4';
 // Quadro persistente, offline e determinístico. A oferta muda somente ao ser resolvida.
-import {ATTR,creatures,regions,missions} from './data.js?v=0.8.3';
-import {localities,localityById,eventById} from './exploration-data.js?v=0.8.3';
-import {servantStats,isConquered,gear,itemById,resourceDefs} from './balance.js?v=0.8.3';
+import {ATTR,creatures,regions,missions} from './data.js?v=0.8.4';
+import {localities,localityById,eventById} from './exploration-data.js?v=0.8.4';
+import {servantStats,isConquered,gear,itemById,resourceDefs} from './balance.js?v=0.8.4';
 export const BOARD_SIZE=20, TEAM_SIZE=5;
 export const TIERS=[
  {id:1,name:'Recrutas',target:.70,durations:[60,180,300,600],reference:'Cinco recém-reanimados fracos'},
@@ -194,15 +194,15 @@ export function migrateMissionBoard(s){
 export function civicMissionDefinition(site,r){
  const loc=localityById(site),job=civicJobs[r?.kind];if(!loc||!job||!Number.isSafeInteger(r.hour)||r.hour<0||!Number.isSafeInteger(r.issuer)||r.issuer<0||r.issuer>=population(site))return null;
  const [name,kind,attr,secondary]=job,tier=Math.min(4,1+Math.floor(rankFor(loc.region)/2)),duration=TIERS[tier-1].durations[1],gold=Math.round((5+Math.sqrt(duration/60)*5)*(1+.65*(tier-1))),id=civicRequestId(site,r);
- const m={id,generated:true,civic:true,tier,job:name,name,kind,attr,secondary,region:loc.region,site,sourceKind:'civic',sourceId:site,sourceName:loc.name,request:{...r},description:resident(site,r.issuer,r.hour).name+' solicita ajuda após uma ocorrência local. Sucesso melhora o bem-estar e a reputação; o pedido expira em 48h se não aceito.',duration,gold,xp:Math.max(3,Math.round(gold*.28)),material:null,diamonds:0,gearReward:null,special:false,difficulty:1};
+ const m={id,generated:true,civic:true,tier,job:name,name,kind,attr,secondary,region:loc.region,site,sourceKind:'civic',sourceId:site,sourceName:loc.name,request:{...r},description:resident(site,r.issuer,r.hour).name+(storyBranches.some(b=>b.kind===r.kind)?' propõe um acordo duradouro. '+storyBranches.find(b=>b.kind===r.kind).description+' Expira em 48h se não aceito.':' solicita ajuda após uma ocorrência local. Sucesso melhora o bem-estar e a reputação; o pedido expira em 48h se não aceito.'),duration,gold,xp:Math.max(3,Math.round(gold*.28)),material:null,diamonds:0,gearReward:null,special:false,difficulty:1};
  m.difficulty=targetFor({units:[]},m);return m;
 }
-export function civicMissions(s,now=s.lastNow){return Object.keys(s.society?.requests||{}).filter(id=>regionAllowed(s,localityById(id)?.region)&&civicRequestOpen(s,id,now)).map(id=>calibratedMission(s,civicMissionDefinition(id,civicRequest(s,id)))).filter(Boolean);}
-export function civicMissionAvailable(s,m,now=s.lastNow){const r=civicRequest(s,m.site);return !!r&&regionAllowed(s,m.region)&&civicRequestId(m.site,r)===m.id&&civicRequestOpen(s,m.site,now);}
+export function civicMissions(s,now=s.lastNow){return [...new Set([...Object.keys(s.society?.requests||{}),...Object.keys(s.society?.stories||{})])].filter(id=>regionAllowed(s,localityById(id)?.region)).flatMap(id=>[civicRequest(s,id),personalRequest(s,id)].filter(r=>r&&civicRequestOpen(s,id,now,r)).map(r=>calibratedMission(s,civicMissionDefinition(id,r))));}
+export function civicMissionAvailable(s,m,now=s.lastNow){const r=requestForId(s,m.site,m.id);return !!r&&regionAllowed(s,m.region)&&civicRequestOpen(s,m.site,now,r);}
 export function missionById(s,id){
  const active=s.missions.find(x=>x.template===id&&!x.claimed&&x.offer);
  if(active)return active.offer;
- if(id?.startsWith('civic:')){const site=id.split(':')[1],r=civicRequest(s,site),m=r&&civicMissionDefinition(site,r);return m&&m.id===id?calibratedMission(s,m):s.missions.find(x=>x.template===id&&x.offer)?.offer||null;}
+ if(id?.startsWith('civic:')){const site=id.split(':')[1],r=requestForId(s,site,id),m=r&&civicMissionDefinition(site,r);return m&&m.id===id?calibratedMission(s,m):s.missions.find(x=>x.template===id&&x.offer)?.offer||null;}
  const p=permanentIndex.get(id);
  if(p)return permanentAvailable(s,p)?calibratedMission(s,p):null;
  const o=s.missionBoard?.offers.find(x=>x.id===id);
@@ -240,5 +240,5 @@ export function validMissionBoard(s){
  const b=s.missionBoard;if(b===undefined)return true;
  if(!(b?.version===1&&typeof b.seed==='string'&&/^[a-z0-9]+$/.test(b.seed)&&Number.isSafeInteger(b.serial)&&b.serial>=BOARD_SIZE&&Array.isArray(b.offers)&&b.offers.length===BOARD_SIZE&&new Set(b.offers.map(o=>o?.id)).size===BOARD_SIZE&&b.offers.every(o=>validOffer(o)&&o.id.startsWith('gen:'+b.seed+':')&&Number(o.id.split(':')[2])<=b.serial)&&TIERS.every(t=>b.offers.filter(o=>o.tier===t.id).length===4)))return false;
  const active=s.missions.filter(x=>!x.claimed&&x.offer);
- return new Set(active.map(x=>x.template)).size===active.length&&active.every(x=>(x.offer.civic?validOffer(x.offer)&&!!civicRequest(s,x.offer.site)&&civicRequestId(x.offer.site,civicRequest(s,x.offer.site))===x.template:x.offer.permanent?validOffer(x.offer):b.offers.some(o=>o.id===x.template&&o.tier===x.offer.tier)));
+ return new Set(active.map(x=>x.template)).size===active.length&&active.every(x=>(x.offer.civic?validOffer(x.offer)&&!!requestForId(s,x.offer.site,x.template):x.offer.permanent?validOffer(x.offer):b.offers.some(o=>o.id===x.template&&o.tier===x.offer.tier)));
 }

@@ -1,8 +1,8 @@
-import {missionProfession,professionMultiplier,professionLevel,professionPercent} from './professions.js?v=0.8.3';
-import {workerAttributes} from './territory.js?v=0.8.3';
-import {healthy} from './balance.js?v=0.8.3';
-import {ATTR,creatures} from './data.js?v=0.8.3';
-import {stats,unitStats,busy,capacity,partyLimit,chance} from './engine.js?v=0.8.3';
+import {missionProfession,professionMultiplier,professionLevel,professionPercent} from './professions.js?v=0.8.4';
+import {workerAttributes} from './territory.js?v=0.8.4';
+import {healthy} from './balance.js?v=0.8.4';
+import {ATTR,creatures} from './data.js?v=0.8.4';
+import {stats,unitStats,busy,capacity,partyLimit,chance} from './engine.js?v=0.8.4';
 const species=id=>creatures.find(c=>c.id===id);
 export const costOf=(s,id)=>id==='hero'?0:(species(s.units.find(u=>u.id===id)?.species)?.cost||0);
 export const partyCost=(s,ids)=>ids.reduce((sum,id)=>sum+costOf(s,id),0);

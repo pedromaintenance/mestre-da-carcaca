@@ -1,11 +1,11 @@
-import {careerMetrics,professions} from './professions.js?v=0.8.3';
+import {careerMetrics,professions} from './professions.js?v=0.8.4';
 // Permanent counters and high-water marks. Old snapshots are migrated once from
 // evidence that still exists; no fabricated historical events or repeated backfill.
-import {ATTR,regions,creatures,missions} from './data.js?v=0.8.3';
-import {localities,regionSites} from './exploration-data.js?v=0.8.3';
-import {avatarStats,isConquered} from './balance.js?v=0.8.3';
-import {domainState} from './domains.js?v=0.8.3';
-import {servantLevel} from './collection.js?v=0.8.3';
+import {ATTR,regions,creatures,missions} from './data.js?v=0.8.4';
+import {localities,regionSites} from './exploration-data.js?v=0.8.4';
+import {avatarStats,isConquered} from './balance.js?v=0.8.4';
+import {domainState} from './domains.js?v=0.8.4';
+import {servantLevel} from './collection.js?v=0.8.4';
 const missionDefs=new Map(missions.map(m=>[m.id,m]));
 const countKeys=new Set(['missionSuccess','missionExceptional','missionLong','fieldWins','raidsWon','vaultCollections','vaultGold','vaultMaterials','sacrificeBones',...missions.filter(m=>m.kind).map(m=>'missionKind:'+m.kind),...['fusion','sacrifice','boil','restore','distill'].map(id=>'ritual:'+id)]);
 const peakKeys=new Set([...professions.map(p=>'profession:'+p.id),'careerSpecialists','careerVersatile','careerVariety','careerXP','careerLevel','industryWorkshops','industrySpecialty','legionSize','servantLevel','servants5','servants10','activeMissions','workers','guards','productiveSites','alchemyMax','gearKinds','equippedServants','fullGearServants','heroGear','heroLevel','avatarMin',...ATTR.map(k=>'avatar:'+k)]);
@@ -74,7 +74,7 @@ export function chronicleMetrics(s){
  const seen=new Set([...truthKeys(p.seenSpecies),...raised,...defeated,...(s.corpses||[]).map(c=>c.species),s.battle?.species].filter(id=>validSpecies.has(id)));
  const domainLevels=regions.map(r=>domainState(s,r.id).level);
  const political=Object.values(s.society?.politics||{});
- const v={civicCompleted:sum(political.map(p=>p.completed)),civicHelped:political.filter(p=>p.completed>0).length,warehouseLevels:Object.values(s.settlements||{}).reduce((n,d)=>n+(d.warehouse||0),0),autoConvoys:nn(s.logistics?.autoConvoys),supplyContracts:nn(s.logistics?.contracts),queueOrders:nn(s.logistics?.queuedOrders),cargoRescues:nn(s.logistics?.rescues),convoysArrived:nn(s.logistics?.arrived),cargoDelivered:nn(s.logistics?.delivered),tradeVolume:nn(s.logistics?.traded),autoOrders:nn(s.logistics?.autoOrders),industryRefined:nn(s.industry?.produced),industryCrafted:nn(s.industry?.crafted),trained:nn(p.trained),wins:sum(Object.values(s.wins||{})),discovered:seen.size,raisedSpecies:raised.size,developed:domainLevels.filter(n=>n>0).length,domainOrders:nn(p.domainOrders),raised:p.raised??units.length,missions:nn(p.missions),games:nn(p.games),species:defeated.size,bosses:regions.filter(r=>p.bosses?.[r.id]).length,domains:regions.filter(r=>isConquered(s,r.id)).length,upgrades:sum(Object.values(s.upgrades||{})),gameTypes:truthKeys(p.gameTypes).length,
+ const stories=Object.values(s.society?.stories||{}),v={personalPacts:stories.filter(t=>t.phase==='resolved').length,personalInvites:stories.length,civicCompleted:sum(political.map(p=>p.completed)),civicHelped:political.filter(p=>p.completed>0).length,warehouseLevels:Object.values(s.settlements||{}).reduce((n,d)=>n+(d.warehouse||0),0),autoConvoys:nn(s.logistics?.autoConvoys),supplyContracts:nn(s.logistics?.contracts),queueOrders:nn(s.logistics?.queuedOrders),cargoRescues:nn(s.logistics?.rescues),convoysArrived:nn(s.logistics?.arrived),cargoDelivered:nn(s.logistics?.delivered),tradeVolume:nn(s.logistics?.traded),autoOrders:nn(s.logistics?.autoOrders),industryRefined:nn(s.industry?.produced),industryCrafted:nn(s.industry?.crafted),trained:nn(p.trained),wins:sum(Object.values(s.wins||{})),discovered:seen.size,raisedSpecies:raised.size,developed:domainLevels.filter(n=>n>0).length,domainOrders:nn(p.domainOrders),raised:p.raised??units.length,missions:nn(p.missions),games:nn(p.games),species:defeated.size,bosses:regions.filter(r=>p.bosses?.[r.id]).length,domains:regions.filter(r=>isConquered(s,r.id)).length,upgrades:sum(Object.values(s.upgrades||{})),gameTypes:truthKeys(p.gameTypes).length,
  humanoidRaised:creatures.filter(c=>c.simple&&raised.has(c.id)).length,contracts:truthKeys(p.contracts).length,locations:localities.filter(site=>nn(visits[site.id])>0).length,visits:sum(Object.values(visits)),events:Object.keys(results).length,trust:sum(Object.values(results).map(x=>x.trust)),
  settlements:owned.length,defenseLevels:sum(owned.map(d=>d.defense)),fortifiedSites:owned.filter(d=>d.defense>0).length,rituals:nn(p.rituals),maxDomains:domainLevels.filter(n=>n===3).length};
  for(const key of countKeys)v['count:'+key]=nn(p.chronicle?.counts?.[key]);

@@ -1,4 +1,4 @@
-import {professions} from './professions.js?v=0.8.3';
+import {professions} from './professions.js?v=0.8.4';
 // Stable, authored achievement families. Pure factory to avoid circular content imports.
 export const chronicleCategories=[
  ['combat','⚔','Combate'],['bestiary','📖','Bestiário'],['legion','☠','Legião'],
@@ -19,6 +19,8 @@ export function expandObjectives(old,{regions,creatures,missions,upgrades,attrs}
   });
  };
  const l=ladder;
+ l('personal-pacts','territory','Aliado de confiança','personalPacts',[1,3,5,10,20],n=>'Firme acordos pessoais em '+n+' localidades.',25);
+ l('personal-invites','territory','Histórias da Carcaça','personalInvites',[1,3,5,10,20],n=>'Receba convites pessoais em '+n+' localidades.',15);
  l('civic-completed','territory','Aliado dos moradores','civicCompleted',[1,5,15,40,100],n=>'Atenda '+n+' pedidos comunitários com sucesso.',15);
  l('civic-helped','territory','Rede de confiança','civicHelped',[1,3,5,10,20],n=>'Atenda pedidos de '+n+' comunidades diferentes.',18);
  l('warehouses','logistics','Celeiros da legião','warehouseLevels',[1,5,10,25,100],n=>'Construa '+n+' níveis de armazéns.',20);

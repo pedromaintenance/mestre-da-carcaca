@@ -1,9 +1,9 @@
 // Oficinas territoriais. Insumos pagos no despacho; saída discreta e idempotente.
-import {gear,actorFor,actorPower,healthy,resourceDefs} from './balance.js?v=0.8.3';
-import {siteResource,workerAttributes,economicRecord,stockLimit} from './territory.js?v=0.8.3';
-import {localityById} from './exploration-data.js?v=0.8.3';
-import {regions} from './data.js?v=0.8.3';
-import {professionMultiplier,awardProfession} from './professions.js?v=0.8.3';
+import {gear,actorFor,actorPower,healthy,resourceDefs} from './balance.js?v=0.8.4';
+import {siteResource,workerAttributes,economicRecord,stockLimit} from './territory.js?v=0.8.4';
+import {localityById} from './exploration-data.js?v=0.8.4';
+import {regions} from './data.js?v=0.8.4';
+import {professionMultiplier,awardProfession} from './professions.js?v=0.8.4';
 const nat=n=>Number.isSafeInteger(n)&&n>=0;
 const obj=o=>o&&typeof o==='object'&&!Array.isArray(o);
 export const industries=[

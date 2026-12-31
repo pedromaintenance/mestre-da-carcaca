@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {act,fresh,migrate,validate,chance,missionStatus,partyLimit} from '../src/engine.js';
 import {regions} from '../src/data.js';
 import {localities} from '../src/exploration-data.js';
-import {permanentMissions,boardMissions,missionById,scoutMissionId,siteDiscovered,missionSources,missionTeamLimit} from '../src/mission-generator.js?v=0.8.3';
+import {permanentMissions,boardMissions,missionById,scoutMissionId,siteDiscovered,missionSources,missionTeamLimit} from '../src/mission-generator.js?v=0.8.4';
 import {rewardSummary} from '../src/rewards.js';
 const t=Date.UTC(2026,11,30),zero=()=>0;
 const home=localities.filter(x=>x.region==='grama'),site=home[0],other=localities.find(x=>x.region!=='grama');

@@ -1,10 +1,10 @@
 // Deterministic residents: stable identity, hourly routine and social pairing, compact saves.
 // Names, schedules and interactions are fictional procedural gameplay, not canonical lore.
-import {localities,localityById} from './exploration-data.js?v=0.8.3';
-import {regions} from './data.js?v=0.8.3';
-import {siteResource,stockLimit,economicRecord} from './territory.js?v=0.8.3';
-import {recipeById,recipeAvailable,applyIndustry} from './industry.js?v=0.8.3';
-import {CENTRAL,stock,marketQuote,cargoRoom,applyLogistics,sendAutonomousSupply,convoyQuote} from './logistics.js?v=0.8.3';
+import {localities,localityById} from './exploration-data.js?v=0.8.4';
+import {regions} from './data.js?v=0.8.4';
+import {siteResource,stockLimit,economicRecord} from './territory.js?v=0.8.4';
+import {recipeById,recipeAvailable,applyIndustry} from './industry.js?v=0.8.4';
+import {CENTRAL,stock,marketQuote,cargoRoom,applyLogistics,sendAutonomousSupply,convoyQuote} from './logistics.js?v=0.8.4';
 const H=3600000,nat=n=>Number.isSafeInteger(n)&&n>=0,obj=o=>o&&typeof o==='object'&&!Array.isArray(o);
 const hash=x=>{let h=2166136261;for(const c of String(x))h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0;};
 const level=id=>regions.find(r=>r.id===localityById(id)?.region)?.rank||0;
@@ -39,26 +39,54 @@ export function politicalTensions(s,id){const p=politicsSite(s,id);return groupP
 export function politicalGroups(s,id){const p=politicsSite(s,id),members=factions.map(()=>0);for(let i=0;i<population(id);i++)members[personality(id,i).group]++;return factions.map((f,i)=>({...f,index:i,members:members[i],influence:p.influence[i],renown:p.renown[i]}));}
 export function canSocialTalk(s,id,index,now=s.lastNow){const p=politicsSite(s,id),day=Math.floor(now/H/24);return socialKnown(s,id)&&!!personality(id,index)&&socialContact(s,id,index).last<day&&(p.day!==day||p.talks<3);}
 function reputation(s,id,index,delta,day,talk=false){const p=politicsState(s,id),group=personality(id,index).group;const old=socialContact(s,id,index),prev=p.renown[group];p.contacts[index]={score:clamp(old.score+delta,-100,100),last:talk?day:old.last,talks:old.talks+(talk?1:0)};p.renown[group]=clamp(p.renown[group]+delta,-100,100);
- const keys=Object.keys(p.contacts);if(keys.length>24){const drop=keys.filter(k=>Number(k)!==index).sort((a,b)=>p.contacts[a].last-p.contacts[b].last||Math.abs(p.contacts[a].score)-Math.abs(p.contacts[b].score)||Number(a)-Number(b))[0];delete p.contacts[drop];}return p.renown[group]-prev;
+ const keys=Object.keys(p.contacts);if(keys.length>24){const drop=keys.filter(k=>Number(k)!==index&&Number(k)!==storySite(s,id)?.issuer).sort((a,b)=>p.contacts[a].last-p.contacts[b].last||Math.abs(p.contacts[a].score)-Math.abs(p.contacts[b].score)||Number(a)-Number(b))[0];delete p.contacts[drop];}return p.renown[group]-prev;
 }
-export const civicJobs={shortage:['Abastecer a comunidade','Apoio','FOR','CAR'],interruption:['Restaurar a produção','Apoio','INT','DES'],dispute:['Mediar a disputa','Apoio','CAR','SAB'],cooperation:['Ajudar no mutirão','Apoio','FOR','CON'],festival:['Apoiar a celebração','Apoio','CAR','DES']};
+export const storyBranches=[
+ {id:'supply',kind:'personalSupply',name:'Acordo de abastecimento',description:'Compra de materiais na feira local com desconto de 10% (mínimo 1 ouro), sem alterar a venda.'},
+ {id:'guard',kind:'personalGuard',name:'Pacto de proteção',description:'Moradores contribuem com +4 de defesa enquanto o assentamento for seu.'},
+ {id:'care',kind:'personalCare',name:'Rede de solidariedade',description:'A comunidade produz até 1 provisão civil adicional por hora.'}
+];
+export const storySite=(s,id)=>s.society?.stories?.[id]||null;
+const personalKind=k=>storyBranches.some(b=>b.kind===k);
+export const storyPact=(s,id)=>storySite(s,id)?.phase==='resolved'?storySite(s,id).branch:null;
+export const civicJobs={personalSupply:['Firmar acordo de abastecimento','Apoio','CAR','INT'],personalGuard:['Organizar a vigília comunitária','Apoio','CON','SAB'],personalCare:['Organizar a rede de amparo','Apoio','CAR','SAB'],shortage:['Abastecer a comunidade','Apoio','FOR','CAR'],interruption:['Restaurar a produção','Apoio','INT','DES'],dispute:['Mediar a disputa','Apoio','CAR','SAB'],cooperation:['Ajudar no mutirão','Apoio','FOR','CON'],festival:['Apoiar a celebração','Apoio','CAR','DES']};
 export const civicRequestId=(site,r)=>'civic:'+site+':'+r.hour+':'+r.kind+':'+r.issuer;
 export function civicRequest(s,site){return s.society?.requests?.[site]||null;}
-export function civicRequestActive(s,site){const r=civicRequest(s,site);return !!r&&s.missions.some(m=>!m.claimed&&m.template===civicRequestId(site,r));}
-export function civicRequestOpen(s,site,now=s.lastNow){const r=civicRequest(s,site);return !!r&&socialKnown(s,site)&&Math.floor(now/H)<r.hour+48&&!civicRequestActive(s,site);}
+export function civicRequestActive(s,site,r=civicRequest(s,site)){return !!r&&s.missions.some(m=>!m.claimed&&m.template===civicRequestId(site,r));}
+export function civicRequestOpen(s,site,now=s.lastNow,r=civicRequest(s,site)){return !!r&&socialKnown(s,site)&&Math.floor(now/H)<r.hour+48&&!civicRequestActive(s,site,r);}
+export function personalRequest(s,site){const t=storySite(s,site);return t?.phase==='task'?t.request:null;}
+export function requestForId(s,site,id){return [civicRequest(s,site),personalRequest(s,site)].find(r=>r&&civicRequestId(site,r)===id)||null;}
+export function storyChoicesAvailable(s,site,now=s.lastNow){
+ const t=storySite(s,site);if(!t||t.phase==='resolved'||!socialKnown(s,site)||Math.floor(now/H)<t.readyAt||socialContact(s,site,t.issuer).score<8)return false;
+ return t.phase==='choice'||t.phase==='task'&&!civicRequestActive(s,site,t.request)&&!civicRequestOpen(s,site,now,t.request);
+}
+function startStory(s,id,index,hour){
+ if(!storySite(s,id)&&socialContact(s,id,index).score>=8)s.society.stories[id]={issuer:index,created:hour,phase:'choice',branch:null,readyAt:hour,attempts:0,request:null,history:[[hour,'invited','']]};
+}
+function storyNote(t,hour,event,branch){t.history.push([hour,event,branch]);t.history=t.history.slice(-6);}
+function chooseStory(s,id,branch,now){
+ const opt=storyBranches.find(b=>b.id===branch),t=storySite(s,id),hour=Math.floor(now/H);
+ if(!opt||!storyChoicesAvailable(s,id,now))throw Error('Acordo pessoal indisponível.');
+ t.phase='task';t.branch=branch;t.attempts++;t.request={hour,kind:opt.kind,issuer:t.issuer};storyNote(t,hour,'chosen',branch);
+}
+
 function maybeRequest(s,id,hour,kind,a){
- if(!Object.hasOwn(civicJobs,kind)||!socialKnown(s,id))return;
+ if(!Object.hasOwn(civicJobs,kind)||personalKind(kind)||!socialKnown(s,id))return;
  const p=politicsState(s,id),old=civicRequest(s,id);if(civicRequestActive(s,id)||old&&hour<old.hour+48||p.lastRequest&&hour-p.lastRequest<24)return;
  const issuer=a>=0?a:civicGovernor(id,hour).index;s.society.requests[id]={hour,kind,issuer};p.lastRequest=hour;p.missions++;
 }
 export function resolveCivicRequest(s,m,result,now){
- const r=civicRequest(s,m.site);if(!r||civicRequestId(m.site,r)!==m.id)throw Error('Pedido comunitário inválido.');
+ const r=requestForId(s,m.site,m.id);if(!r)throw Error('Pedido comunitário inválido.');
  const p=politicsState(s,m.site),c=civicState(s,m.site),full=result==='sucesso'||result==='excepcional',partial=result==='parcial',delta=full?8:partial?2:-3;
  const change=reputation(s,m.site,r.issuer,delta,Math.floor(now/H/24));if(full)p.completed++;else p.failed++;
  c.morale=clamp(c.morale+(full?5:partial?1:-2),0,100);
  if(full&&['shortage','interruption'].includes(r.kind)){const n=Math.min(civicDemand(m.site)*2,Math.max(0,civicDemand(m.site)*24-c.provisions));c.provisions+=n;c.produced+=n;p.relief+=n;}
- civicEvent(s,m.site,s.society.lastHour,full?'requestSolved':partial?'requestPartial':'requestFailed',r.issuer);delete s.society.requests[m.site];
- return (full?' Pedido comunitário atendido.':partial?' Ajuda parcial.':' Pedido não atendido.')+' Reputação da facção: '+(change>=0?'+':'')+change+'.';
+ civicEvent(s,m.site,s.society.lastHour,full?'requestSolved':partial?'requestPartial':'requestFailed',r.issuer);
+ if(personalKind(r.kind)){
+  const t=storySite(s,m.site),hour=Math.floor(now/H);storyNote(t,hour,full?'resolved':partial?'partial':'failed',t.branch);
+  t.phase=full?'resolved':'choice';t.readyAt=hour+(full?0:24);t.request=null;if(!full)t.branch=null;
+ }else{delete s.society.requests[m.site];if(full)startStory(s,m.site,r.issuer,Math.floor(now/H));}
+ return (full?' Pedido comunitário atendido.':partial?' Ajuda parcial.':' Pedido não atendido.')+' Reputação da facção: '+(change>=0?'+':'')+change+'.'+(personalKind(r.kind)&&full?' Acordo permanente firmado.':'');
 }
 
 const roles=['Abastecimento','Produção','Segurança','Comércio'];
@@ -89,8 +117,20 @@ export const civicPriority=(s,id)=>roles[civicSite(s,id).priority];
 export function civicGovernor(id,hour=0){if(!population(id))return null;const seed=siteSeeds.get(id),index=1+seed%(population(id)-1);return {...resident(id,index,hour),orientation:roles[mix(seed,index,13)%roles.length],policy:mix(seed,index,13)%roles.length};}
 export const civicDemand=demandFor;
 const civicState=(s,id)=>s.society.civic[id]??=initialCivic(id);
+// A small archive of actual encounters that became noteworthy. Each tracked pair is
+// updated only when it really meets again, including after the 336 hour rolling window.
+export function enduringRelations(s,id,index){return (s.society?.bonds?.[id]||[]).filter(b=>b[0]===index||b[1]===index).map(b=>({index:b[0]===index?b[1]:b[0],score:b[2],meetings:b[3],last:b[4],label:relationLabel(b[2])})).sort((a,b)=>b.meetings-a.meetings||a.index-b.index);}
+function rememberBond(s,id,hour,a,b){
+ if(a<0||b<0||pairIndex(id,a,hour)!==b)return;
+ const list=s.society.bonds[id]??=[],x=Math.min(a,b),y=Math.max(a,b);
+ if(list.some(r=>r[0]===x&&r[1]===y))return;
+ if(list.length>=4)return; // retain first four consequential pairs, never erase their history
+ list.push([x,y,encounterDelta(id,x,y,hour,s.society.personalitySince),1,hour]);
+}
+function tickBonds(s,id,hour){for(const b of s.society.bonds[id]||[]){if(b[4]<hour&&pairIndex(id,b[0],hour)===b[1]){b[2]=clamp(b[2]+encounterDelta(id,b[0],b[1],hour,s.society.personalitySince),-100,100);b[3]++;b[4]=hour;}}}
+
 function civicEvent(s,id,hour,kind,a=-1,b=-1,amount=0,other=''){
- const c=civicState(s,id);c.events++;c.last.unshift([hour,kind,a,b,amount,other]);c.last=c.last.slice(0,EVENT_CAP);maybeRequest(s,id,hour,kind,a);
+ const c=civicState(s,id);c.events++;c.last.unshift([hour,kind,a,b,amount,other]);c.last=c.last.slice(0,EVENT_CAP);if(['cooperation','dispute','festival','harvest'].includes(kind))rememberBond(s,id,hour,a,b);maybeRequest(s,id,hour,kind,a);
 }
 export function civicEventText(site,e){
  const [hour,kind,a,b,amount,other]=e,names=[a,b].filter(x=>x>=0).map(i=>resident(site,i,hour)?.name).filter(Boolean);
@@ -106,12 +146,12 @@ function simulateCivicHour(s,hour){
   const owned=s.settlements[id]?.owned,builds=societySite(s,id).builds;
   let good=0,bad=0,helper=-1,disputer=-1;const p=politicsState(s,id),pulse=factions.map(()=>0),participation=factions.map(()=>0),clashes=groupPairs.map(()=>0);
   for(let a=0;a<n;a+=2){const b=pairIndex(id,a,hour),delta=encounterDelta(id,a,b,hour,s.society.personalitySince);const ga=personality(id,a).group,gb=personality(id,b).group;pulse[ga]+=delta;pulse[gb]+=delta;participation[ga]++;participation[gb]++;if(ga!==gb){const k=groupPairs.findIndex(([i,j])=>i===Math.min(ga,gb)&&j===Math.max(ga,gb));clashes[k]+=delta<0?3:delta>0?-1:0;}if(delta>0){good++;if(delta===2)helper=a;}else if(delta<0){bad++;disputer=a;}}
-  c.hours++;c.cooperation+=good;c.conflict+=bad;if(hour%6===seed%6){const mean=pulse.reduce((a,b)=>a+b,0)/n;for(let i=0;i<pulse.length;i++)p.influence[i]=clamp(p.influence[i]+Math.sign(pulse[i]/Math.max(1,participation[i])-mean)+(p.influence[i]<30?1:p.influence[i]>70?-1:0),0,100);for(let i=0;i<clashes.length;i++)p.friction[i]=clamp(p.friction[i]+Math.sign(clashes[i])-(p.friction[i]>60?1:p.friction[i]<-60?-1:0),-100,100);}
+  tickBonds(s,id,hour);c.hours++;c.cooperation+=good;c.conflict+=bad;if(hour%6===seed%6){const mean=pulse.reduce((a,b)=>a+b,0)/n;for(let i=0;i<pulse.length;i++)p.influence[i]=clamp(p.influence[i]+Math.sign(pulse[i]/Math.max(1,participation[i])-mean)+(p.influence[i]<30?1:p.influence[i]>70?-1:0),0,100);for(let i=0;i<clashes.length;i++)p.friction[i]=clamp(p.friction[i]+Math.sign(clashes[i])-(p.friction[i]>60?1:p.friction[i]<-60?-1:0),-100,100);}
   // Civil provisions are a separate closed simulation stock, never interchangeable with player inventory.
   const households=Math.ceil(n/4),active=Math.floor((households+3-(4-hour%4)%4)/4);
   const interrupted=mix(seed,Math.floor(hour/24),41)%9===0;
   if(interrupted&&hour%24===0)civicEvent(s,id,hour,'interruption');
-  const yieldN=Math.max(0,active+wave-(interrupted?Math.ceil(demand/2):0)+(owned&&builds.labor?2:0)+(c.morale>=75?1:c.morale<35?-2:0));
+  const yieldN=Math.max(0,active+wave-(interrupted?Math.ceil(demand/2):0)+(owned&&builds.labor?2:0)+(storyPact(s,id)==='care'&&hour>storySite(s,id).history.at(-1)[0]?1:0)+(c.morale>=75?1:c.morale<35?-2:0));
   const produced=Math.min(yieldN,Math.max(0,demand*24-c.provisions));c.provisions+=produced;c.produced+=produced;
   const used=Math.min(c.provisions,demand);c.provisions-=used;c.consumed+=used;
   const shortage=used<demand;c.morale=clamp(c.morale+(shortage?-3:c.provisions>demand*12?1:0)+(bad>n/6?-1:0),0,100);
@@ -136,7 +176,7 @@ function simulateCivicHour(s,hour){
 }
 export function mapPopulation(s,site){
  const loc=localityById(site);if(!loc)return null;const hour=s.society.lastHour;
- return {schema:'carcaca.population.v1',canonical:false,site:{id:loc.id,name:loc.name,region:loc.region},hour,anchors:anchors.filter(a=>a!=='moradia').map(a=>({id:site+':anchor:'+a,kind:a,x:null,y:null})).concat(Array.from({length:Math.ceil(population(site)/4)},(_,i)=>({id:site+':home:'+i,kind:'moradia',x:null,y:null}))),residents:Array.from({length:population(site)},(_,i)=>{const r=resident(site,i,hour);return {id:r.id,name:r.name,role:r.role,anatomy:r.anatomy,home:r.home,anchor:r.anchor==='moradia'?r.meetingHome:site+':anchor:'+r.anchor,partner:site+':resident:'+r.partner,activity:r.activity,personality:personality(site,i)};})};
+ return {schema:'carcaca.population.v1',canonical:false,site:{id:loc.id,name:loc.name,region:loc.region},hour,anchors:anchors.filter(a=>a!=='moradia').map(a=>({id:site+':anchor:'+a,kind:a,x:null,y:null})).concat(Array.from({length:Math.ceil(population(site)/4)},(_,i)=>({id:site+':home:'+i,kind:'moradia',x:null,y:null}))),residents:Array.from({length:population(site)},(_,i)=>{const r=resident(site,i,hour);return {id:r.id,name:r.name,role:r.role,anatomy:r.anatomy,home:r.home,anchor:r.anchor==='moradia'?r.meetingHome:site+':anchor:'+r.anchor,partner:site+':resident:'+r.partner,activity:r.activity,personality:personality(site,i),enduringRelations:enduringRelations(s,site,i).map(b=>({...b,id:site+':resident:'+b.index}))};})};
 }
 
 export function resident(site,index,hour=0){
@@ -151,19 +191,21 @@ export const improvements=[
  {id:'watch',icon:'🛡',name:'Posto de vigília',desc:'Vigias moradores somam 4 à defesa territorial.',cost:{gold:100,wood:4,stone:8}}
 ];
 export const societySite=(s,id)=>s.society?.sites[id]||{builds:{},paused:false,decisions:0,last:[]};
-export function migrateSociety(s){s.society??={lastHour:Math.floor(s.lastNow/H),hours:0,interactions:0,sites:{}};s.society.memory??=[];s.society.civic??={};s.society.politics??={};s.society.requests??={};s.society.personalitySince??=s.society.lastHour+1;return s;}
-function validPolitics(d){
+export function migrateSociety(s){s.society??={lastHour:Math.floor(s.lastNow/H),hours:0,interactions:0,sites:{}};s.society.memory??=[];s.society.civic??={};s.society.politics??={};s.society.requests??={};s.society.stories??={};s.society.bonds??={};s.society.personalitySince??=s.society.lastHour+1;return s;}
+function validPolitics(d,nowHour){
  if(d.personalitySince!==undefined&&(!nat(d.personalitySince)||d.personalitySince>d.lastHour+1))return false;
  const score=n=>Number.isInteger(n)&&n>=-100&&n<=100,vector=(a,fn)=>Array.isArray(a)&&a.length===factions.length&&a.every(fn);
  if(d.politics!==undefined&&(!obj(d.politics)||!Object.entries(d.politics).every(([id,p])=>population(id)&&obj(p)&&vector(p.influence,n=>nat(n)&&n<=100)&&vector(p.renown,score)&&Array.isArray(p.friction)&&p.friction.length===10&&p.friction.every(score)&&['talks','lastRequest','completed','failed','missions','relief'].every(k=>nat(p[k]))&&p.talks<=3&&Number.isInteger(p.day)&&p.day>=-1&&obj(p.contacts)&&Object.keys(p.contacts).length<=24&&Object.entries(p.contacts).every(([i,c])=>/^(0|[1-9]\d*)$/.test(i)&&Number(i)<population(id)&&obj(c)&&score(c.score)&&Number.isInteger(c.last)&&c.last>=-1&&nat(c.talks)))))return false;
- return d.requests===undefined||obj(d.requests)&&Object.entries(d.requests).every(([id,r])=>population(id)&&obj(r)&&nat(r.hour)&&r.hour<=d.lastHour&&Object.hasOwn(civicJobs,r.kind)&&nat(r.issuer)&&r.issuer<population(id));
+ if(d.stories!==undefined&&(!obj(d.stories)||!Object.entries(d.stories).every(([id,t])=>population(id)&&obj(t)&&nat(t.issuer)&&t.issuer<population(id)&&nat(t.created)&&nat(t.readyAt)&&nat(t.attempts)&&['choice','task','resolved'].includes(t.phase)&&Array.isArray(t.history)&&t.history.length>=1&&t.history.length<=6&&t.history.every(e=>Array.isArray(e)&&e.length===3&&nat(e[0])&&['invited','chosen','resolved','partial','failed'].includes(e[1])&&['',...storyBranches.map(b=>b.id)].includes(e[2]))&&(t.phase==='choice'?t.branch===null&&t.request===null:storyBranches.some(b=>b.id===t.branch&&(t.phase==='resolved'?t.request===null:obj(t.request)&&t.request.kind===b.kind&&t.request.issuer===t.issuer&&nat(t.request.hour)&&t.request.hour<=nowHour))))))return false;
+ if(d.bonds!==undefined&&(!obj(d.bonds)||!Object.entries(d.bonds).every(([id,rs])=>population(id)&&Array.isArray(rs)&&rs.length<=4&&new Set(rs.map(r=>Array.isArray(r)?r.slice(0,2).join(':'):'invalid')).size===rs.length&&rs.every(r=>Array.isArray(r)&&r.length===5&&nat(r[0])&&nat(r[1])&&r[0]<r[1]&&r[1]<population(id)&&score(r[2])&&nat(r[3])&&r[3]>0&&nat(r[4])&&r[4]<=d.lastHour))))return false;
+ return d.requests===undefined||obj(d.requests)&&Object.entries(d.requests).every(([id,r])=>population(id)&&obj(r)&&nat(r.hour)&&r.hour<=d.lastHour&&Object.hasOwn(civicJobs,r.kind)&&!personalKind(r.kind)&&nat(r.issuer)&&r.issuer<population(id));
 }
 function validCivic(d){
  if(d.memory!==undefined&&(!Array.isArray(d.memory)||d.memory.length>MEMORY||!d.memory.every((r,i)=>Array.isArray(r)&&r.length===2&&r.every(nat)&&r[0]<=r[1]&&r[0]>=Math.max(0,d.lastHour-MEMORY+1)&&r[1]<=d.lastHour&&(!i||r[0]>d.memory[i-1][1]+1))))return false;
  if(d.civic===undefined)return true;
  return obj(d.civic)&&Object.entries(d.civic).every(([id,c])=>localityById(id)&&obj(c)&&['provisions','morale','priority','hours','cooperation','conflict','produced','consumed','aidIn','aidOut','events'].every(k=>nat(c[k]))&&c.provisions<=demandFor(id)*24&&c.morale<=100&&c.priority<roles.length&&Array.isArray(c.last)&&c.last.length<=EVENT_CAP&&c.last.every(e=>Array.isArray(e)&&e.length===6&&nat(e[0])&&e[0]<=d.lastHour&&Object.hasOwn(eventNames,e[1])&&[e[2],e[3]].every(i=>Number.isInteger(i)&&i>=-1&&i<population(id))&&nat(e[4])&&(e[5]===''||!!localityById(e[5]))));
 }
-export function validSociety(s){const d=s.society;if(d===undefined)return true;return obj(d)&&nat(d.lastHour)&&nat(d.hours)&&nat(d.interactions)&&obj(d.sites)&&validCivic(d)&&validPolitics(d)&&Object.entries(d.sites).every(([id,x])=>localityById(id)&&s.settlements?.[id]?.owned&&obj(x)&&obj(x.builds)&&Object.entries(x.builds).every(([k,v])=>improvements.some(i=>i.id===k)&&v===true)&&typeof x.paused==='boolean'&&nat(x.decisions)&&Array.isArray(x.last)&&x.last.length<=6&&x.last.every(v=>typeof v==='string'&&v.length<=240));}
+export function validSociety(s){const d=s.society;if(d===undefined)return true;return obj(d)&&nat(d.lastHour)&&nat(d.hours)&&nat(d.interactions)&&obj(d.sites)&&validCivic(d)&&validPolitics(d,Math.floor(s.lastNow/H))&&Object.entries(d.sites).every(([id,x])=>localityById(id)&&s.settlements?.[id]?.owned&&obj(x)&&obj(x.builds)&&Object.entries(x.builds).every(([k,v])=>improvements.some(i=>i.id===k)&&v===true)&&typeof x.paused==='boolean'&&nat(x.decisions)&&Array.isArray(x.last)&&x.last.length<=6&&x.last.every(v=>typeof v==='string'&&v.length<=240));}
 export const societyDue=(s,now)=>Math.floor(now/H)>s.society.lastHour;
 const siteState=(s,id)=>s.society.sites[id]??={builds:{},paused:false,decisions:0,last:[]};
 function note(s,id,msg){const x=siteState(s,id);x.decisions++;x.last.unshift(msg);x.last=x.last.slice(0,6);}
@@ -206,7 +248,8 @@ export function updateSociety(s,now,ctx){
 }
 export function applySociety(s,a,ctx){
  const id=a.id,site=s.settlements[id];
- if(a.type==='societyTalk'){const index=a.index,topic=a.topic,day=Math.floor(s.lastNow/H/24);if(!localityById(id)||!ctx.regionOpen(s,localityById(id).region)||!canSocialTalk(s,id,index,s.lastNow)||!nat(topic)||topic>=factions.length)throw Error('Conversa indisponível.');const p=politicsState(s,id);if(p.day!==day){p.day=day;p.talks=0;}p.talks++;const delta=personality(id,index).group===topic?3:1;const change=reputation(s,id,index,delta,day,true);civicEvent(s,id,s.society.lastHour,'dialogue',index);ctx.log('Conversa com '+resident(id,index).name+': +'+change+' reputação da facção.');return;}
+ if(a.type==='societyStory'){if(!localityById(id)||!ctx.regionOpen(s,localityById(id).region))throw Error('Local indisponível.');chooseStory(s,id,a.branch,s.lastNow);ctx.log('Contrato pessoal: '+storyBranches.find(b=>b.id===a.branch).name);return;}
+ if(a.type==='societyTalk'){const index=a.index,topic=a.topic,day=Math.floor(s.lastNow/H/24);if(!localityById(id)||!ctx.regionOpen(s,localityById(id).region)||!canSocialTalk(s,id,index,s.lastNow)||!nat(topic)||topic>=factions.length)throw Error('Conversa indisponível.');const p=politicsState(s,id);if(p.day!==day){p.day=day;p.talks=0;}p.talks++;const delta=personality(id,index).group===topic?3:1;const change=reputation(s,id,index,delta,day,true);startStory(s,id,index,s.society.lastHour);civicEvent(s,id,s.society.lastHour,'dialogue',index);ctx.log('Conversa com '+resident(id,index).name+': +'+change+' reputação da facção.');return;}
  if(!localityById(id)||!site?.owned)throw Error('Conquiste o assentamento primeiro.');const x=siteState(s,id);
  if(a.type==='societyPause'){x.paused=!x.paused;return;}
  if(a.type!=='societyBuild')throw Error('Ação inválida.');const b=improvements.find(b=>b.id===a.building);if(!b||x.builds[b.id])throw Error('Melhoria indisponível.');
