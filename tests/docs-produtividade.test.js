@@ -1,0 +1,3 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {productivity} from '../docs/produtividade-data.js';
+test('territorial production respects stock and labor',()=>{const a=productivity({workers:0,hours:24}),b=productivity({workers:0,labor:true,hours:24});assert.equal(a.produced,0);assert.equal(b.produced,48);assert.equal(b.gold,96);const c=productivity({workers:100,hours:72});assert.ok(c.produced<=c.capacity);assert.ok(c.gold<=c.goldCapacity);});
+test('industrial specialization and escort improve quotes',()=>{const a=productivity(),b=productivity({career:20,craft:20,escorts:3});assert.ok(b.unitMs<=a.unitMs);assert.ok(b.convoy.risk<a.convoy.risk);assert.ok(b.expectedDelivery>a.expectedDelivery);assert.throws(()=>productivity({hours:73}));});
