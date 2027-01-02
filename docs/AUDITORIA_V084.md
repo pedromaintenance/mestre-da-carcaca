@@ -43,7 +43,7 @@ Referências relativas apontam para main e podem evoluir. Para reprodução hist
 | ID | Pendência | Ciclo |
 |---|---|---|
 | A01 | Auditar indústria, logística, treinamento, exploração, minigames, sociedade, crônica e domínios | D08 |
-| A02 | GDD com decisões de design e limites de escopo | D07 |
+| A02 | [GDD](GDD_V084.md) versionado; avaliação do proprietário pendente | D07 |
 | A03 | Catálogos derivados de dados reais | D09 |
 | A04 | Calculadoras que reutilizem funções reais quando possível | D10 |
 | A05 | Pesquisa por relevância e âncoras coerentes com blocos de código | D11 |
@@ -57,3 +57,5 @@ Referências relativas apontam para main e podem evoluir. Para reprodução hist
 Cada sistema deve distinguir comportamento atual, design pretendido e proposta. Fórmulas devem ter fonte, unidades, arredondamentos, exemplos e testes associados. Catálogos devem evitar duplicação manual. Portal deve ter pesquisa, navegação e links verificados em desktop e mobile. Nenhuma mudança de save, economia ou backend sem autorização separada. Testes não executados devem ser declarados. Após D13, apresentar evidências, pendências e solicitar avaliação; não marcar revisão concluída automaticamente.
 
 D06: leitura de código e testes existentes, sem nova execução local. Correções documentais apenas. Próximo ciclo D07.
+
+D07: GDD versionado, decisões anteriores separadas de propostas editoriais. Revisão permanece aberta.
