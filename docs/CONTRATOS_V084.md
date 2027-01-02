@@ -66,3 +66,116 @@ rev é revisão remota; seq é sequência local; syncedSeq identifica a sequênc
 ### Limites e compatibilidade
 
 O JSON Schema é deliberadamente permissivo quanto a campos extras e não verifica catálogos nem regras relacionais. Não é um novo formato de save, não altera backend, não introduz migração obrigatória. O motor continua sendo autoridade. A validação formal do schema e fixtures históricas será aprofundada em D12.6.
+
+## D12.2 — Interface de ações
+
+`act(previous, action, at = Date.now(), rng = Math.random)` recebe snapshot, ação com type, timestamp em milissegundos e fonte aleatória. Retorna novo snapshot; não persiste nem sincroniza. Clona previous, migra, usa max(lastNow, at), atualiza território e indústria (exceto coletas industriais), despacha ação, registra crônica e incrementa seq. Exceções rejeitam a transação; o snapshot original permanece intacto. Não é uma API HTTP nem garantia de replay determinístico: uid usa UUID ou relógio/aleatoriedade global. Não pressupor que toda ação é idempotente.
+
+Catálogo de 66 tipos, incluindo gameStart desativado. Interrogação indica parâmetro opcional ou condicional. IDs são contextuais: id de missão oferecida não é id de expedição iniciada; hero identifica necromante; species identifica catálogo, não servo. O motor é autoridade sobre custos e elegibilidade.
+
+### Motor central
+
+| type | Parâmetros além de type | Efeito e condição principal |
+|---|---|---|
+| worldTick | — | Atualiza automação e sociedade |
+| ritual | ritual, target, donor?, attr? | Executa ritual conforme ritualQuote; limpa regras órfãs |
+| healBatch | ids, what, cost | Trata lote; custo deve coincidir com cotação atual |
+| heal | id, what | Recupera PV ou essência; cobra healCost |
+| emergency | — | Recupera 25% PV do herói incapacitado sem ouro suficiente; intervalo 8h |
+| buyGearBatch | id, count | Compra lote de equipamento desbloqueado |
+| buyGear | id | Compra equipamento desbloqueado |
+| equipGear | actor, id | Equipa item disponível |
+| unequipGear | actor, id | Remove equipamento |
+| travel | id | Viaja para região aberta; limpa encontro ao mudar |
+| visitSite | id | Seleciona local da região atual |
+| explore | id | Sorteia encontro no local atual; exige herói livre e saudável |
+| exploreLeave | id | Encerra encontro sem desafio ativo |
+| exploreChoice | encounter, id | Inicia desafio da opção do evento |
+| setCombatParty | ids | Salva formação de servos sem reservar participantes |
+| startBattle | id, ids?, encounter? | Inicia combate com criatura regional e equipe disponível |
+| strike | move, unitId? | Executa turno; pode concluir combate e conceder recompensas |
+| retreat | — | Encerra combate mantendo ferimentos e essência |
+| buyDiamond | — | Compra diamante pelo preço CONFIG |
+| raise | id | Consome cadáver e diamante; cria servo |
+| favorite | id | Alterna favorito do servo |
+| developDomain | id, path | Melhora domínio conquistado; especialização fixa |
+| mission | id, ids | Reserva equipe e fixa resultado e prazo |
+| claim | id | Recolhe missão concluída |
+| claimBatch | — | Recolhe todas as missões prontas |
+| quest | id | Recolhe objetivo elegível |
+| questBatch | ids | Recolhe objetivos com elegibilidade congelada |
+| tribute | id | Recebe tributo diário de domínio conquistado |
+| trainStart | id, program | Paga treino de servo livre; fixa XP e prazo |
+| trainClaim | id | Credita XP do treino concluído |
+| upgrade | id | Compra nível de melhoria da cripta |
+| gameStart | actor? | Legado desativado; sempre rejeitado |
+| gamePlay | id, input? | Executa entrada do desafio ativo |
+| gameAbandon | — | Abandona desafio; resultado parcial |
+
+### Território
+
+| type | Parâmetros além de type | Efeito e condição principal |
+|---|---|---|
+| settlementCollectAll | — | Recolhe cofres disponíveis |
+| settlementAttack | id, ids | Inicia assalto; equipe livre e saudável |
+| settlementClaim | id | Resolve assalto terminado; saque ou cooldown |
+| settlementAssignBatch | id, ids, role | Lota servos livres; respeita vagas de guarda |
+| settlementReleaseBatch | id, role | Libera todos os servos da função |
+| settlementAssign | id, actor, role | Lota servo livre |
+| settlementRelease | id, actor | Libera servo lotado |
+| settlementWarehouse | id | Compra nível de armazém até 10 |
+| settlementUpgrade | id | Compra nível de defesa até 10 |
+| settlementCollect | id | Transfere cofre não vazio à cripta |
+
+### Indústria
+
+| type | Parâmetros além de type | Efeito e condição principal |
+|---|---|---|
+| industryBuild | id | Constrói oficina em local conquistado acessível |
+| industryStart | id, recipe, actor, count, auto, local?, repeat? | Consome insumos e ouro; inicia ordem; repeat cria regra logística |
+| industryClaim | id | Recolhe produtos prontos |
+| industryCollectAll | — | Recolhe produtos prontos de todas as oficinas |
+
+### Logística
+
+| type | Parâmetros além de type | Efeito e condição principal |
+|---|---|---|
+| logisticsSend | from, to, key, count, ids | Envia carga; cobra frete e fixa risco |
+| logisticsContract | from, to, key, count, ids | Envia carga de contrato disponível |
+| logisticsRecover | id, mode | Recupera perdas por pagamento ou desvio |
+| logisticsRoute | from, to, key, ids, min, max, keep, priority? | Cria rota automática com orçamento |
+| logisticsRouteStop | id | Remove rota |
+| logisticsQueue | id, recipe, actor, count, local, priority? | Adiciona ordem à fila; máximo cinco por oficina |
+| logisticsQueueRemove | id, index | Remove ordem da fila |
+| logisticsPriority | kind, id, index?, priority | Ajusta prioridade 1 a 3 |
+| logisticsClaim | id | Recolhe caravana chegada |
+| logisticsClaimAll | — | Recolhe todas as caravanas chegadas |
+| logisticsTrade | id, key, count, side | Compra ou vende dentro da cota diária |
+| logisticsBudget | budget, reserve | Define orçamento e reserva |
+| logisticsRule | id, recipe, actor, count, local | Configura produção repetida com orçamento |
+| logisticsStop | id | Remove regra de produção |
+
+### Sociedade
+
+| type | Parâmetros além de type | Efeito e condição principal |
+|---|---|---|
+| societyStory | id, branch | Escolhe ramo de contrato pessoal disponível |
+| societyTalk | id, index, topic | Conversa com residente; altera reputação e política |
+| societyPause | id | Alterna pausa da automação local conquistada |
+| societyBuild | id, building | Compra melhoria autônoma única em local conquistado |
+
+### Valores e restrições
+
+- strike.move: attack, guard, spell, curse, drain, servo, command. servo exige unitId, essência e recarga disponível. spell custa 1 essência; curse e drain custam 2. Vitória concede ouro da espécie, XP do herói de 35% do ouro arredondado, XP de servos vivos de 25%, ossos e cadáver se houver espaço.
+- ritual.ritual: sacrifice, fusion, boil, restore, distill. target é cadáver no sacrifício; donor obrigatório na fusão; attr obrigatório na ebulição. Consultar ritualQuote antes de executar.
+- heal.what: hp, essence, both; role: guard, worker; logisticsTrade.side: buy, sell; logisticsRecover.mode: pay, detour; logisticsPriority.kind: route, queue ou regra de produção (fallback do motor).
+- Caravanas: até três escoltas distintas, carga até 100, origem e destino distintos; contratos exigem oferta correspondente. Rotas exigem min >= 1, max > min, max <= 1000 e capacidade de destino; keep <= 1000. Orçamento até 100000 e reserva até 1000000, inteiros não negativos.
+- industryStart exige auto booleano, count inteiro positivo dentro do orçamento de receita, oficina livre e ator elegível; autonomous é reservado à simulação interna. repeat pode falhar se regra logística inválida, rejeitando a transação inteira.
+- societyTalk: index de residente e topic inteiro de facção; limites diários e região acessível. societyBuild: labor, market, outpost, watch; cobra ouro, madeira e pedra.
+- Missões: resultado fixado no envio; recompensa no claim; fatores de ouro 1.35, 1, .35, 0. Treino fixa XP no início. Consultar as funções de cotação e os grimórios para fórmulas completas.
+
+### Integração segura
+
+Usar funções de leitura (validate, available, busy, chance, missionStatus, partyLimit, ritualQuote, convoyQuote, recipeBudget) antes de apresentar ações. Revalidar no momento da execução. Persistir somente o retorno bem-sucedido. Serializar ações concorrentes na interface; não enviar snapshots arbitrários de clientes externos como comandos confiáveis. Não expor token ou registro local completo.
+
+O arquivo actions-v1.json é índice descritivo, não schema de validação de payload. As entradas dos minigames dependem do tipo de desafio e não estão detalhadas aqui. Fontes: src/engine.js, society.js, territory.js, industry.js, logistics.js, rituals.js.
