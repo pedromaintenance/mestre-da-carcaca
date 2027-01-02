@@ -254,3 +254,5 @@ D06: [matriz de auditoria](AUDITORIA_V084.md), correções de calibração e pac
 - D12.5: 12 ADRs retrospectivos, integrados ao Codex e busca. Próximo D12.6 validação e compatibilidade.
 
 - D12.6: validação formal dos três schemas em CI, matriz de compatibilidade e política de migração proposta. Execução pendente. Próximo D13 governança documental.
+
+- D13.1: política de governança, matriz de impacto e critérios de aceite; manual de manutenção corrigido quanto à publicação do Codex. D12.5 publicado; D12.6 contratos JSON e testes unitários aprovados, deploy em andamento na consulta. Próximo D13.2.
