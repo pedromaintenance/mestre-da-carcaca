@@ -119,3 +119,5 @@ Comparação Git entre 31260a4f180acd6b99a329510fb43394f3fbbb5c e 025df279b7562e
 D13.2 run 53341604154: build e deploy concluídos com sucesso. Os 14 livros foram lidos e conferidos contra a lista explícita de publicação; referências locais extraídas, instalação, cooperação e sete arquivos de testes adicionais confirmados. Não houve verificação HTTP de todos os links externos nem recálculo independente de todas as fórmulas. Corrigida entrada direta #biblioteca que podia deixar leitor vazio. Roadmap, instalação e cooperação continuam acessíveis via GitHub, não como livros locais. Pendências: inspeção visual completa, homologação externa, fixtures históricas e payloads de minigames; manter no roadmap funcional. Nova correção de navegação aguarda CI.
 
 D13.4: roadmap pós-revisão com seis marcos candidatos; ordem e versões propostas, dependentes de aprovação. D13.3 run 53342137772 ainda em execução na consulta inicial.
+
+D13.5: relatório final integrado ao Codex; D13.3 build/deploy confirmados, D13.4 em execução na consulta inicial. Revisão aberta até aprovação explícita e confirmação da publicação final.
