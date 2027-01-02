@@ -214,3 +214,5 @@ D06: [matriz de auditoria](AUDITORIA_V084.md), correções de calibração e pac
 - D08.3: [Exploração, desafios e crônica](EXPLORACAO_V084.md) versionado; próximo D08.4.
 
 - D08.4: [Desenvolvimento da legião e domínios](PROGRESSAO_V084.md) versionado. D08 4/4 entregas; revisão aberta, próximo D09.
+
+- D09.1: Atlas geográfico em atlas.html, dados derivados dos módulos originais, filtros e dois testes de catálogo. Próximo D09.2 Bestiário. Revisão aberta.
