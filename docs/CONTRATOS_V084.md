@@ -262,3 +262,30 @@ Testar IDs estáveis entre horas, parceiros simétricos, âncoras sem coordenada
 ## D12.5 — Decisões arquiteturais
 
 Consultar [registro de ADRs](ADR_V084.md): 12 decisões retrospectivas, estados, alternativas, riscos e rastreabilidade.
+
+## D12.6 — Compatibilidade e validação
+
+| Interface | Versão | Estado |
+|---|---|---|
+| Snapshot Carcaça | schema 1 / balanceVersion 3 | Implementado; validação estrutural e semântica distintas |
+| Avatar Upgrade | produtor documentado 1.5.1 / cache v1 | Consumidor testável; backend real não homologado; curvas divergentes |
+| RPG Map Maker | formato v1 / editor 0.3.4 | Contrato de autoria; adaptador proposto |
+| População | carcaca.population.v1 | Exportação existente |
+| Manifesto espacial | carcaca.map-binding.v1 | Proposta, sem runtime |
+| Ações | índice v1 | Cobertura de tipos, não validação completa de payload |
+
+scripts/contracts-check.mjs compila os três JSON Schemas com Ajv 2020-12, verifica snapshots novos e após worldTick, round-trip JSON, migração sintética sem três subsistemas, rejeição de saldo negativo e divisor zero, e manifesto sintético válido/inválido. Região desconhecida demonstra que schema estrutural não substitui validate. Fixtures não são backups históricos reais. Ajv é dependência apenas de CI, não do jogo.
+
+### Política proposta de compatibilidade
+
+Preservar backup original; testar cópia; validar antes de substituir estado ativo; manter IDs e campos desconhecidos; não alterar schema por mera revisão editorial. Mudança incompatível exige versão explícita, migração testada, plano de recuperação e aprovação. Não reduzir rev remoto nem restaurar token a partir de backup. Não prometer downgrade sem teste. Para integração externa, validar referências e autorização além da estrutura JSON.
+
+### Pendências para ciclos funcionais
+
+1. Homologar produtor Avatar e validação de login, ordenar snapshots e decidir curva de progressão.
+2. Implementar adaptador espacial, validar referências de manifesto e medir desempenho.
+3. Obter fixtures históricas anonimizadas e testar migrações reais.
+4. Especificar payloads de minigames e validar parâmetros de ações.
+5. Homologar sincronização real e recuperação de conflitos em ambiente controlado.
+
+Nenhuma pendência acima autoriza mudança funcional nesta revisão.
