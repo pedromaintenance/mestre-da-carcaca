@@ -97,3 +97,5 @@ D11.4: dez páginas carregam codex.css; nove páginas internas usam codex-ui.js 
 D11.5: scripts/codex-smoke.cjs verifica renderização, erros JS/HTTP, overflow horizontal, pesquisa, links contextuais e simulação/exportação social. CI testa o diretório _site antes de publicar e guarda screenshots como artefato. Não equivale a inspeção visual humana nem cobre todos os fluxos. Execução inicial pendente.
 
 D12.1: CONTRATOS_V084.md e save-v1.schema.json derivados de engine, storage, cloud-save e app. Schema estrutural permissivo, não equivalente ao validate semântico. D11.5 CI confirmado (53334202593). Validação formal de schemas prevista em D12.6.
+
+D12.2: ações auditadas nos dispatchers engine, territory, industry, logistics, society e rituals. Índice descritivo actions-v1.json e teste de cobertura; payloads específicos de minigames e validação formal ficam pendentes. D12.1 publicação confirmada.
