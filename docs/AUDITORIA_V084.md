@@ -65,3 +65,5 @@ D08.1: [economia](ECONOMIA_V084.md), evidências E01–E10; A01 parcialmente ate
 D08.2: [sociedade](SOCIEDADE_V084.md), evidências S10–S23, 17 testes identificados sem reexecução. Integração espacial permanece proposta. A01 parcialmente atendida.
 
 D08.3: [exploração e crônica](EXPLORACAO_V084.md), X01–X17; 17 testes identificados, sem reexecução. Inventário específico de minigames pendente. Fuso dayKey confirmado America/Sao_Paulo; conversas sociais UTC.
+
+D08.4: [progressão](PROGRESSAO_V084.md), P01–P12; oito testes identificados sem reexecução. Bônus watch regional não incide sobre missões geradas; inventário de testes de domínios pendente.
