@@ -111,3 +111,9 @@ D12.6: Ajv 8.17.1 somente em CI; casos sintéticos de snapshot, avatar, manifest
 D13.1: GOVERNANCA_V084.md integrado à biblioteca e build. Corrigida descrição obsoleta do workflow no manual de manutenção. D12.5 build/deploy aprovados (53338739555); D12.6 npm test e Ajv aprovados (53338946297), smoke em execução na consulta. Política proposta, revisão aberta.
 
 D13.2: 16 requisitos rastreados, cobertura parcial explicitada; teste de caminhos e IDs não certifica cobertura semântica. D12.6 (53338946297) e D13.1 (53339170115) publicados com sucesso.
+
+## D13.3 — Auditoria transversal
+
+Comparação Git entre 31260a4f180acd6b99a329510fb43394f3fbbb5c e 025df279b7562ed41dd9d7d3564a2def0457bd3f: 217 commits à frente, zero atrás; arquivos alterados exclusivamente docs/, tests/docs-*, scripts de documentação, README e workflow Pages. Nenhum arquivo original de runtime alterado. Evidência: https://github.com/pedromaintenance/mestre-da-carcaca/compare/31260a4f180acd6b99a329510fb43394f3fbbb5c...025df279b7562ed41dd9d7d3564a2def0457bd3f
+
+D13.2 run 53341604154: build e deploy concluídos com sucesso. Os 14 livros foram lidos e conferidos contra a lista explícita de publicação; referências locais extraídas, instalação, cooperação e sete arquivos de testes adicionais confirmados. Não houve verificação HTTP de todos os links externos nem recálculo independente de todas as fórmulas. Corrigida entrada direta #biblioteca que podia deixar leitor vazio. Roadmap, instalação e cooperação continuam acessíveis via GitHub, não como livros locais. Pendências: inspeção visual completa, homologação externa, fixtures históricas e payloads de minigames; manter no roadmap funcional. Nova correção de navegação aguarda CI.
