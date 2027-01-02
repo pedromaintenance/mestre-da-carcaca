@@ -87,3 +87,5 @@ D10.4: produtividade-data.js usa fresh, updateTerritory, productionRate, stockLi
 D10.5: observatorio-data.js usa fresh/act worldTick, civicSite, politicalGroups, politicalTensions, mapPopulation e residentHistory. Cenário hipotético até 168h, ticks de 1/6/24/72h, oficina e estoque inicial opcionais via conquista; incursões desativadas, RNG fixo, exportação não canônica sem coordenadas. Dois testes adicionados. D10.4 workflow 53325495569 sucesso.
 
 D11.1: index.html e library.js reorganizados, preservando URLs dos nove catálogos/laboratórios e hashes dos dez documentos. Sem dependências externas; validação visual pendente.
+
+D11.2: search-data.js agrega os quatro catálogos existentes e capítulos Markdown, ignora blocos de código, normaliza acentos, prioriza títulos e limita a 60 resultados. Links de assentamentos apontam à região; demais catálogos recebem filtros por ID. Sem indexação de saves.
