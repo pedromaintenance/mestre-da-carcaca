@@ -204,3 +204,5 @@
 
 ## Segunda revisão documental — aberta até aprovação do proprietário
 D06: [matriz de auditoria](AUDITORIA_V084.md), correções de calibração e pacto. D07 GDD; D08 enciclopédia modular; D09 catálogos; D10 laboratório; D11 portal; D12 contratos; D13 governança. Nenhuma entrega encerra a revisão sem aprovação explícita.
+
+- D07: [Game Design Document](GDD_V084.md) versionado; nove decisões registradas. Próximo D08, sem encerramento da revisão.
