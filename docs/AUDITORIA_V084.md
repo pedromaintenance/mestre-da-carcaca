@@ -79,3 +79,5 @@ D09.4: economia-data.js importa arsenal, receitas, recursos, melhorias, domínio
 D10.1: laboratorio-data.js usa heroStats, servantStats, vitals, bond, servantHit, healCost e servantLevel. Comando nominal reproduz a expressão de engine.js, não executa combate. Limites de entrada documentais; dois testes adicionados. D09.4 publicação confirmada (53323323252).
 
 D10.2: expedicoes-data.js importa chance, combatOrderPower, referencePower, calibratedMission e missionCareerXP; reproduz fatores de recompensa e desgaste de engine.js e oferta comum de mission-generator.js. Não simula aquisição, cura, recompensas especiais ou ocupação. Dois testes adicionados. D10.1 workflow 53324156822 sucesso.
+
+D10.3: alquimia-data.js executa applyRitual e ritualQuote em estados descartáveis; árvore de fusões iguais calcula custo de ambas as subárvores. Exclui captura e reanimação; dois testes adicionados.
