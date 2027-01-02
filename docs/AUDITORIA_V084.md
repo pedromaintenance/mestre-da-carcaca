@@ -93,3 +93,5 @@ D11.2: search-data.js agrega os quatro catálogos existentes e capítulos Markdo
 D11.3: related.js centraliza links; atlas abre detalhes por ID, catálogos aceitam filtros de região, laboratórios recebem espécie ou assentamento. Relações econômicas por busca textual; validação de navegação no navegador pendente.
 
 D11.4: dez páginas carregam codex.css; nove páginas internas usam codex-ui.js para filtros e tabelas dinâmicas. CSS local da biblioteca preservado. D11.3 testes e publicação confirmados. Inspeção visual pendente.
+
+D11.5: scripts/codex-smoke.cjs verifica renderização, erros JS/HTTP, overflow horizontal, pesquisa, links contextuais e simulação/exportação social. CI testa o diretório _site antes de publicar e guarda screenshots como artefato. Não equivale a inspeção visual humana nem cobre todos os fluxos. Execução inicial pendente.
