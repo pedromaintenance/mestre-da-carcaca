@@ -1,5 +1,6 @@
 import {ATTR,regions,missions,quests} from '../src/data.js?v=0.8.4';
 import {localities,microEvents,eventRewardLabels} from '../src/exploration-data.js?v=0.8.4';
+import {eventChallenge,eventPayout} from '../src/exploration.js?v=0.8.4';
 import {games} from '../src/minigames.js?v=0.8.4';
 import {chronicleCategories} from '../src/objective-catalog.js?v=0.8.4';
 import {missionProfession,professionById} from '../src/professions.js?v=0.8.4';
@@ -8,7 +9,7 @@ export {ATTR,regions};
 export function almanac(){
  const sites=new Map(localities.map(s=>[s.id,s])),categories=new Map(chronicleCategories.map(c=>[c.id,c.name]));
  return {
- events:microEvents.map(e=>({...e,name:e.title,description:e.scene,category:'Microevento',siteName:sites.get(e.site)?.name,attrs:[...new Set(e.options.flatMap(o=>o.attrs))],options:e.options.map(o=>({...o,rewardName:eventRewardLabels[o.reward]||o.reward}))})),
+ events:microEvents.map(e=>({...e,name:e.title,description:e.scene,category:'Microevento',siteName:sites.get(e.site)?.name,attrs:[...new Set(e.options.flatMap(o=>o.attrs))],options:e.options.map(o=>({...o,rewardName:eventRewardLabels[o.reward]||o.reward,challenge:eventChallenge({},e,o,Object.fromEntries(ATTR.map(k=>[k,10]))).game.name,payout:eventPayout(e,o,true),revisitPayout:eventPayout(e,o,true,true)}))})),
  missions:missions.map(m=>({...m,category:m.kind,attrs:[m.attr,m.secondary].filter(Boolean),profession:professionById(missionProfession(m))?.name})),
  games:games.map(g=>({...g,description:g.desc,category:'Minigame',attrs:[g.attr]})),
  quests:quests.map(q=>({...q,description:q.desc,category:categories.get(q.category)||q.category,attrs:[]}))
