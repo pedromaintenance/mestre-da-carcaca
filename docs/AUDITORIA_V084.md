@@ -75,3 +75,5 @@ D09.2: bestiario-data.js deriva atributos, perfis, poderes e localidades dos cat
 D09.3: almanaque-data.js importa microEvents, missions, games, quests e usa eventChallenge/eventPayout para desafios e recompensas. Atributos hipotéticos 10 apenas para resolver o tipo de desafio, não para prometer chances. Dois testes novos; execução pendente. D09.2 workflow 53322568578 sucesso.
 
 D09.4: economia-data.js importa arsenal, receitas, recursos, melhorias, domínios, programas, profissões e rituais; usa upgradeCost, defenseCost e warehouseCost. Custos nominais, não cotação de mercado nem disponibilidade no save. Dois testes novos; execução pendente. D09.3 workflow 53322884441 sucesso.
+
+D10.1: laboratorio-data.js usa heroStats, servantStats, vitals, bond, servantHit, healCost e servantLevel. Comando nominal reproduz a expressão de engine.js, não executa combate. Limites de entrada documentais; dois testes adicionados. D09.4 publicação confirmada (53323323252).
