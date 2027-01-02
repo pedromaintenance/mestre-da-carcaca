@@ -1,0 +1,4 @@
+const mobile=matchMedia('(max-width:760px)');
+for(const panel of document.querySelectorAll('main .filters')){const d=document.createElement('details');d.className='filter-panel';d.open=!mobile.matches||!panel.querySelector('input[type=search]');const s=document.createElement('summary');s.textContent=panel.querySelector('input[type=search]')?'Pesquisa e filtros':'Configurar cenário';panel.before(d);d.append(s,panel);}
+function wrapTables(){for(const t of document.querySelectorAll('main table')){if(t.parentElement.classList.contains('table-scroll'))continue;const w=document.createElement('div');w.className='table-scroll';w.tabIndex=0;w.setAttribute('role','region');w.setAttribute('aria-label','Tabela com rolagem horizontal');t.before(w);w.append(t);}}
+wrapTables();new MutationObserver(wrapTables).observe(document.querySelector('main'),{childList:true,subtree:true});
