@@ -201,3 +201,6 @@
 ## Consolidação documental v0.8.4 — D01 a D05
 - D01 manual; D02 mecânicas; D03 arquitetura; D04 manutenção; D05 biblioteca navegável em docs/index.html.
 - Preservados motor, saves e backend. Auditoria matemática complementar e schema exaustivo pendentes. Novas mecânicas somente mediante decisão explícita.
+
+## Segunda revisão documental — aberta até aprovação do proprietário
+D06: [matriz de auditoria](AUDITORIA_V084.md), correções de calibração e pacto. D07 GDD; D08 enciclopédia modular; D09 catálogos; D10 laboratório; D11 portal; D12 contratos; D13 governança. Nenhuma entrega encerra a revisão sem aprovação explícita.
