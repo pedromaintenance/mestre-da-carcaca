@@ -69,3 +69,5 @@ D08.3: [exploração e crônica](EXPLORACAO_V084.md), X01–X17; 17 testes ident
 D08.4: [progressão](PROGRESSAO_V084.md), P01–P12; oito testes identificados sem reexecução. Bônus watch regional não incide sobre missões geradas; inventário de testes de domínios pendente.
 
 D09.1: atlas-data.js consulta regiões, localidades, população e recursos diretamente; docs-atlas.test.js cobre integridade e filtros. Sem coordenadas inventadas; publicação e execução dos testes a confirmar.
+
+D09.2: bestiario-data.js deriva atributos, perfis, poderes e localidades dos catálogos originais; distingue movimentos da fonte de ações implementadas. Dois testes adicionados; execução a confirmar. D09.1 workflow 53322263414 concluído com sucesso.
