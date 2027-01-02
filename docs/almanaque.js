@@ -1,0 +1,18 @@
+import {ATTR,regions,almanac,filterAlmanac,coverage} from './almanaque-data.js';
+const $=id=>document.getElementById(id),el=(tag,value,cls)=>{const n=document.createElement(tag);if(value!==undefined)n.textContent=value;if(cls)n.className=cls;return n;};
+const names=new Map(regions.map(r=>[r.id,r.name]));
+function line(p,k,v){if(v==null)return;const n=el('p');n.append(el('strong',k+': '),document.createTextNode(String(v)));p.append(n);}
+function opts(id,values,all){const s=$(id);s.replaceChildren();for(const [v,t] of [['',all],...values]){const o=el('option',t);o.value=v;s.append(o);}}
+try{const data=almanac();
+ for(const [name,n] of [['Microeventos',data.events.length],['Abordagens',data.events.reduce((n,e)=>n+e.options.length,0)],['Modelos de expedição',data.missions.length],['Minigames',data.games.length],['Conquistas',data.quests.length]]){const d=el('div',undefined,'stat');d.append(el('small',name),el('strong',n.toLocaleString('pt-BR')));$('stats').append(d);}
+ function setup(){const rows=data[$('type').value];opts('region',[['global','Sem região específica'],...regions.map(r=>[r.id,r.name])],'Todas');opts('attr',ATTR.map(k=>[k,k]),'Todos');opts('category',[...new Set(rows.map(r=>r.category))].filter(Boolean).sort().map(k=>[k,k]),'Todas');$('region').disabled=!rows.some(r=>r.region);$('attr').disabled=!rows.some(r=>r.attrs.length);render();}
+ function render(){const type=$('type').value,rows=data[type],f=filterAlmanac(rows,{query:$('search').value,region:$('region').value,attr:$('attr').value,category:$('category').value});$('count').textContent=f.length+' de '+rows.length+' registros';$('cards').replaceChildren();const cov=coverage(f);$('coverage').replaceChildren();if(rows.some(r=>r.region)){for(const r of cov.regions)line($('coverage'),r.name,r.count);line($('coverage'),'Sem região específica',cov.global);}if(rows.some(r=>r.attrs.length))for(const r of cov.attrs)line($('coverage'),r.name,r.count);if(!rows.some(r=>r.region||r.attrs.length))line($('coverage'),'Registros',f.length);
+ for(const r of f){const c=el('article',undefined,'card');c.append(el('h2',r.name),el('small',[r.category,names.get(r.region),r.siteName].filter(Boolean).join(' · ')));if(r.description)c.append(el('p',r.description));if(r.attrs.length)line(c,'Atributos',r.attrs.join(' / '));
+ if(type==='events'){for(const o of r.options){const d=el('details');d.append(el('summary',o.label));line(d,'Atributos',o.attrs.join(' / '));line(d,'Recompensa temática',o.rewardName);line(d,'Resultado narrativo de sucesso',o.success);c.append(d);}}
+ if(type==='missions'){line(c,'Duração nominal',r.duration/60+' min');line(c,'Dificuldade base',r.difficulty);line(c,'Ouro / XP base',r.gold+' / '+r.xp);line(c,'Profissão',r.profession);line(c,'Material',r.material);line(c,'Alvo de caça',r.quarry);}
+ if(type==='games')line(c,'Nota','Desafio vinculado à exploração; não é fonte independente de recompensa.');
+ if(type==='quests'){line(c,'Métrica',r.metric);line(c,'Meta',r.target);line(c,'Ouro / XP',r.gold+' / '+r.xp);line(c,'Diamantes / ossos',(r.diamonds||0)+' / '+(r.bones||0));}
+ c.append(el('small',r.id));if(r.region){const a=el('a','Consultar região no Atlas');a.href='atlas.html#region-'+encodeURIComponent(r.region);const p=el('p');p.append(a);c.append(p);} $('cards').append(c);}
+ if(!f.length)$('cards').append(el('p','Nenhum registro corresponde aos filtros.'));}
+ $('type').addEventListener('change',setup);for(const id of ['search','region','attr','category'])$(id).addEventListener(id==='search'?'input':'change',render);setup();
+}catch(e){$('error').textContent=e.message;$('count').textContent='Catálogo indisponível';}
