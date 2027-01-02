@@ -248,3 +248,5 @@ D06: [matriz de auditoria](AUDITORIA_V084.md), correções de calibração e pac
 - D12.2: catálogo de 66 ações (65 ativas, 1 legado desativado), índice JSON e teste de cobertura. D12.1 publicado (53334514936). Próximo D12.3 Avatar Upgrade.
 
 - D12.3: contrato Avatar Upgrade, schema de cache e testes de consumidor. Divergência linear/exponencial registrada; nenhuma mudança de balanceamento. Próximo D12.4 RPG Map Maker.
+
+- D12.4: contrato espacial RMM v1, manifesto proposto e teste de projeção social. D12.2 e D12.3 publicados (53337328020, 53337743940). Próximo D12.5 ADRs.
