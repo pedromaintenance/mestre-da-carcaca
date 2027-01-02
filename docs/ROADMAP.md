@@ -244,3 +244,5 @@ D06: [matriz de auditoria](AUDITORIA_V084.md), correções de calibração e pac
 - D11.5: matriz Playwright de 10 páginas × 7 resoluções, screenshots e bloqueio de publicação em caso de falha. D11.4 confirmado (53329165477). D11.5 aguarda primeira execução. Próximo D12 contratos técnicos após validação.
 
 - D11.5: matriz e publicação confirmadas (53334202593). D12.1: contrato estrutural de snapshot schema 1, persistência e sincronização; próximo D12.2 catálogo de ações. Revisão aberta.
+
+- D12.2: catálogo de 66 ações (65 ativas, 1 legado desativado), índice JSON e teste de cobertura. D12.1 publicado (53334514936). Próximo D12.3 Avatar Upgrade.
