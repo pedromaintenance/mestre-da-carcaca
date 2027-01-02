@@ -236,3 +236,5 @@ D06: [matriz de auditoria](AUDITORIA_V084.md), correções de calibração e pac
 - D11.1: Codex Carcaça, entrada por cartões, grimórios agrupados, navegação recolhível e leitura responsiva. Próximo D11.2 pesquisa global. Revisão aberta.
 
 - D11.2: pesquisa global de capítulos e catálogos, relevância, filtros e links diretos. Próximo D11.3. Revisão aberta.
+
+- D11.3: referências cruzadas entre atlas, bestiário, almanaque, economia e laboratórios; âncoras individuais de assentamentos. Próximo D11.4.
