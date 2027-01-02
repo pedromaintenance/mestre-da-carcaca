@@ -228,3 +228,5 @@ D06: [matriz de auditoria](AUDITORIA_V084.md), correções de calibração e pac
 - D10.2: simulador de expedições N1–N5, equipe heterogênea e reserva homogênea, probabilidades, valor esperado e desgaste. D10.1 publicação confirmada (53324156822). Próximo D10.3. Revisão aberta.
 
 - D10.3: laboratório dos cinco rituais, árvore de fusões e ebulições sucessivas. Próximo D10.4. Revisão aberta.
+
+- D10.4: laboratório de produtividade, capacidade, defesa, oficina e caravanas. Próximo D10.5. Revisão aberta.
