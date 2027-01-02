@@ -246,3 +246,5 @@ D06: [matriz de auditoria](AUDITORIA_V084.md), correções de calibração e pac
 - D11.5: matriz e publicação confirmadas (53334202593). D12.1: contrato estrutural de snapshot schema 1, persistência e sincronização; próximo D12.2 catálogo de ações. Revisão aberta.
 
 - D12.2: catálogo de 66 ações (65 ativas, 1 legado desativado), índice JSON e teste de cobertura. D12.1 publicado (53334514936). Próximo D12.3 Avatar Upgrade.
+
+- D12.3: contrato Avatar Upgrade, schema de cache e testes de consumidor. Divergência linear/exponencial registrada; nenhuma mudança de balanceamento. Próximo D12.4 RPG Map Maker.
