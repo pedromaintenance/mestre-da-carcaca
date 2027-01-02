@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Proposed Carcaça map binding v1",
+  "type": "object",
+  "required": [
+    "schema",
+    "mapId",
+    "revision",
+    "siteId",
+    "spawnEventId",
+    "anchors"
+  ],
+  "properties": {
+    "schema": {
+      "const": "carcaca.map-binding.v1"
+    },
+    "mapId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "revision": {
+      "type": "string",
+      "minLength": 1
+    },
+    "siteId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "spawnEventId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "anchors": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "residents": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "charset",
+          "slot"
+        ],
+        "properties": {
+          "charset": {
+            "type": "string",
+            "minLength": 1
+          },
+          "slot": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 7
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}
