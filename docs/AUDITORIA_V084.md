@@ -59,3 +59,5 @@ Cada sistema deve distinguir comportamento atual, design pretendido e proposta. 
 D06: leitura de código e testes existentes, sem nova execução local. Correções documentais apenas. Próximo ciclo D07.
 
 D07: GDD versionado, decisões anteriores separadas de propostas editoriais. Revisão permanece aberta.
+
+D08.1: [economia](ECONOMIA_V084.md), evidências E01–E10; A01 parcialmente atendida. Testes não reexecutados; cobertura de contratos, filas e rotas pendente.
