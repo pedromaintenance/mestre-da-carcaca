@@ -258,3 +258,7 @@ Ações de mapa não concedem recompensas diretamente. Não aceitar custos/resul
 ### Aceite futuro
 
 Testar IDs estáveis entre horas, parceiros simétricos, âncoras sem coordenadas, referências de manifesto, colisão, falta de recursos, retorno de combate, mudança de revisão, população maior que capacidade visual, ausência de produção duplicada e desempenho em desktop/mobile. Testes deste ciclo cobrem somente exportação existente; não certificam adaptador, pathfinding ou mapa jogável. Cripta e Grama Cortada são candidatos iniciais, sem mapas oficiais escolhidos neste ciclo.
+
+## D12.5 — Decisões arquiteturais
+
+Consultar [registro de ADRs](ADR_V084.md): 12 decisões retrospectivas, estados, alternativas, riscos e rastreabilidade.
