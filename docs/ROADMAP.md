@@ -232,3 +232,5 @@ D06: [matriz de auditoria](AUDITORIA_V084.md), correções de calibração e pac
 - D10.4: laboratório de produtividade, capacidade, defesa, oficina e caravanas. Próximo D10.5. Revisão aberta.
 
 - D10.5: Observatório Social, ticks sucessivos, demografia, provisões, política, autonomia e exportação espacial. D10.4 publicado com sucesso (53325495569). D10 versionado; próximo D11 Codex Carcaça 2.0. Revisão aberta.
+
+- D11.1: Codex Carcaça, entrada por cartões, grimórios agrupados, navegação recolhível e leitura responsiva. Próximo D11.2 pesquisa global. Revisão aberta.
