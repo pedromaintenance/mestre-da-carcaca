@@ -83,3 +83,5 @@ D10.2: expedicoes-data.js importa chance, combatOrderPower, referencePower, cali
 D10.3: alquimia-data.js executa applyRitual e ritualQuote em estados descartáveis; árvore de fusões iguais calcula custo de ambas as subárvores. Exclui captura e reanimação; dois testes adicionados.
 
 D10.4: produtividade-data.js usa fresh, updateTerritory, productionRate, stockLimit, defenseStrength, raidStrength, recipeTime e convoyQuote. Estado isolado, estoque vazio, sem incursão executada. Retorno nominal da casa de ofícios exclui materiais e saturação. Dois testes adicionados.
+
+D10.5: observatorio-data.js usa fresh/act worldTick, civicSite, politicalGroups, politicalTensions, mapPopulation e residentHistory. Cenário hipotético até 168h, ticks de 1/6/24/72h, oficina e estoque inicial opcionais via conquista; incursões desativadas, RNG fixo, exportação não canônica sem coordenadas. Dois testes adicionados. D10.4 workflow 53325495569 sucesso.
