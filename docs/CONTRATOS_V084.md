@@ -179,3 +179,33 @@ Catálogo de 66 tipos, incluindo gameStart desativado. Interrogação indica par
 Usar funções de leitura (validate, available, busy, chance, missionStatus, partyLimit, ritualQuote, convoyQuote, recipeBudget) antes de apresentar ações. Revalidar no momento da execução. Persistir somente o retorno bem-sucedido. Serializar ações concorrentes na interface; não enviar snapshots arbitrários de clientes externos como comandos confiáveis. Não expor token ou registro local completo.
 
 O arquivo actions-v1.json é índice descritivo, não schema de validação de payload. As entradas dos minigames dependem do tipo de desafio e não estão detalhadas aqui. Fontes: src/engine.js, society.js, territory.js, industry.js, logistics.js, rituals.js.
+
+## D12.3 — Avatar Upgrade
+
+Fontes: src/balance.js, engine.js, cloud-save.js, app.js; [motor RPG AvatarUpgrade 1.5.1](https://github.com/pedromaintenance/avatar-upgrade/blob/main/docs/rpg-engine-v1.5.1.md) e [contratos do backend](https://github.com/pedromaintenance/avatar-upgrade/blob/main/docs/backend-contracts-v1.5.1.md).
+
+### Autoridade e divergência de progressão
+
+AvatarUpgrade é autoridade sobre XP de atividades reais. Carcaça é autoridade sobre XP necromântico, inventário, servos e mundo. Os seis IDs FOR, DES, CON, INT, SAB, CAR correspondem diretamente. O consumidor atual calcula atributo base = 1 + floor(max(0, XP)/max(1,xpPerLevel)), padrão 100. Equipamento adiciona bônus local. XP necromântico não aumenta atributos base.
+
+**Divergência confirmada:** AvatarUpgrade 1.5.1 usa custos exponenciais ceil(base * 1.35^(n-1)), acumulados; Carcaça 0.8.4 usa divisão linear. Com base 100 e XP 1000, AvatarUpgrade chega ao nível 6 (limiar 998), enquanto Carcaça chega a 11. Não interpretar o atributo importado como nível exibido no AvatarUpgrade. Preservar a regra atual nesta revisão; qualquer alinhamento futuro exige decisão de balanceamento, migração e testes.
+
+Limiar AvatarUpgrade: nível 2 = 100; 3 = 235; 4 = 418; 5 = 665; 6 = 998; 7 = 1447 (custos calculados diretamente da potência). Portanto XP 1000 corresponde ao nível 6.
+
+### Payload existente no consumidor
+
+```json
+{"xp":{"FOR":100,"DES":0,"CON":235,"INT":1000,"SAB":0,"CAR":0},"xpPerLevel":100,"updatedAt":null}
+```
+
+O schema avatar-v1.schema.json descreve o mínimo aceito pelo consumidor, não um endpoint novo. XP finito não negativo; xpPerLevel finito positivo (divisor efetivo mínimo 1); updatedAt opcional, sem validação de tipo no validate atual. Recomenda-se timestamp em milissegundos ou null. Nenhuma informação de saúde, missões pessoais, email ou token deve integrar esse payload.
+
+### Fluxo e identidade
+
+Login vincula profile.id a game.playerId. Local e sandbox não sincronizam. No login, app aplica remote.avatar diretamente se presente; em syncProfile, pull e push aplicam response.avatar apenas se validate do snapshot combinado passar. Ausência ou invalidez conserva o avatar anterior durante syncProfile. Não há comparação de updatedAt nem garantia de monotonicidade de XP; correções legítimas podem reduzir valores. A aplicação usa o último snapshot offline; sincronização automática em 60 minutos quando ativa e manual. O servidor deve autenticar e autorizar a identidade, nunca confiar apenas em playerId enviado pelo cliente.
+
+O código atual envia game completo no push, incluindo avatar em cache; isso não deve autorizar alteração de XP na fonte. A documentação do AvatarUpgrade não define API pública para esse intercâmbio; getState é interno e contém dados além do necessário. O adaptador produtor e a implantação real não foram homologados neste ciclo. Não expor getState, planilha ou credenciais. Uma integração futura deve fornecer somente a projeção autorizada dos seis XP, versão de contrato e timestamp, com mapeamento explícito de identidade e proteção contra resposta obsoleta.
+
+### Critérios de verificação
+
+Testes de consumidor: XP zero, limiares lineares, independência de XP local, atualização válida em pull/push, retenção de cache para payload inválido ou ausente. Testes não fazem chamadas reais a Apps Script. Alinhamento exponencial, validação no login e ordenação de snapshots são pendências, não mudanças de runtime.
