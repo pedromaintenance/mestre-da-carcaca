@@ -91,3 +91,5 @@ D11.1: index.html e library.js reorganizados, preservando URLs dos nove catálog
 D11.2: search-data.js agrega os quatro catálogos existentes e capítulos Markdown, ignora blocos de código, normaliza acentos, prioriza títulos e limita a 60 resultados. Links de assentamentos apontam à região; demais catálogos recebem filtros por ID. Sem indexação de saves.
 
 D11.3: related.js centraliza links; atlas abre detalhes por ID, catálogos aceitam filtros de região, laboratórios recebem espécie ou assentamento. Relações econômicas por busca textual; validação de navegação no navegador pendente.
+
+D11.4: dez páginas carregam codex.css; nove páginas internas usam codex-ui.js para filtros e tabelas dinâmicas. CSS local da biblioteca preservado. D11.3 testes e publicação confirmados. Inspeção visual pendente.
