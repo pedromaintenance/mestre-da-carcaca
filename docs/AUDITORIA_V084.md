@@ -61,3 +61,5 @@ D06: leitura de código e testes existentes, sem nova execução local. Correç�
 D07: GDD versionado, decisões anteriores separadas de propostas editoriais. Revisão permanece aberta.
 
 D08.1: [economia](ECONOMIA_V084.md), evidências E01–E10; A01 parcialmente atendida. Testes não reexecutados; cobertura de contratos, filas e rotas pendente.
+
+D08.2: [sociedade](SOCIEDADE_V084.md), evidências S10–S23, 17 testes identificados sem reexecução. Integração espacial permanece proposta. A01 parcialmente atendida.
