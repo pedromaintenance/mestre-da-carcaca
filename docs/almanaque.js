@@ -14,5 +14,5 @@ try{const data=almanac();
  if(type==='quests'){line(c,'Métrica',r.metric);line(c,'Meta',r.target);line(c,'Ouro / XP',r.gold+' / '+r.xp);line(c,'Diamantes / ossos',(r.diamonds||0)+' / '+(r.bones||0));}
  c.append(el('small',r.id));if(r.region){const a=el('a','Consultar região no Atlas');a.href='atlas.html#region-'+encodeURIComponent(r.region);const p=el('p');p.append(a);c.append(p);} $('cards').append(c);}
  if(!f.length)$('cards').append(el('p','Nenhum registro corresponde aos filtros.'));}
- $('type').addEventListener('change',setup);for(const id of ['search','region','attr','category'])$(id).addEventListener(id==='search'?'input':'change',render);setup();
+ $('type').addEventListener('change',setup);for(const id of ['search','region','attr','category'])$(id).addEventListener(id==='search'?'input':'change',render);const params=new URLSearchParams(location.search);if(params.has('type')&&Object.hasOwn(data,params.get('type')))$('type').value=params.get('type');if(params.has('q'))$('search').value=params.get('q');setup();
 }catch(e){$('error').textContent=e.message;$('count').textContent='Catálogo indisponível';}
