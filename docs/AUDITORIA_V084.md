@@ -107,3 +107,5 @@ D12.4: comparação com RMM v0.3.4 e adaptador D5.3 proposto; mapPopulation audi
 D12.5: registro retrospectivo de 12 ADRs; alternativas são análise editorial, não decisões históricas confirmadas. D12.4 build confirmado, deploy ainda em andamento na consulta inicial.
 
 D12.6: Ajv 8.17.1 somente em CI; casos sintéticos de snapshot, avatar, manifesto e migração. Não há fixtures históricas reais nem homologação de integrações externas. D12.5 execução ainda não confirmada na consulta.
+
+D13.1: GOVERNANCA_V084.md integrado à biblioteca e build. Corrigida descrição obsoleta do workflow no manual de manutenção. D12.5 build/deploy aprovados (53338739555); D12.6 npm test e Ajv aprovados (53338946297), smoke em execução na consulta. Política proposta, revisão aberta.
