@@ -250,3 +250,5 @@ D06: [matriz de auditoria](AUDITORIA_V084.md), correções de calibração e pac
 - D12.3: contrato Avatar Upgrade, schema de cache e testes de consumidor. Divergência linear/exponencial registrada; nenhuma mudança de balanceamento. Próximo D12.4 RPG Map Maker.
 
 - D12.4: contrato espacial RMM v1, manifesto proposto e teste de projeção social. D12.2 e D12.3 publicados (53337328020, 53337743940). Próximo D12.5 ADRs.
+
+- D12.5: 12 ADRs retrospectivos, integrados ao Codex e busca. Próximo D12.6 validação e compatibilidade.
