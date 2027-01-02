@@ -212,3 +212,5 @@ D06: [matriz de auditoria](AUDITORIA_V084.md), correções de calibração e pac
 - D08.2: [Enciclopédia social](SOCIEDADE_V084.md) versionada; D08.3 exploração, minigames e crônica a seguir.
 
 - D08.3: [Exploração, desafios e crônica](EXPLORACAO_V084.md) versionado; próximo D08.4.
+
+- D08.4: [Desenvolvimento da legião e domínios](PROGRESSAO_V084.md) versionado. D08 4/4 entregas; revisão aberta, próximo D09.
