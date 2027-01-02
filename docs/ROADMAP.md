@@ -260,3 +260,5 @@ D06: [matriz de auditoria](AUDITORIA_V084.md), correções de calibração e pac
 - D13.2: matriz inicial de 16 requisitos, JSON e teste de integridade; D12.6 e D13.1 publicados com sucesso. Próximo D13.3 auditoria final.
 
 - D13.3: comparação de baseline confirma zero alterações no runtime original; 14 livros conferidos, D13.2 build/deploy aprovados. Correção de entrada direta da biblioteca. Próximo D13.4 roadmap funcional pós-revisão.
+
+- D13.4: [roadmap funcional proposto](ROADMAP_POS_V084.md), seis marcos candidatos com dependências e aceite. Nenhum desenvolvimento funcional autorizado. Próximo D13.5 relatório final.
