@@ -27,7 +27,7 @@ jobs:
           cp src/*.js _site/src/
           cp -R oficina _site/oficina
           mkdir -p _site/docs
-          cp docs/index.html docs/library.js docs/MANUAL_V084.md docs/MECANICAS_V084.md docs/ARQUITETURA_V084.md docs/MANUTENCAO_V084.md docs/AUDITORIA_V084.md _site/docs/
+          cp docs/index.html docs/library.js docs/MANUAL_V084.md docs/MECANICAS_V084.md docs/ARQUITETURA_V084.md docs/MANUTENCAO_V084.md docs/AUDITORIA_V084.md docs/GDD_V084.md _site/docs/
       - uses: actions/upload-pages-artifact@v4
         with:
           path: _site
