@@ -1,5 +1,8 @@
 # Mestre da Carcaça v0.8.4
 RPG incremental de necromancia offline-first. O frontend público roda no GitHub Pages via Actions; os saves em nuvem são restritos a Pedro e Cacau.
+## Biblioteca da Carcaça
+[Portal de documentação](https://pedromaintenance.github.io/mestre-da-carcaca/docs/) · [Manual](docs/MANUAL_V084.md) · [Mecânicas](docs/MECANICAS_V084.md) · [Arquitetura](docs/ARQUITETURA_V084.md) · [Manutenção](docs/MANUTENCAO_V084.md).
+
 ## Instalação
 Leia [o guia atualizado](docs/INSTALACAO.md). Testes: `npm test` (Node 22).
 ## Identidade e persistência
