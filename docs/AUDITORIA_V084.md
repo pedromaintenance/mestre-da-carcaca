@@ -99,3 +99,5 @@ D11.5: scripts/codex-smoke.cjs verifica renderização, erros JS/HTTP, overflow 
 D12.1: CONTRATOS_V084.md e save-v1.schema.json derivados de engine, storage, cloud-save e app. Schema estrutural permissivo, não equivalente ao validate semântico. D11.5 CI confirmado (53334202593). Validação formal de schemas prevista em D12.6.
 
 D12.2: ações auditadas nos dispatchers engine, territory, industry, logistics, society e rituals. Índice descritivo actions-v1.json e teste de cobertura; payloads específicos de minigames e validação formal ficam pendentes. D12.1 publicação confirmada.
+
+D12.3: comparação com documentação AvatarUpgrade 1.5.1 e código consumidor 0.8.4. Divergência de progressão, login sem validação específica e ausência de ordenação temporal registrados. Adaptador produtor não homologado; testes de consumidor adicionados. D12.2 publicação ainda aguardava execução na consulta.
