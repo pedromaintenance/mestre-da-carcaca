@@ -73,3 +73,5 @@ D09.1: atlas-data.js consulta regiões, localidades, população e recursos dire
 D09.2: bestiario-data.js deriva atributos, perfis, poderes e localidades dos catálogos originais; distingue movimentos da fonte de ações implementadas. Dois testes adicionados; execução a confirmar. D09.1 workflow 53322263414 concluído com sucesso.
 
 D09.3: almanaque-data.js importa microEvents, missions, games, quests e usa eventChallenge/eventPayout para desafios e recompensas. Atributos hipotéticos 10 apenas para resolver o tipo de desafio, não para prometer chances. Dois testes novos; execução pendente. D09.2 workflow 53322568578 sucesso.
+
+D09.4: economia-data.js importa arsenal, receitas, recursos, melhorias, domínios, programas, profissões e rituais; usa upgradeCost, defenseCost e warehouseCost. Custos nominais, não cotação de mercado nem disponibilidade no save. Dois testes novos; execução pendente. D09.3 workflow 53322884441 sucesso.
