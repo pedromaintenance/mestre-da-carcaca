@@ -209,3 +209,52 @@ O código atual envia game completo no push, incluindo avatar em cache; isso nã
 ### Critérios de verificação
 
 Testes de consumidor: XP zero, limiares lineares, independência de XP local, atualização válida em pull/push, retenção de cache para payload inválido ou ausente. Testes não fazem chamadas reais a Apps Script. Alinhamento exponencial, validação no login e ordenação de snapshots são pendências, não mudanças de runtime.
+
+## D12.4 — RPG Map Maker
+
+Fontes: src/society.js, src/engine.js, docs/actions-v1.json e [RMM v0.3.4 — interoperabilidade](https://github.com/pedromaintenance/rpgmapmaker/blob/main/docs/INTEROPERABILIDADE.md), [adaptador proposto D5.3](https://github.com/pedromaintenance/rpgmapmaker/blob/main/docs/integration/mestre-carcaca.md). A exportação de população existe; o adaptador gráfico ainda é proposta.
+
+### Separação de responsabilidades
+
+RMM é autoridade de autoria espacial: tiles, camadas, colisão, eventos, charsets. Carcaça é autoridade sobre população, relações, atividades, economia, combate e progresso. O adaptador futuro resolve recursos, materializa atores e traduz interações para comandos validados. Não grava progresso no JSON de autoria. Monstros Carcaça continua referência de lore; habitantes procedurais não se tornam cânone automaticamente.
+
+### Formatos de entrada
+
+RMM usa format rpg-map-maker (projeto completo) ou rpg-map-maker-layout (compacto), version 1. Dimensões 4–128 células, 1–12 camadas, coordenadas inteiras base zero, índice y*width+x. Camadas de baixo para cima; colisão inclui camadas ocultas. Referências {set,tile,raw?} resolvidas por ID, não nome. Layout rows usa tokens separados por espaços, ponto vazio e repetição token*N; alternativa cells. Assets ausentes exigem diagnóstico; não substituir silenciosamente atlas. Bancos de tilesets e charsets são independentes. Imagens privadas/licenciadas não devem ser publicadas automaticamente.
+
+Eventos: id,x,y,name,type,trigger,data; graphic e movement opcionais. trigger action/step/touch. data é declarativo, nunca código. Charset rm2003: folha 288×256, oito slots, frame 24×32, x=(slot%4)*72+frame*24, y=floor(slot/4)*128+directionIndex*32; ordem up,right,down,left; animação 0,1,2,1. Âncora inferior central. Movimento fixed/wander/route é prévia local, não simulação social nem pathfinding.
+
+### Exportação existente
+
+mapPopulation(state,siteId) retorna null para local desconhecido; para local válido retorna schema carcaca.population.v1, canonical false, site {id,name,region}, hour (hora lógica), anchors e residents. Cada âncora tem id,kind,x:null,y:null. IDs: site:anchor:tipo e site:home:índice. Cada residente contém id site:resident:índice, name,role,anatomy,home,anchor,partner,activity,personality,enduringRelations. Quatro moradores por domicílio; partner é ID de residente, não evento. A identidade permanece entre horas, mas parceiro e atividade podem mudar. Não confundir home com anchor atual.
+
+### Manifesto espacial proposto
+
+map-binding-v1.schema.json define um manifesto externo, não alteração do formato RMM. mapId e revision identificam versão do mapa; siteId vincula assentamento; anchors mapeia ID lógico para eventId; spawnEventId identifica entrada; residents permite fixar gráficos por ID de residente. Cada mapa pode representar parte do assentamento. Vários mapas podem compartilhar siteId. IDs de eventos devem existir no layout; validar coordenadas transitáveis e saídas. Âncoras sem correspondência permanecem não materializadas; nunca inventar coordenadas no snapshot social. O manifesto não contém estado econômico ou recompensas.
+
+### Ciclo de materialização proposto
+
+1. Resolver mapa e recursos, validar manifesto e spawn.
+2. Atualizar mundo pelo motor, obter mapPopulation para a hora atual.
+3. Selecionar subconjunto estável de residentes por âncora e capacidade espacial; não excluir população lógica.
+4. Resolver gráfico por ID e slot; fallback visual explícito se ausente. Posição runtime separada do evento de autoria.
+5. Interações passam por handlers autorizados e act; revalidar identidade, região, disponibilidade e custos.
+6. Ao sair, descartar projeção gráfica; preservar estado do motor. Não duplicar produção, XP ou encontros por renderização.
+
+### Tradução de ações
+
+| Interação espacial proposta | Ação existente ou leitura |
+|---|---|
+| Conversar | societyTalk {id:siteId,index:residentIndex,topic} |
+| Comprar melhoria | societyBuild {id:siteId,building} |
+| Inspecionar população | mapPopulation / resident |
+| Entrar em assentamento | visitSite {id:siteId} |
+| Explorar | explore {id:siteId} |
+| Combater encontro | startBattle com espécie e encontro válidos |
+| Entrar em edifício | Transição local proposta; não é ação existente |
+
+Ações de mapa não concedem recompensas diretamente. Não aceitar custos/resultados fornecidos pelo evento. Bloquear duplo disparo durante transições; act não é universalmente idempotente. A simulação continua fora da tela, com limite atual de recuperação de 72 horas. Animações não avançam o relógio lógico.
+
+### Aceite futuro
+
+Testar IDs estáveis entre horas, parceiros simétricos, âncoras sem coordenadas, referências de manifesto, colisão, falta de recursos, retorno de combate, mudança de revisão, população maior que capacidade visual, ausência de produção duplicada e desempenho em desktop/mobile. Testes deste ciclo cobrem somente exportação existente; não certificam adaptador, pathfinding ou mapa jogável. Cripta e Grama Cortada são candidatos iniciais, sem mapas oficiais escolhidos neste ciclo.
