@@ -95,3 +95,5 @@ D11.3: related.js centraliza links; atlas abre detalhes por ID, catálogos aceit
 D11.4: dez páginas carregam codex.css; nove páginas internas usam codex-ui.js para filtros e tabelas dinâmicas. CSS local da biblioteca preservado. D11.3 testes e publicação confirmados. Inspeção visual pendente.
 
 D11.5: scripts/codex-smoke.cjs verifica renderização, erros JS/HTTP, overflow horizontal, pesquisa, links contextuais e simulação/exportação social. CI testa o diretório _site antes de publicar e guarda screenshots como artefato. Não equivale a inspeção visual humana nem cobre todos os fluxos. Execução inicial pendente.
+
+D12.1: CONTRATOS_V084.md e save-v1.schema.json derivados de engine, storage, cloud-save e app. Schema estrutural permissivo, não equivalente ao validate semântico. D11.5 CI confirmado (53334202593). Validação formal de schemas prevista em D12.6.
