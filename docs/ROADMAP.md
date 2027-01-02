@@ -240,3 +240,5 @@ D06: [matriz de auditoria](AUDITORIA_V084.md), correções de calibração e pac
 - D11.3: referências cruzadas entre atlas, bestiário, almanaque, economia e laboratórios; âncoras individuais de assentamentos. Próximo D11.4.
 
 - D11.4: CSS compartilhado, navegação uniforme, filtros recolhíveis e tabelas com rolagem. D11.3 publicado (53328197168). Próximo D11.5 validação visual.
+
+- D11.5: matriz Playwright de 10 páginas × 7 resoluções, screenshots e bloqueio de publicação em caso de falha. D11.4 confirmado (53329165477). D11.5 aguarda primeira execução. Próximo D12 contratos técnicos após validação.
