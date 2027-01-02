@@ -105,3 +105,5 @@ D12.3: comparação com documentação AvatarUpgrade 1.5.1 e código consumidor 
 D12.4: comparação com RMM v0.3.4 e adaptador D5.3 proposto; mapPopulation auditado no código. Manifesto externo é proposta, não runtime. Teste de identidade, âncoras e parceiros adicionado. D12.2/D12.3 build e deploy confirmados.
 
 D12.5: registro retrospectivo de 12 ADRs; alternativas são análise editorial, não decisões históricas confirmadas. D12.4 build confirmado, deploy ainda em andamento na consulta inicial.
+
+D12.6: Ajv 8.17.1 somente em CI; casos sintéticos de snapshot, avatar, manifesto e migração. Não há fixtures históricas reais nem homologação de integrações externas. D12.5 execução ainda não confirmada na consulta.
