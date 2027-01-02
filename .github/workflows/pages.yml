@@ -27,7 +27,7 @@ jobs:
           cp src/*.js _site/src/
           cp -R oficina _site/oficina
           mkdir -p _site/docs
-          cp docs/almanaque.html docs/almanaque.js docs/almanaque-data.js docs/bestiario.html docs/bestiario.js docs/bestiario-data.js docs/atlas.html docs/atlas.js docs/atlas-data.js docs/index.html docs/library.js docs/MANUAL_V084.md docs/MECANICAS_V084.md docs/ARQUITETURA_V084.md docs/MANUTENCAO_V084.md docs/AUDITORIA_V084.md docs/GDD_V084.md docs/ECONOMIA_V084.md docs/SOCIEDADE_V084.md docs/EXPLORACAO_V084.md docs/PROGRESSAO_V084.md _site/docs/
+          cp docs/economia.html docs/economia.js docs/economia-data.js docs/almanaque.html docs/almanaque.js docs/almanaque-data.js docs/bestiario.html docs/bestiario.js docs/bestiario-data.js docs/atlas.html docs/atlas.js docs/atlas-data.js docs/index.html docs/library.js docs/MANUAL_V084.md docs/MECANICAS_V084.md docs/ARQUITETURA_V084.md docs/MANUTENCAO_V084.md docs/AUDITORIA_V084.md docs/GDD_V084.md docs/ECONOMIA_V084.md docs/SOCIEDADE_V084.md docs/EXPLORACAO_V084.md docs/PROGRESSAO_V084.md _site/docs/
       - uses: actions/upload-pages-artifact@v4
         with:
           path: _site
