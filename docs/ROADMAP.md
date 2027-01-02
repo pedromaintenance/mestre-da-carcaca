@@ -224,3 +224,5 @@ D06: [matriz de auditoria](AUDITORIA_V084.md), correções de calibração e pac
 - D09.4: Grimório Econômico, 75 registros em nove categorias, custos por lote e nível territorial; dois testes adicionados. D09 4/4 entregas versionadas. D09.3 publicação confirmada (53322884441). Próximo D10. Revisão aberta.
 
 - D10.1: Laboratório de combate e progressão, estado hipotético isolado, atributos, equipamento, vínculo, PV, essência, cura e comando nominal. Próximo D10.2. Revisão aberta.
+
+- D10.2: simulador de expedições N1–N5, equipe heterogênea e reserva homogênea, probabilidades, valor esperado e desgaste. D10.1 publicação confirmada (53324156822). Próximo D10.3. Revisão aberta.
