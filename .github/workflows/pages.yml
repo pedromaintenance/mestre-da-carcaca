@@ -26,6 +26,8 @@ jobs:
           cp index.html style.css sw.js manifest.webmanifest icon-192.png icon-512.png .nojekyll _site/
           cp src/*.js _site/src/
           cp -R oficina _site/oficina
+          mkdir -p _site/docs
+          cp docs/index.html docs/library.js docs/MANUAL_V084.md docs/MECANICAS_V084.md docs/ARQUITETURA_V084.md docs/MANUTENCAO_V084.md _site/docs/
       - uses: actions/upload-pages-artifact@v4
         with:
           path: _site
