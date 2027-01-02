@@ -21,4 +21,5 @@ try{
  if(!filtered.length)$('cards').append(el('p','Nenhuma região corresponde aos filtros.'));
  }
  for(const id of ['search','resource','sort'])$(id).addEventListener(id==='search'?'input':'change',render);render();
+ const target=document.getElementById(location.hash.slice(1));if(target)target.scrollIntoView();
 }catch(e){$('count').textContent='Catálogo indisponível';$('error').textContent=e.message;}
