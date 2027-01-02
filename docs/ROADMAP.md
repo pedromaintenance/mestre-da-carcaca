@@ -218,3 +218,5 @@ D06: [matriz de auditoria](AUDITORIA_V084.md), correções de calibração e pac
 - D09.1: Atlas geográfico em atlas.html, dados derivados dos módulos originais, filtros e dois testes de catálogo. Próximo D09.2 Bestiário. Revisão aberta.
 
 - D09.2: Bestiário vivo, filtros, fichas e comparação de até três criaturas; dois testes novos. D09.1 deploy confirmado (53322263414). Próximo D09.3. Revisão aberta.
+
+- D09.3: Almanaque de Aventuras, quatro catálogos, cobertura por região/atributo, desafios e recompensas derivados do motor. D09.2 publicação confirmada (53322568578). Próximo D09.4. Revisão aberta.
