@@ -33,7 +33,7 @@ Servidor deve permanecer ativo na porta 8080 em outro terminal. MC_CHROME permit
 
 ## 3. Publicação e reversão
 
-Workflow .github/workflows/pages.yml dispara em push main ou manualmente; checkout, Node 22, npm test, preparação _site, upload e deploy. Publica somente index.html, CSS, SW, manifesto, ícones, .nojekyll, src/*.js e oficina/. Markdown em docs não está incluído. D05 precisa ajustar explicitamente a lista de publicação, sem copiar backend ou repositório inteiro.
+Workflow .github/workflows/pages.yml dispara em push main ou manualmente; checkout, Node 22, npm test, preparação _site, upload e deploy. Publica somente index.html, CSS, SW, manifesto, ícones, .nojekyll, src/*.js e oficina/. O Codex e seus documentos são incluídos por lista explícita no workflow. O CI valida os contratos JSON com Ajv e executa smoke Chromium sobre _site antes do deploy. Backend e repositório completo não são publicados.
 
 Antes de publicar código: conferir diff, executar testes e smoke relevantes, atualizar README/roadmap, manter versão coerente em package.json, imports, CSS/index e SW, atualizar lista de precache e testes que a verificam. Não incrementar schema só por mudança visual. Em documentação pura, preservar versão executável e cache.
 
@@ -109,3 +109,7 @@ Testes de regras não substituem smoke de navegador; mock não substitui valida�
 ## 10. Pendências e escopo
 
 D05: portal navegável com índice, pesquisa, referências cruzadas e publicação seletiva de documentação. O portal deve funcionar em mobile e não interferir no SW do jogo. Auditoria matemática complementar e JSON Schema exaustivo continuam pendentes. Este ciclo não executou testes locais, não alterou código executável, não acessou saves reais e não verificou implantação Apps Script ao vivo. O workflow de publicação pode executar testes automaticamente após commit documental; verificar execução antes de afirmar resultado.
+
+## Governança documental
+
+Consultar [política de manutenção documental](GOVERNANCA_V084.md).
