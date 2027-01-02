@@ -264,3 +264,7 @@ D06: [matriz de auditoria](AUDITORIA_V084.md), correções de calibração e pac
 - D13.4: [roadmap funcional proposto](ROADMAP_POS_V084.md), seis marcos candidatos com dependências e aceite. Nenhum desenvolvimento funcional autorizado. Próximo D13.5 relatório final.
 
 - D13.5: [relatório final](RELATORIO_FINAL_V084.md) versionado. Todas as etapas documentais entregues; publicação final e aprovação explícita pendentes. F01 não iniciado.
+
+## Aceite — 02/01/2027
+
+Proprietário aprovou explicitamente a revisão documental ("aprovado"). Publicação final confirmada: https://github.com/pedromaintenance/mestre-da-carcaca/actions/runs/53342556596. Revisão encerrada; baseline 0.8.4 preservada. Próximo marco F01, robustez e escalabilidade. Nenhuma alteração funcional neste registro de aceite.
