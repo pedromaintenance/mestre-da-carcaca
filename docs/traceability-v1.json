@@ -1,0 +1,130 @@
+[
+  {
+    "id": "GD01",
+    "requirement": "Legião sem teto global",
+    "module": "src/engine.js",
+    "doc": "docs/GDD_V084.md",
+    "test": "tests/docs-laboratorio.test.js",
+    "coverage": "Parcial: limites de equipe, não stress de legião"
+  },
+  {
+    "id": "GD02",
+    "requirement": "Expedições sem teto global",
+    "module": "src/engine.js",
+    "doc": "docs/EXPLORACAO_V084.md",
+    "test": "tests/docs-expedicoes.test.js",
+    "coverage": "Parcial: calibração, não volume ilimitado"
+  },
+  {
+    "id": "GD03",
+    "requirement": "Autonomia territorial",
+    "module": "src/society.js",
+    "doc": "docs/ECONOMIA_V084.md",
+    "test": "tests/society.test.js",
+    "coverage": "Automatizado: investimento, mercado, oficina"
+  },
+  {
+    "id": "GD04",
+    "requirement": "Mundo vivo e identidades",
+    "module": "src/society.js",
+    "doc": "docs/SOCIEDADE_V084.md",
+    "test": "tests/society.test.js",
+    "coverage": "Automatizado: identidade, encontros, conservação"
+  },
+  {
+    "id": "GD05",
+    "requirement": "Offline e sincronização",
+    "module": "src/cloud-save.js",
+    "doc": "docs/MANUTENCAO_V084.md",
+    "test": "tests/cloud-save.test.js",
+    "coverage": "Parcial: protocolo simulado; backend real pendente"
+  },
+  {
+    "id": "GD06",
+    "requirement": "Lore e cânone separados",
+    "module": "src/society.js",
+    "doc": "docs/GDD_V084.md",
+    "test": "tests/docs-map-binding.test.js",
+    "coverage": "Parcial: canonical false; curadoria manual"
+  },
+  {
+    "id": "GD07",
+    "requirement": "Formação fixa e ações coletivas",
+    "module": "src/app.js",
+    "doc": "docs/MANUAL_V084.md",
+    "test": "scripts/layout-smoke.cjs",
+    "coverage": "Parcial: layout não certifica todas ações"
+  },
+  {
+    "id": "GD08",
+    "requirement": "Baseline preservada",
+    "module": "src/engine.js",
+    "doc": "docs/AUDITORIA_V084.md",
+    "test": "scripts/contracts-check.mjs",
+    "coverage": "Parcial: contratos; diff baseline na D13.3"
+  },
+  {
+    "id": "RT09",
+    "requirement": "Avatar externo e XP separado",
+    "module": "src/balance.js",
+    "doc": "docs/CONTRATOS_V084.md",
+    "test": "tests/docs-avatar.test.js",
+    "coverage": "Automatizado consumidor; produtor pendente"
+  },
+  {
+    "id": "RT10",
+    "requirement": "Mapas como projeção",
+    "module": "src/society.js",
+    "doc": "docs/CONTRATOS_V084.md",
+    "test": "tests/docs-map-binding.test.js",
+    "coverage": "Parcial: exportação; adaptador proposto"
+  },
+  {
+    "id": "RT11",
+    "requirement": "Fusão e rituais",
+    "module": "src/rituals.js",
+    "doc": "docs/PROGRESSAO_V084.md",
+    "test": "tests/docs-alquimia.test.js",
+    "coverage": "Automatizado: cenários de laboratório"
+  },
+  {
+    "id": "RT12",
+    "requirement": "Produção e logística",
+    "module": "src/territory.js",
+    "doc": "docs/ECONOMIA_V084.md",
+    "test": "tests/docs-produtividade.test.js",
+    "coverage": "Automatizado: cenários de produtividade"
+  },
+  {
+    "id": "RT13",
+    "requirement": "Atlas derivado",
+    "module": "docs/atlas-data.js",
+    "doc": "docs/GDD_V084.md",
+    "test": "tests/docs-atlas.test.js",
+    "coverage": "Automatizado: cobertura e filtros"
+  },
+  {
+    "id": "RT14",
+    "requirement": "Pesquisa global",
+    "module": "docs/search-data.js",
+    "doc": "docs/GOVERNANCA_V084.md",
+    "test": "tests/docs-search.test.js",
+    "coverage": "Automatizado: ranking e âncoras"
+  },
+  {
+    "id": "RT15",
+    "requirement": "Codex responsivo",
+    "module": "docs/codex.css",
+    "doc": "docs/GOVERNANCA_V084.md",
+    "test": "scripts/codex-smoke.cjs",
+    "coverage": "Automatizado: sete resoluções; inspeção visual parcial"
+  },
+  {
+    "id": "RT16",
+    "requirement": "Observatório isolado",
+    "module": "docs/observatorio-data.js",
+    "doc": "docs/SOCIEDADE_V084.md",
+    "test": "tests/docs-observatorio.test.js",
+    "coverage": "Automatizado: conservação e pausa"
+  }
+]
