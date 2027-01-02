@@ -1,0 +1,253 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Mestre da Carcaça — snapshot schema 1 (estrutura mínima)",
+  "type": "object",
+  "required": [
+    "schema",
+    "playerId",
+    "avatar",
+    "gold",
+    "diamonds",
+    "xp",
+    "lastNow",
+    "seq",
+    "units",
+    "corpses",
+    "missions",
+    "log",
+    "region",
+    "wins"
+  ],
+  "properties": {
+    "schema": {
+      "const": 1
+    },
+    "playerId": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string"
+    },
+    "balanceVersion": {
+      "type": "number"
+    },
+    "avatar": {
+      "type": "object",
+      "required": [
+        "xp",
+        "xpPerLevel"
+      ],
+      "properties": {
+        "xp": {
+          "type": "object",
+          "required": [
+            "FOR",
+            "DES",
+            "CON",
+            "INT",
+            "SAB",
+            "CAR"
+          ],
+          "properties": {
+            "FOR": {
+              "type": "number",
+              "minimum": 0
+            },
+            "DES": {
+              "type": "number",
+              "minimum": 0
+            },
+            "CON": {
+              "type": "number",
+              "minimum": 0
+            },
+            "INT": {
+              "type": "number",
+              "minimum": 0
+            },
+            "SAB": {
+              "type": "number",
+              "minimum": 0
+            },
+            "CAR": {
+              "type": "number",
+              "minimum": 0
+            }
+          }
+        },
+        "xpPerLevel": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "updatedAt": {}
+      }
+    },
+    "gold": {
+      "type": "number",
+      "minimum": 0
+    },
+    "diamonds": {
+      "type": "number",
+      "minimum": 0
+    },
+    "xp": {
+      "type": "number",
+      "minimum": 0
+    },
+    "lastNow": {
+      "type": "number",
+      "minimum": 0
+    },
+    "seq": {
+      "type": "number",
+      "minimum": 0
+    },
+    "bones": {
+      "type": "number",
+      "minimum": 0
+    },
+    "region": {
+      "type": "string"
+    },
+    "wins": {
+      "type": "object",
+      "required": [
+        "vandar",
+        "eldroth",
+        "rio"
+      ],
+      "properties": {
+        "vandar": {
+          "type": "number",
+          "minimum": 0
+        },
+        "eldroth": {
+          "type": "number",
+          "minimum": 0
+        },
+        "rio": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "units": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "species",
+          "xp"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "species": {
+            "type": "string"
+          },
+          "xp": {
+            "type": "number",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "corpses": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "species"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "species": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "missions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "template",
+          "unitIds",
+          "end"
+        ],
+        "properties": {
+          "template": {
+            "type": "string"
+          },
+          "unitIds": {
+            "type": "array"
+          },
+          "end": {
+            "type": "number"
+          },
+          "offer": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    "log": {
+      "type": "array"
+    },
+    "battle": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "hero": {
+      "type": "object"
+    },
+    "progress": {
+      "type": "object"
+    },
+    "upgrades": {
+      "type": "object"
+    },
+    "domains": {
+      "type": "object"
+    },
+    "tribute": {
+      "type": "object"
+    },
+    "arcade": {
+      "type": "object"
+    },
+    "exploration": {
+      "type": "object"
+    },
+    "settlements": {
+      "type": "object"
+    },
+    "industry": {
+      "type": "object"
+    },
+    "logistics": {
+      "type": "object"
+    },
+    "society": {
+      "type": "object"
+    },
+    "missionBoard": {
+      "type": "object"
+    },
+    "training": {
+      "type": "array"
+    },
+    "combatParty": {
+      "type": "array"
+    }
+  },
+  "additionalProperties": true
+}
