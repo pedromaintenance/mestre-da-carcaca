@@ -109,3 +109,5 @@ D12.5: registro retrospectivo de 12 ADRs; alternativas são análise editorial, 
 D12.6: Ajv 8.17.1 somente em CI; casos sintéticos de snapshot, avatar, manifesto e migração. Não há fixtures históricas reais nem homologação de integrações externas. D12.5 execução ainda não confirmada na consulta.
 
 D13.1: GOVERNANCA_V084.md integrado à biblioteca e build. Corrigida descrição obsoleta do workflow no manual de manutenção. D12.5 build/deploy aprovados (53338739555); D12.6 npm test e Ajv aprovados (53338946297), smoke em execução na consulta. Política proposta, revisão aberta.
+
+D13.2: 16 requisitos rastreados, cobertura parcial explicitada; teste de caminhos e IDs não certifica cobertura semântica. D12.6 (53338946297) e D13.1 (53339170115) publicados com sucesso.
