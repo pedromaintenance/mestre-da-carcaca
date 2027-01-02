@@ -81,3 +81,5 @@ D10.1: laboratorio-data.js usa heroStats, servantStats, vitals, bond, servantHit
 D10.2: expedicoes-data.js importa chance, combatOrderPower, referencePower, calibratedMission e missionCareerXP; reproduz fatores de recompensa e desgaste de engine.js e oferta comum de mission-generator.js. Não simula aquisição, cura, recompensas especiais ou ocupação. Dois testes adicionados. D10.1 workflow 53324156822 sucesso.
 
 D10.3: alquimia-data.js executa applyRitual e ritualQuote em estados descartáveis; árvore de fusões iguais calcula custo de ambas as subárvores. Exclui captura e reanimação; dois testes adicionados.
+
+D10.4: produtividade-data.js usa fresh, updateTerritory, productionRate, stockLimit, defenseStrength, raidStrength, recipeTime e convoyQuote. Estado isolado, estoque vazio, sem incursão executada. Retorno nominal da casa de ofícios exclui materiais e saturação. Dois testes adicionados.
