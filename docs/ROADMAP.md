@@ -216,3 +216,5 @@ D06: [matriz de auditoria](AUDITORIA_V084.md), correções de calibração e pac
 - D08.4: [Desenvolvimento da legião e domínios](PROGRESSAO_V084.md) versionado. D08 4/4 entregas; revisão aberta, próximo D09.
 
 - D09.1: Atlas geográfico em atlas.html, dados derivados dos módulos originais, filtros e dois testes de catálogo. Próximo D09.2 Bestiário. Revisão aberta.
+
+- D09.2: Bestiário vivo, filtros, fichas e comparação de até três criaturas; dois testes novos. D09.1 deploy confirmado (53322263414). Próximo D09.3. Revisão aberta.
