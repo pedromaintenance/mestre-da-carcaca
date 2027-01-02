@@ -89,3 +89,5 @@ D10.5: observatorio-data.js usa fresh/act worldTick, civicSite, politicalGroups,
 D11.1: index.html e library.js reorganizados, preservando URLs dos nove catálogos/laboratórios e hashes dos dez documentos. Sem dependências externas; validação visual pendente.
 
 D11.2: search-data.js agrega os quatro catálogos existentes e capítulos Markdown, ignora blocos de código, normaliza acentos, prioriza títulos e limita a 60 resultados. Links de assentamentos apontam à região; demais catálogos recebem filtros por ID. Sem indexação de saves.
+
+D11.3: related.js centraliza links; atlas abre detalhes por ID, catálogos aceitam filtros de região, laboratórios recebem espécie ou assentamento. Relações econômicas por busca textual; validação de navegação no navegador pendente.
