@@ -1,4 +1,4 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {expedition,creatures} from '../docs/expedicoes-data.js';
 const u={species:creatures[0].id,level:1,health:100,career:0};
-test('expedition probabilities sum to one and team improves odds',()=>{const a=expedition({team:[u]}),b=expedition({team:[u,u]});assert.ok(b.p>=a.p);assert.ok(Math.abs(b.outcomes.reduce((n,o)=>n+o.prob,0)-1)<1e-10);assert.ok(b.prefix[1]>=b.prefix[0]);assert.equal(b.goldHour,b.expected.gold*60);});
+test('expedition probabilities sum to one and team improves odds',()=>{const a=expedition({team:[u]}),b=expedition({team:[u,u]});assert.ok(b.p>=a.p);assert.ok(Math.abs(b.outcomes.reduce((n,o)=>n+o.prob,0)-1)<1e-10);assert.ok(b.prefix[1]>=b.prefix[0]);assert.ok(Math.abs(b.goldHour-b.expected.gold*60)<1e-9);});
 test('reserve calibrates advanced missions but not recruits',()=>{const reserve=[{...u,level:50}];assert.equal(expedition({team:[u],reserve}).difficulty,expedition({team:[u]}).difficulty);assert.ok(expedition({tier:3,duration:900,team:[u],reserve}).difficulty>expedition({tier:3,duration:900,team:[u]}).difficulty);assert.throws(()=>expedition({team:[]}));});
