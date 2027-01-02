@@ -1,6 +1,6 @@
 # Relatório final da revisão documental — v0.8.4
 
-D13.5 — Entrega para aceite do proprietário. Estado: revisão aberta, aprovação pendente. Não autoriza desenvolvimento funcional.
+D13.5 — Entrega para aceite do proprietário. Estado: revisão aprovada e encerrada em 02/01/2027. Não autoriza desenvolvimento funcional.
 
 ## Entregas
 
@@ -27,7 +27,7 @@ Baseline executável: 31260a4f180acd6b99a329510fb43394f3fbbb5c. Comparação D13
 - D13.2: rastreabilidade e publicação aprovadas, run 53341604154.
 - D13.3: build e deploy aprovados, run 53342137772.
 - D13.4: run 53342361066 em execução na consulta inicial.
-- D13.5: nova execução necessária; não declarar publicação antes de confirmação.
+- D13.5: build, testes, Ajv, smoke e deploy aprovados, run 53342556596.
 
 ## Limitações e riscos
 
@@ -36,3 +36,7 @@ Não houve recálculo independente de todas as fórmulas, inspeção visual exau
 ## Aceite e próximos passos
 
 Conferir [Codex](https://pedromaintenance.github.io/mestre-da-carcaca/docs/), [governança](GOVERNANCA_V084.md), [auditoria](AUDITORIA_V084.md) e [roadmap proposto](ROADMAP_POS_V084.md). Aprovar, solicitar correções ou reordenar prioridades. Aprovação explícita e confirmação de publicação são condições para encerrar a revisão. F01 (robustez e diagnóstico) é proposta inicial, não execução autorizada. Preservar histórico Git e baseline; mudanças funcionais em ciclos separados.
+
+## Aceite — 02/01/2027
+
+Proprietário aprovou explicitamente a revisão documental ("aprovado"). Publicação final confirmada: https://github.com/pedromaintenance/mestre-da-carcaca/actions/runs/53342556596. Revisão encerrada; baseline 0.8.4 preservada. Próximo marco F01, robustez e escalabilidade. Nenhuma alteração funcional neste registro de aceite.
