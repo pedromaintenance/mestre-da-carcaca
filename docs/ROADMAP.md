@@ -222,3 +222,5 @@ D06: [matriz de auditoria](AUDITORIA_V084.md), correções de calibração e pac
 - D09.3: Almanaque de Aventuras, quatro catálogos, cobertura por região/atributo, desafios e recompensas derivados do motor. D09.2 publicação confirmada (53322568578). Próximo D09.4. Revisão aberta.
 
 - D09.4: Grimório Econômico, 75 registros em nove categorias, custos por lote e nível territorial; dois testes adicionados. D09 4/4 entregas versionadas. D09.3 publicação confirmada (53322884441). Próximo D10. Revisão aberta.
+
+- D10.1: Laboratório de combate e progressão, estado hipotético isolado, atributos, equipamento, vínculo, PV, essência, cura e comando nominal. Próximo D10.2. Revisão aberta.
