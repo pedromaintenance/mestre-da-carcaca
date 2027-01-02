@@ -121,3 +121,7 @@ D13.2 run 53341604154: build e deploy concluídos com sucesso. Os 14 livros fora
 D13.4: roadmap pós-revisão com seis marcos candidatos; ordem e versões propostas, dependentes de aprovação. D13.3 run 53342137772 ainda em execução na consulta inicial.
 
 D13.5: relatório final integrado ao Codex; D13.3 build/deploy confirmados, D13.4 em execução na consulta inicial. Revisão aberta até aprovação explícita e confirmação da publicação final.
+
+## Aceite — 02/01/2027
+
+Proprietário aprovou explicitamente a revisão documental ("aprovado"). Publicação final confirmada: https://github.com/pedromaintenance/mestre-da-carcaca/actions/runs/53342556596. Revisão encerrada; baseline 0.8.4 preservada. Próximo marco F01, robustez e escalabilidade. Nenhuma alteração funcional neste registro de aceite.
