@@ -1,0 +1,3 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {alchemy} from '../docs/alquimia-data.js';
+test('fusion tree accounts for both branches',()=>{const r=alchemy({rounds:4});assert.equal(r.level,2);assert.equal(r.steps[3].level,16);assert.equal(r.steps[3].creatures,16);assert.equal(r.steps[3].bones,32);assert.equal(r.steps[3].xp,40500);});
+test('ritual costs and progressive boiling',()=>{const r=alchemy({boils:5,health:0});assert.ok(r.restore.ok);assert.ok(r.sacrifice.ok);assert.equal(r.distill.bones,4);assert.equal(r.boil.essence,6);assert.ok(r.boil.steps[4].bones>r.boil.steps[0].bones);assert.throws(()=>alchemy({rounds:11}));});
