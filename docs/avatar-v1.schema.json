@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Avatar cache consumed by Mestre da Carcaça",
+  "type": "object",
+  "required": [
+    "xp",
+    "xpPerLevel"
+  ],
+  "properties": {
+    "xp": {
+      "type": "object",
+      "required": [
+        "FOR",
+        "DES",
+        "CON",
+        "INT",
+        "SAB",
+        "CAR"
+      ],
+      "properties": {
+        "FOR": {
+          "type": "number",
+          "minimum": 0
+        },
+        "DES": {
+          "type": "number",
+          "minimum": 0
+        },
+        "CON": {
+          "type": "number",
+          "minimum": 0
+        },
+        "INT": {
+          "type": "number",
+          "minimum": 0
+        },
+        "SAB": {
+          "type": "number",
+          "minimum": 0
+        },
+        "CAR": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "xpPerLevel": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "updatedAt": {}
+  },
+  "additionalProperties": true
+}
