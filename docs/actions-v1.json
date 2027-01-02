@@ -1,0 +1,649 @@
+{
+  "version": 1,
+  "engine": "0.8.4",
+  "actions": [
+    {
+      "group": "Motor central",
+      "type": "worldTick",
+      "params": [],
+      "effect": "Atualiza automação e sociedade",
+      "status": "active"
+    },
+    {
+      "group": "Motor central",
+      "type": "ritual",
+      "params": [
+        "ritual",
+        "target",
+        "donor?",
+        "attr?"
+      ],
+      "effect": "Executa ritual conforme ritualQuote; limpa regras órfãs",
+      "status": "active"
+    },
+    {
+      "group": "Motor central",
+      "type": "healBatch",
+      "params": [
+        "ids",
+        "what",
+        "cost"
+      ],
+      "effect": "Trata lote; custo deve coincidir com cotação atual",
+      "status": "active"
+    },
+    {
+      "group": "Motor central",
+      "type": "heal",
+      "params": [
+        "id",
+        "what"
+      ],
+      "effect": "Recupera PV ou essência; cobra healCost",
+      "status": "active"
+    },
+    {
+      "group": "Motor central",
+      "type": "emergency",
+      "params": [],
+      "effect": "Recupera 25% PV do herói incapacitado sem ouro suficiente; intervalo 8h",
+      "status": "active"
+    },
+    {
+      "group": "Motor central",
+      "type": "buyGearBatch",
+      "params": [
+        "id",
+        "count"
+      ],
+      "effect": "Compra lote de equipamento desbloqueado",
+      "status": "active"
+    },
+    {
+      "group": "Motor central",
+      "type": "buyGear",
+      "params": [
+        "id"
+      ],
+      "effect": "Compra equipamento desbloqueado",
+      "status": "active"
+    },
+    {
+      "group": "Motor central",
+      "type": "equipGear",
+      "params": [
+        "actor",
+        "id"
+      ],
+      "effect": "Equipa item disponível",
+      "status": "active"
+    },
+    {
+      "group": "Motor central",
+      "type": "unequipGear",
+      "params": [
+        "actor",
+        "id"
+      ],
+      "effect": "Remove equipamento",
+      "status": "active"
+    },
+    {
+      "group": "Motor central",
+      "type": "travel",
+      "params": [
+        "id"
+      ],
+      "effect": "Viaja para região aberta; limpa encontro ao mudar",
+      "status": "active"
+    },
+    {
+      "group": "Motor central",
+      "type": "visitSite",
+      "params": [
+        "id"
+      ],
+      "effect": "Seleciona local da região atual",
+      "status": "active"
+    },
+    {
+      "group": "Motor central",
+      "type": "explore",
+      "params": [
+        "id"
+      ],
+      "effect": "Sorteia encontro no local atual; exige herói livre e saudável",
+      "status": "active"
+    },
+    {
+      "group": "Motor central",
+      "type": "exploreLeave",
+      "params": [
+        "id"
+      ],
+      "effect": "Encerra encontro sem desafio ativo",
+      "status": "active"
+    },
+    {
+      "group": "Motor central",
+      "type": "exploreChoice",
+      "params": [
+        "encounter",
+        "id"
+      ],
+      "effect": "Inicia desafio da opção do evento",
+      "status": "active"
+    },
+    {
+      "group": "Motor central",
+      "type": "setCombatParty",
+      "params": [
+        "ids"
+      ],
+      "effect": "Salva formação de servos sem reservar participantes",
+      "status": "active"
+    },
+    {
+      "group": "Motor central",
+      "type": "startBattle",
+      "params": [
+        "id",
+        "ids?",
+        "encounter?"
+      ],
+      "effect": "Inicia combate com criatura regional e equipe disponível",
+      "status": "active"
+    },
+    {
+      "group": "Motor central",
+      "type": "strike",
+      "params": [
+        "move",
+        "unitId?"
+      ],
+      "effect": "Executa turno; pode concluir combate e conceder recompensas",
+      "status": "active"
+    },
+    {
+      "group": "Motor central",
+      "type": "retreat",
+      "params": [],
+      "effect": "Encerra combate mantendo ferimentos e essência",
+      "status": "active"
+    },
+    {
+      "group": "Motor central",
+      "type": "buyDiamond",
+      "params": [],
+      "effect": "Compra diamante pelo preço CONFIG",
+      "status": "active"
+    },
+    {
+      "group": "Motor central",
+      "type": "raise",
+      "params": [
+        "id"
+      ],
+      "effect": "Consome cadáver e diamante; cria servo",
+      "status": "active"
+    },
+    {
+      "group": "Motor central",
+      "type": "favorite",
+      "params": [
+        "id"
+      ],
+      "effect": "Alterna favorito do servo",
+      "status": "active"
+    },
+    {
+      "group": "Motor central",
+      "type": "developDomain",
+      "params": [
+        "id",
+        "path"
+      ],
+      "effect": "Melhora domínio conquistado; especialização fixa",
+      "status": "active"
+    },
+    {
+      "group": "Motor central",
+      "type": "mission",
+      "params": [
+        "id",
+        "ids"
+      ],
+      "effect": "Reserva equipe e fixa resultado e prazo",
+      "status": "active"
+    },
+    {
+      "group": "Motor central",
+      "type": "claim",
+      "params": [
+        "id"
+      ],
+      "effect": "Recolhe missão concluída",
+      "status": "active"
+    },
+    {
+      "group": "Motor central",
+      "type": "claimBatch",
+      "params": [],
+      "effect": "Recolhe todas as missões prontas",
+      "status": "active"
+    },
+    {
+      "group": "Motor central",
+      "type": "quest",
+      "params": [
+        "id"
+      ],
+      "effect": "Recolhe objetivo elegível",
+      "status": "active"
+    },
+    {
+      "group": "Motor central",
+      "type": "questBatch",
+      "params": [
+        "ids"
+      ],
+      "effect": "Recolhe objetivos com elegibilidade congelada",
+      "status": "active"
+    },
+    {
+      "group": "Motor central",
+      "type": "tribute",
+      "params": [
+        "id"
+      ],
+      "effect": "Recebe tributo diário de domínio conquistado",
+      "status": "active"
+    },
+    {
+      "group": "Motor central",
+      "type": "trainStart",
+      "params": [
+        "id",
+        "program"
+      ],
+      "effect": "Paga treino de servo livre; fixa XP e prazo",
+      "status": "active"
+    },
+    {
+      "group": "Motor central",
+      "type": "trainClaim",
+      "params": [
+        "id"
+      ],
+      "effect": "Credita XP do treino concluído",
+      "status": "active"
+    },
+    {
+      "group": "Motor central",
+      "type": "upgrade",
+      "params": [
+        "id"
+      ],
+      "effect": "Compra nível de melhoria da cripta",
+      "status": "active"
+    },
+    {
+      "group": "Motor central",
+      "type": "gameStart",
+      "params": [
+        "actor?"
+      ],
+      "effect": "Legado desativado; sempre rejeitado",
+      "status": "disabled"
+    },
+    {
+      "group": "Motor central",
+      "type": "gamePlay",
+      "params": [
+        "id",
+        "input?"
+      ],
+      "effect": "Executa entrada do desafio ativo",
+      "status": "active"
+    },
+    {
+      "group": "Motor central",
+      "type": "gameAbandon",
+      "params": [],
+      "effect": "Abandona desafio; resultado parcial",
+      "status": "active"
+    },
+    {
+      "group": "Território",
+      "type": "settlementCollectAll",
+      "params": [],
+      "effect": "Recolhe cofres disponíveis",
+      "status": "active"
+    },
+    {
+      "group": "Território",
+      "type": "settlementAttack",
+      "params": [
+        "id",
+        "ids"
+      ],
+      "effect": "Inicia assalto; equipe livre e saudável",
+      "status": "active"
+    },
+    {
+      "group": "Território",
+      "type": "settlementClaim",
+      "params": [
+        "id"
+      ],
+      "effect": "Resolve assalto terminado; saque ou cooldown",
+      "status": "active"
+    },
+    {
+      "group": "Território",
+      "type": "settlementAssignBatch",
+      "params": [
+        "id",
+        "ids",
+        "role"
+      ],
+      "effect": "Lota servos livres; respeita vagas de guarda",
+      "status": "active"
+    },
+    {
+      "group": "Território",
+      "type": "settlementReleaseBatch",
+      "params": [
+        "id",
+        "role"
+      ],
+      "effect": "Libera todos os servos da função",
+      "status": "active"
+    },
+    {
+      "group": "Território",
+      "type": "settlementAssign",
+      "params": [
+        "id",
+        "actor",
+        "role"
+      ],
+      "effect": "Lota servo livre",
+      "status": "active"
+    },
+    {
+      "group": "Território",
+      "type": "settlementRelease",
+      "params": [
+        "id",
+        "actor"
+      ],
+      "effect": "Libera servo lotado",
+      "status": "active"
+    },
+    {
+      "group": "Território",
+      "type": "settlementWarehouse",
+      "params": [
+        "id"
+      ],
+      "effect": "Compra nível de armazém até 10",
+      "status": "active"
+    },
+    {
+      "group": "Território",
+      "type": "settlementUpgrade",
+      "params": [
+        "id"
+      ],
+      "effect": "Compra nível de defesa até 10",
+      "status": "active"
+    },
+    {
+      "group": "Território",
+      "type": "settlementCollect",
+      "params": [
+        "id"
+      ],
+      "effect": "Transfere cofre não vazio à cripta",
+      "status": "active"
+    },
+    {
+      "group": "Indústria",
+      "type": "industryBuild",
+      "params": [
+        "id"
+      ],
+      "effect": "Constrói oficina em local conquistado acessível",
+      "status": "active"
+    },
+    {
+      "group": "Indústria",
+      "type": "industryStart",
+      "params": [
+        "id",
+        "recipe",
+        "actor",
+        "count",
+        "auto",
+        "local?",
+        "repeat?"
+      ],
+      "effect": "Consome insumos e ouro; inicia ordem; repeat cria regra logística",
+      "status": "active"
+    },
+    {
+      "group": "Indústria",
+      "type": "industryClaim",
+      "params": [
+        "id"
+      ],
+      "effect": "Recolhe produtos prontos",
+      "status": "active"
+    },
+    {
+      "group": "Indústria",
+      "type": "industryCollectAll",
+      "params": [],
+      "effect": "Recolhe produtos prontos de todas as oficinas",
+      "status": "active"
+    },
+    {
+      "group": "Logística",
+      "type": "logisticsSend",
+      "params": [
+        "from",
+        "to",
+        "key",
+        "count",
+        "ids"
+      ],
+      "effect": "Envia carga; cobra frete e fixa risco",
+      "status": "active"
+    },
+    {
+      "group": "Logística",
+      "type": "logisticsContract",
+      "params": [
+        "from",
+        "to",
+        "key",
+        "count",
+        "ids"
+      ],
+      "effect": "Envia carga de contrato disponível",
+      "status": "active"
+    },
+    {
+      "group": "Logística",
+      "type": "logisticsRecover",
+      "params": [
+        "id",
+        "mode"
+      ],
+      "effect": "Recupera perdas por pagamento ou desvio",
+      "status": "active"
+    },
+    {
+      "group": "Logística",
+      "type": "logisticsRoute",
+      "params": [
+        "from",
+        "to",
+        "key",
+        "ids",
+        "min",
+        "max",
+        "keep",
+        "priority?"
+      ],
+      "effect": "Cria rota automática com orçamento",
+      "status": "active"
+    },
+    {
+      "group": "Logística",
+      "type": "logisticsRouteStop",
+      "params": [
+        "id"
+      ],
+      "effect": "Remove rota",
+      "status": "active"
+    },
+    {
+      "group": "Logística",
+      "type": "logisticsQueue",
+      "params": [
+        "id",
+        "recipe",
+        "actor",
+        "count",
+        "local",
+        "priority?"
+      ],
+      "effect": "Adiciona ordem à fila; máximo cinco por oficina",
+      "status": "active"
+    },
+    {
+      "group": "Logística",
+      "type": "logisticsQueueRemove",
+      "params": [
+        "id",
+        "index"
+      ],
+      "effect": "Remove ordem da fila",
+      "status": "active"
+    },
+    {
+      "group": "Logística",
+      "type": "logisticsPriority",
+      "params": [
+        "kind",
+        "id",
+        "index?",
+        "priority"
+      ],
+      "effect": "Ajusta prioridade 1 a 3",
+      "status": "active"
+    },
+    {
+      "group": "Logística",
+      "type": "logisticsClaim",
+      "params": [
+        "id"
+      ],
+      "effect": "Recolhe caravana chegada",
+      "status": "active"
+    },
+    {
+      "group": "Logística",
+      "type": "logisticsClaimAll",
+      "params": [],
+      "effect": "Recolhe todas as caravanas chegadas",
+      "status": "active"
+    },
+    {
+      "group": "Logística",
+      "type": "logisticsTrade",
+      "params": [
+        "id",
+        "key",
+        "count",
+        "side"
+      ],
+      "effect": "Compra ou vende dentro da cota diária",
+      "status": "active"
+    },
+    {
+      "group": "Logística",
+      "type": "logisticsBudget",
+      "params": [
+        "budget",
+        "reserve"
+      ],
+      "effect": "Define orçamento e reserva",
+      "status": "active"
+    },
+    {
+      "group": "Logística",
+      "type": "logisticsRule",
+      "params": [
+        "id",
+        "recipe",
+        "actor",
+        "count",
+        "local"
+      ],
+      "effect": "Configura produção repetida com orçamento",
+      "status": "active"
+    },
+    {
+      "group": "Logística",
+      "type": "logisticsStop",
+      "params": [
+        "id"
+      ],
+      "effect": "Remove regra de produção",
+      "status": "active"
+    },
+    {
+      "group": "Sociedade",
+      "type": "societyStory",
+      "params": [
+        "id",
+        "branch"
+      ],
+      "effect": "Escolhe ramo de contrato pessoal disponível",
+      "status": "active"
+    },
+    {
+      "group": "Sociedade",
+      "type": "societyTalk",
+      "params": [
+        "id",
+        "index",
+        "topic"
+      ],
+      "effect": "Conversa com residente; altera reputação e política",
+      "status": "active"
+    },
+    {
+      "group": "Sociedade",
+      "type": "societyPause",
+      "params": [
+        "id"
+      ],
+      "effect": "Alterna pausa da automação local conquistada",
+      "status": "active"
+    },
+    {
+      "group": "Sociedade",
+      "type": "societyBuild",
+      "params": [
+        "id",
+        "building"
+      ],
+      "effect": "Compra melhoria autônoma única em local conquistado",
+      "status": "active"
+    }
+  ]
+}
