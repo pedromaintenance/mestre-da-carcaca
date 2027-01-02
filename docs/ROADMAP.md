@@ -256,3 +256,5 @@ D06: [matriz de auditoria](AUDITORIA_V084.md), correções de calibração e pac
 - D12.6: validação formal dos três schemas em CI, matriz de compatibilidade e política de migração proposta. Execução pendente. Próximo D13 governança documental.
 
 - D13.1: política de governança, matriz de impacto e critérios de aceite; manual de manutenção corrigido quanto à publicação do Codex. D12.5 publicado; D12.6 contratos JSON e testes unitários aprovados, deploy em andamento na consulta. Próximo D13.2.
+
+- D13.2: matriz inicial de 16 requisitos, JSON e teste de integridade; D12.6 e D13.1 publicados com sucesso. Próximo D13.3 auditoria final.
