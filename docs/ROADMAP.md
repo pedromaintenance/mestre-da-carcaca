@@ -252,3 +252,5 @@ D06: [matriz de auditoria](AUDITORIA_V084.md), correções de calibração e pac
 - D12.4: contrato espacial RMM v1, manifesto proposto e teste de projeção social. D12.2 e D12.3 publicados (53337328020, 53337743940). Próximo D12.5 ADRs.
 
 - D12.5: 12 ADRs retrospectivos, integrados ao Codex e busca. Próximo D12.6 validação e compatibilidade.
+
+- D12.6: validação formal dos três schemas em CI, matriz de compatibilidade e política de migração proposta. Execução pendente. Próximo D13 governança documental.
