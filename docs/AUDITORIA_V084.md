@@ -1,0 +1,59 @@
+# Auditoria documental v0.8.4 — revisão aberta
+
+**Estado: em revisão. Encerramento exclusivamente mediante aprovação explícita do proprietário.** Entregas intermediárias não equivalem a aprovação. Baseline executável: 31260a4f180acd6b99a329510fb43394f3fbbb5c. A auditoria não autoriza alteração de mecânicas.
+
+## Classificação de evidências
+- C: regra conferida no código; não implica execução.
+- T: teste existente inspecionado; não implica aprovação em execução nova.
+- CI: execução confirmada, limitada ao commit e workflow indicados.
+- D: decisão de design explicitada pelo proprietário.
+- P: proposta futura, não implementada.
+- A: auditoria pendente ou parcial.
+
+## Matriz inicial de rastreabilidade
+| ID | Regra | Evidência | Estado |
+|---|---|---|---|
+| M01 | 20 ofertas, quatro por nível | [mission-generator](../src/mission-generator.js), [teste](../tests/mission-generator.test.js) | C/T |
+| M02 | N1/N2 usam mínimo do catálogo, não cinco servos possuídos | referencePower, weakScore; teste fixed tiers | C/T |
+| M03 | N3/N4 média, N5 maiores escores | referencePower; teste mean tiers | C/T |
+| M04 | Despacho congela dificuldade; recolha única | teste dispatch accepts five | T |
+| M05 | Sem limite global de missões ou comando | engine capacity e missionSlots | C |
+| M06 | Missão gerada sem bônus de domínio | engine chance | C |
+| S01 | Identidades estáveis e encontros simétricos | [society.test](../tests/society.test.js), primeiro teste | T |
+| S02 | Limite de avanço offline e memória | society.test, world ticks e offline gaps | T |
+| S03 | Provisões conservadas sem débito central | society.test, civic relief | T |
+| S04 | Exportação populacional sem dados privados | society.test, population export | T |
+| S05 | Pactos exclusivos e recolha única | society.test, personal contracts | T |
+| S06 | Desconto respeita preço de venda + 1 | [logistics](../src/logistics.js), marketQuote | C |
+| S07 | Proteção afeta defesa | society.test, expired personal offer | T |
+| S08 | Vínculos duradouros limitados e recíprocos | society.test, long-term resident bonds | T |
+| S09 | Solidariedade não retroativa | society.test, personal and ordinary | T |
+| P01 | Publicação D05 | [workflow 53317134404](https://github.com/pedromaintenance/mestre-da-carcaca/actions/runs/53317134404) | CI |
+| P02 | Portal offline independente | não implementado; fallback do SW pode devolver jogo | A |
+| P03 | Integração física com mapas | proposta em arquitetura | P |
+
+Referências relativas apontam para main e podem evoluir. Para reprodução histórica usar o SHA da baseline acima. A matriz é inicial, não cobertura integral.
+
+## Correções D06
+1. Manual: calibração N1/N2 usa equipe hipotética de cinco criaturas novas com menor escore do catálogo para atributos da missão, não seleção dos cinco servos mais fracos possuídos.
+2. Manual: compra com pacto = max(venda+1, normal−max(1,floor(normal×0,1))). Não prometer redução percentual exata.
+3. D05: publicação confirmada pelo workflow; não confundir com teste visual específico do portal.
+
+## Registro de pendências
+| ID | Pendência | Ciclo |
+|---|---|---|
+| A01 | Auditar indústria, logística, treinamento, exploração, minigames, sociedade, crônica e domínios | D08 |
+| A02 | GDD com decisões de design e limites de escopo | D07 |
+| A03 | Catálogos derivados de dados reais | D09 |
+| A04 | Calculadoras que reutilizem funções reais quando possível | D10 |
+| A05 | Pesquisa por relevância e âncoras coerentes com blocos de código | D11 |
+| A06 | Markdown, diagramas, navegação móvel e tratamento offline | D11 |
+| A07 | Contratos formais, schema e migração | D12 |
+| A08 | Testes documentais, links, smoke visual e rastreabilidade automatizada | D13 |
+| A09 | Validar procedimentos reais de backend sem expor dados privados | D12/D13 |
+| A10 | Revisão final e aprovação explícita do proprietário | aberta |
+
+## Critérios de aceite
+Cada sistema deve distinguir comportamento atual, design pretendido e proposta. Fórmulas devem ter fonte, unidades, arredondamentos, exemplos e testes associados. Catálogos devem evitar duplicação manual. Portal deve ter pesquisa, navegação e links verificados em desktop e mobile. Nenhuma mudança de save, economia ou backend sem autorização separada. Testes não executados devem ser declarados. Após D13, apresentar evidências, pendências e solicitar avaliação; não marcar revisão concluída automaticamente.
+
+D06: leitura de código e testes existentes, sem nova execução local. Correções documentais apenas. Próximo ciclo D07.
