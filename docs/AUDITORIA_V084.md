@@ -103,3 +103,5 @@ D12.2: ações auditadas nos dispatchers engine, territory, industry, logistics,
 D12.3: comparação com documentação AvatarUpgrade 1.5.1 e código consumidor 0.8.4. Divergência de progressão, login sem validação específica e ausência de ordenação temporal registrados. Adaptador produtor não homologado; testes de consumidor adicionados. D12.2 publicação ainda aguardava execução na consulta.
 
 D12.4: comparação com RMM v0.3.4 e adaptador D5.3 proposto; mapPopulation auditado no código. Manifesto externo é proposta, não runtime. Teste de identidade, âncoras e parceiros adicionado. D12.2/D12.3 build e deploy confirmados.
+
+D12.5: registro retrospectivo de 12 ADRs; alternativas são análise editorial, não decisões históricas confirmadas. D12.4 build confirmado, deploy ainda em andamento na consulta inicial.
