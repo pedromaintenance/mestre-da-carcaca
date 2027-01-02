@@ -6,7 +6,7 @@ export const slug=s=>normalize(s).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''
 export function indexCatalogs(){
  const out=[],add=(category,title,body,url)=>out.push({category,title,body:String(body??''),url});
  const query=(page,id,type)=>page+'?'+new URLSearchParams({q:id,...(type?{type}:{})});
- for(const r of atlas()){add('Regiões',r.name,r.desc+' '+r.id,'atlas.html#region-'+r.id);for(const s of r.sites)add('Assentamentos',s.name,[r.name,s.kind,s.id,s.npc.name].join(' '),'atlas.html#region-'+r.id);}
+ for(const r of atlas()){add('Regiões',r.name,r.desc+' '+r.id,'atlas.html#region-'+r.id);for(const s of r.sites)add('Assentamentos',s.name,[r.name,s.kind,s.id,s.npc.name].join(' '),'atlas.html#site-'+s.id);}
  for(const c of bestiary())add('Criaturas',c.name,[c.id,c.regionName,c.description,c.servantPower.name,...c.sites.map(s=>s.name)].join(' '),query('bestiario.html',c.id));
  for(const [type,rows] of Object.entries(almanac()))for(const r of rows)add('Aventuras',r.name,[r.id,r.description,r.siteName,r.category].filter(Boolean).join(' '),query('almanaque.html',r.id,type));
  for(const r of economy())add('Economia',r.name,[r.id,r.category,r.description].join(' '),query('economia.html',r.id));
